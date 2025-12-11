@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,29 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useAppContext } from "@/hooks/use-app-context";
 import { invoices as allInvoices } from "@/lib/data";
-import { MoreHorizontal, PlusCircle, FileDown } from "lucide-react";
+import { MoreHorizontal, PlusCircle, FileDown, TrendingUp, TrendingDown, DollarSign, Receipt } from "lucide-react";
+import {
+  ChartContainer,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
+
+
+const chartData = [
+    { month: "Jan", total: 18000 },
+    { month: "Feb", total: 22000 },
+    { month: "Mar", total: 25000 },
+    { month: "Apr", total: 27000 },
+    { month: "May", total: 24000 },
+    { month: "Jun", total: 30000 },
+];
+
+const chartConfig = {
+  total: {
+    label: "Total",
+    color: "hsl(var(--chart-1))",
+  },
+};
 
 export default function BillingPage() {
   const { role } = useAppContext();
@@ -77,35 +100,78 @@ export default function BillingPage() {
         </div>
       </div>
       
-       <div className="grid gap-4 md:grid-cols-3">
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardHeader>
-            <CardTitle>Total Revenue</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">$1,550.00</p>
-            <p className="text-sm text-muted-foreground">this month</p>
+            <p className="text-2xl font-bold">$146,382.00</p>
+            <p className="text-xs text-muted-foreground">+15.2% from last month</p>
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Invoices</CardTitle>
+            <Receipt className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold">4</p>
+            <p className="text-xs text-muted-foreground">Total invoices this month</p>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Pending</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pending</CardTitle>
+            <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">$150.00</p>
-            <p className="text-sm text-muted-foreground">1 invoice</p>
+            <p className="text-2xl font-bold">$150.00</p>
+            <p className="text-xs text-muted-foreground">1 invoice</p>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Overdue</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Overdue</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">$200.00</p>
-            <p className="text-sm text-muted-foreground">1 invoice</p>
+            <p className="text-2xl font-bold">$200.00</p>
+            <p className="text-xs text-muted-foreground">1 invoice</p>
           </CardContent>
         </Card>
       </div>
+
+       <Card>
+          <CardHeader>
+            <CardTitle>Revenue Overview</CardTitle>
+             <CardDescription>
+                An overview of your revenue for the last 6 months.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pl-2">
+             <ChartContainer config={chartConfig} className="w-full h-[300px]">
+                <BarChart accessibilityLayer data={chartData}>
+                    <XAxis
+                        dataKey="month"
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                        tickFormatter={(value) => value.slice(0, 3)}
+                    />
+                     <YAxis
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                        tickFormatter={(value) => `$${value / 1000}k`}
+                    />
+                    <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                    <Bar dataKey="total" fill="var(--color-total)" radius={4} />
+                </BarChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
 
       <Card>
         <CardHeader>
