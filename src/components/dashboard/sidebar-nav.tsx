@@ -34,6 +34,7 @@ import {
   Building2,
   ShieldCheck,
   Warehouse,
+  CalendarCheck,
 } from "lucide-react";
 
 import {
@@ -58,6 +59,7 @@ import React from "react";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", roles: ["Admin", "Doctor", "Receptionist", "Finance", "Author"] },
+  { href: "/dashboard/availability", icon: CalendarCheck, label: "My Availability", roles: ["Doctor"] },
   { href: "/dashboard/records", icon: FileText, label: "EMR", roles: ["Admin", "Doctor"] },
   { href: "/dashboard/content", icon: PenSquare, label: "Content", roles: ["Admin", "Author"] },
 ];
