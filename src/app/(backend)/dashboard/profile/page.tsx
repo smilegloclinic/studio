@@ -43,6 +43,8 @@ export default function ProfilePage() {
               <h2 className="text-xl font-semibold">{user.name}</h2>
               <p className="text-sm text-muted-foreground capitalize">{user.role}</p>
               <p className="text-sm text-muted-foreground">{user.email}</p>
+              <p className="text-sm text-muted-foreground">941.783.7961 x4</p>
+              <p className="text-sm text-muted-foreground">Joined on: Jan 15, 2024</p>
             </CardContent>
           </Card>
         </div>
@@ -70,7 +72,7 @@ export default function ProfilePage() {
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" defaultValue="Not provided" readOnly />
+                    <Input id="phone" defaultValue="941.783.7961 x4" readOnly />
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="dob">Date of Birth</Label>
