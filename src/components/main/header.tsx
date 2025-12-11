@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { MessageCircle } from "lucide-react";
 
 const navLinks = [
   { href: "/about", label: "About" },
@@ -51,6 +52,12 @@ export function Header() {
         ))}
       </nav>
       <nav className="ml-auto flex items-center gap-4 sm:gap-6">
+        <Button variant="outline" asChild>
+          <a href="https://wa.me/1234567890" target="_blank" rel="noopener noreferrer">
+            <MessageCircle className="mr-2 h-4 w-4" />
+            Send WhatsApp
+          </a>
+        </Button>
         <Button asChild>
           <Link href="/login">Login</Link>
         </Button>
