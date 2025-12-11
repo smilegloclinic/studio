@@ -40,6 +40,7 @@ import {
   FolderKanban,
   Tags,
   Image,
+  Star,
 } from "lucide-react";
 
 import {
@@ -72,11 +73,12 @@ const navItems = [
 
 const patientManagementItems = [
     { href: "/dashboard/patients", icon: Users, label: "Patients", roles: ["Admin", "Doctor", "Receptionist", "Author"] },
-    { href: "src/app/(backend)/dashboard/blog/new/page.tsx", icon: Calendar, label: "Appointments", roles: ["Admin", "Doctor", "Receptionist"] },
+    { href: "/dashboard/appointments", icon: Calendar, label: "Appointments", roles: ["Admin", "Doctor", "Receptionist"] },
     { href: "/dashboard/leads", icon: FolderOpen, label: "Leads", roles: ["Admin", "Receptionist"] },
     { href: "/dashboard/prescriptions", icon: ClipboardList, label: "Prescriptions", roles: ["Admin", "Doctor"] },
     { href: "/dashboard/odontogram", icon: Stethoscope, label: "Odontogram", roles: ["Admin", "Doctor"] },
     { href: "/dashboard/dental", icon: Stethoscope, label: "Dental", roles: ["Admin", "Doctor"] },
+    { href: "/dashboard/before-after", icon: Star, label: "Before & After", roles: ["Admin", "Doctor", "Author"] },
 ];
 
 const testReportsSubItems = [
@@ -309,5 +311,3 @@ export function SidebarNav() {
     </>
   );
 }
-
-    

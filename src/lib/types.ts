@@ -79,3 +79,16 @@ export type Lead = {
     phone: string;
     email: string;
 };
+
+export type BeforeAfter = {
+  id: string;
+  title: string;
+  beforeImage: {
+    imageUrl: string;
+    imageHint: string;
+  };
+  afterImage: {
+    imageUrl: string;
+    imageHint: string;
+  };
+};

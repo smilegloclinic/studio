@@ -41,6 +41,30 @@
       "description": "A 3D graphic of a tooth with a toothbrush and dental mirror.",
       "imageUrl": "https://images.unsplash.com/photo-1650739353152-5488298a9d38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxkZW50YWwlMjBncmFwaGljfGVufDB8fHx8MTc2NTQ3Njk2MXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "dental graphic"
+    },
+    {
+      "id": "before-after-whitening-before",
+      "description": "A person's smile with discolored teeth before whitening.",
+      "imageUrl": "https://images.unsplash.com/photo-1562330743-fbc6ef07ca78?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZGlzY29sb3JlZCUyMHRlZXRofGVufDB8fHx8MTc2NTQ3NzYzNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "discolored teeth"
+    },
+    {
+      "id": "before-after-whitening-after",
+      "description": "A person's bright white smile after a teeth whitening procedure.",
+      "imageUrl": "https://images.unsplash.com/photo-1500043471691-62605d884af8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3aGl0ZSUyMHNtaWxlfGVufDB8fHx8MTc2NTQ1MjE3N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "white smile"
+    },
+    {
+      "id": "before-after-braces-before",
+      "description": "A person's smile with crooked teeth and braces.",
+      "imageUrl": "https://images.unsplash.com/photo-1564420044845-4e18d023370d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx0ZWV0aCUyMGJyYWNlc3xlbnwwfHx8fDE3NjU0Nzc2MzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "teeth braces"
+    },
+    {
+      "id": "before-after-braces-after",
+      "description": "A person's smile with perfectly straight teeth after having braces.",
+      "imageUrl": "https://images.unsplash.com/photo-1700130881504-17c267958e29?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c3RyYWlnaHQlMjBzbWlsZXxlbnwwfHx8fDE3NjU0Nzc2MzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "straight smile"
     }
   ]
 }
