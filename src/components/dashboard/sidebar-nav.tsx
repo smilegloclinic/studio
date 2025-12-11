@@ -10,7 +10,6 @@ import {
   Users,
   FileText,
   DollarSign,
-  PenSquare,
   Building,
   ChevronDown,
   FlaskConical,
@@ -35,6 +34,12 @@ import {
   ShieldCheck,
   Warehouse,
   CalendarCheck,
+  BookText,
+  FilePlus2,
+  LayoutGrid,
+  FolderKanban,
+  Tags,
+  Image,
 } from "lucide-react";
 
 import {
@@ -63,12 +68,11 @@ const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", roles: ["Admin", "Doctor", "Receptionist", "Finance", "Author"] },
   { href: "/dashboard/availability", icon: CalendarCheck, label: "My Availability", roles: ["Doctor"] },
   { href: "/dashboard/records", icon: FileText, label: "EMR", roles: ["Admin", "Doctor"] },
-  { href: "/dashboard/content", icon: PenSquare, label: "Content", roles: ["Admin", "Author"] },
 ];
 
 const patientManagementItems = [
     { href: "/dashboard/patients", icon: Users, label: "Patients", roles: ["Admin", "Doctor", "Receptionist", "Author"] },
-    { href: "/dashboard/appointments", icon: Calendar, label: "Appointments", roles: ["Admin", "Doctor", "Receptionist"] },
+    { href: "src/app/(backend)/dashboard/blog/new/page.tsx", icon: Calendar, label: "Appointments", roles: ["Admin", "Doctor", "Receptionist"] },
     { href: "/dashboard/leads", icon: FolderOpen, label: "Leads", roles: ["Admin", "Receptionist"] },
     { href: "/dashboard/prescriptions", icon: ClipboardList, label: "Prescriptions", roles: ["Admin", "Doctor"] },
     { href: "/dashboard/odontogram", icon: Stethoscope, label: "Odontogram", roles: ["Admin", "Doctor"] },
@@ -93,6 +97,14 @@ const financialManagementItems = [
     { href: "/dashboard/financial-management/performance", icon: TrendingUp, label: "Performance", roles: ["Admin", "Finance"] },
 ];
 
+const blogItems = [
+    { href: "/dashboard/blog/new", icon: FilePlus2, label: "Add New Post", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog", icon: LayoutGrid, label: "All Posts", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog/categories", icon: FolderKanban, label: "Categories", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog/tags", icon: Tags, label: "Tags", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog/media", icon: Image, label: "Media", roles: ["Admin", "Author"] },
+];
+
 const administrationItems = [
     { href: "/dashboard/operations", icon: Settings, label: "Operations", roles: ["Admin"] },
     { href: "/dashboard/services", icon: ConciergeBell, label: "Services", roles: ["Admin"] },
@@ -111,6 +123,7 @@ export function SidebarNav() {
   const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
   const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(pathname.startsWith('/dashboard/test-reports'));
   const [isFinancialManagementOpen, setIsFinancialManagementOpen] = React.useState(true);
+  const [isBlogOpen, setIsBlogOpen] = React.useState(pathname.startsWith('/dashboard/blog'));
   const [isAdministrationOpen, setIsAdministrationOpen] = React.useState(true);
 
 
@@ -170,6 +183,30 @@ export function SidebarNav() {
             )}
             
             <SidebarGroup>
+                <Collapsible open={isBlogOpen} onOpenChange={setIsBlogOpen}>
+                     <CollapsibleTrigger asChild>
+                        <SidebarGroupLabel asChild>
+                            <div className="w-full justify-between cursor-pointer flex items-center">
+                                <span>Blog</span>
+                                <ChevronDown className={cn("h-4 w-4 transition-transform", isBlogOpen && "rotate-180")} />
+                            </div>
+                        </SidebarGroupLabel>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                        <SidebarMenu>
+                             {blogItems.map(item => isNavItemVisible(item.roles) && (
+                                <SidebarMenuItem key={item.href}>
+                                    <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
+                                        <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </CollapsibleContent>
+                </Collapsible>
+            </SidebarGroup>
+
+            <SidebarGroup>
                 <Collapsible open={isFinancialManagementOpen} onOpenChange={setIsFinancialManagementOpen}>
                     <CollapsibleTrigger asChild>
                         <SidebarGroupLabel asChild>
@@ -207,7 +244,7 @@ export function SidebarNav() {
                         <SidebarMenu>
                             {patientManagementItems.map(item => isNavItemVisible(item.roles) && (
                             <SidebarMenuItem key={item.href}>
-                                <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
                                 <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -272,3 +309,5 @@ export function SidebarNav() {
     </>
   );
 }
+
+    
