@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "clinicflow-hero",
+      "description": "A modern and clean clinic reception area.",
+      "imageUrl": "https://images.unsplash.com/photo-1764727291644-5dcb0b1a0375?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjbGluaWMlMjByZWNlcHRpb258ZW58MHx8fHwxNzY1Mzk4MjM5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "clinic reception"
+    },
+    {
+      "id": "blog-post-1",
+      "description": "A person smiling, showing healthy teeth.",
+      "imageUrl": "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZW50YWwlMjBjYXJlfGVufDB8fHx8MTc2NTQ1NjI5N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "dental care"
+    },
+    {
+      "id": "blog-post-2",
+      "description": "A person applying a face cream.",
+      "imageUrl": "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2luJTIwY2FyZXxlbnwwfHx8fDE3NjUzODU5OTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skin care"
+    },
+    {
+      "id": "dashboard-stat-1",
+      "description": "Abstract representation of data for dashboard stat cards.",
+      "imageUrl": "https://images.unsplash.com/photo-1642516303080-431f6681f864?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMGRhdGF8ZW58MHx8fHwxNzY1NDE5OTYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract data"
+    },
+    {
+      "id": "dashboard-stat-2",
+      "description": "Abstract representation of growth for dashboard stat cards.",
+      "imageUrl": "https://images.unsplash.com/photo-1763605407370-335540e413ad?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxhYnN0cmFjdCUyMGdyb3d0aHxlbnwwfHx8fDE3NjU0NDcxNDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract growth"
+    }
+  ]
 }

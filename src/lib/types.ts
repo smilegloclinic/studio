@@ -1,0 +1,60 @@
+export type Role = "Admin" | "Doctor" | "Receptionist" | "Finance" | "Author";
+
+export type Clinic = {
+  id: string;
+  name: string;
+  type: "Dental" | "Skin" | "Hair";
+};
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  avatarUrl: string;
+  accessibleClinics: string[]; // array of clinic IDs
+};
+
+export type Patient = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  dob: string;
+  gender: "Male" | "Female" | "Other";
+  insurance: string;
+  medicalHistory: string[];
+  treatmentNotes: { date: string; note: string; doctor: string }[];
+};
+
+export type Appointment = {
+  id: string;
+  patientId: string;
+  patientName: string;
+  clinicId: string;
+  doctor: string;
+  service: string;
+  date: string;
+  time: string;
+  status: "Scheduled" | "Completed" | "Cancelled" | "Checked-in";
+};
+
+export type Invoice = {
+  id: string;
+  patientId: string;
+  patientName: string;
+  amount: number;
+  date: string;
+  status: "Paid" | "Pending" | "Overdue";
+  items: { description: string; cost: number }[];
+};
+
+export type BlogPost = {
+  id: string;
+  title: string;
+  author: string;
+  date: string;
+  content: string;
+  imageUrl: string;
+  imageHint: string;
+};

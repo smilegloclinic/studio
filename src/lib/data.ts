@@ -1,0 +1,75 @@
+import { Clinic, User, Patient, Appointment, Invoice, BlogPost } from "@/lib/types";
+import { placeholderImages } from "@/lib/placeholder-images.json";
+
+export const clinics: Clinic[] = [
+  { id: "clinic-1", name: "Apex Dental Care", type: "Dental" },
+  { id: "clinic-2", name: "Radiant Skin Clinic", type: "Skin" },
+  { id: "clinic-3", name: "Lush Hair Solutions", type: "Hair" },
+];
+
+export const users: User[] = [
+  { id: "user-1", name: "Dr. Evelyn Reed", email: "evelyn.reed@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-1", accessibleClinics: ["clinic-1", "clinic-2"] },
+  { id: "user-2", name: "Alex Chen", email: "alex.chen@clinic.com", role: "Admin", avatarUrl: "https://i.pravatar.cc/150?u=user-2", accessibleClinics: ["clinic-1", "clinic-2", "clinic-3"] },
+  { id: "user-3", name: "Maria Garcia", email: "maria.garcia@clinic.com", role: "Receptionist", avatarUrl: "https://i.pravatar.cc/150?u=user-3", accessibleClinics: ["clinic-1"] },
+  { id: "user-4", name: "David Lee", email: "david.lee@clinic.com", role: "Finance", avatarUrl: "https://i.pravatar.cc/150?u=user-4", accessibleClinics: ["clinic-1", "clinic-2", "clinic-3"] },
+  { id: "user-5", name: "Samantha Green", email: "samantha.green@clinic.com", role: "Author", avatarUrl: "https://i.pravatar.cc/150?u=user-5", accessibleClinics: ["clinic-1", "clinic-2", "clinic-3"] },
+  { id: "user-6", name: "Dr. Ben Carter", email: "ben.carter@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-6", accessibleClinics: ["clinic-3"] },
+];
+
+export const patients: Patient[] = [
+  {
+    id: "patient-1", name: "John Doe", email: "john.doe@example.com", phone: "555-0101", dob: "1985-05-15", gender: "Male", insurance: "Blue Cross",
+    medicalHistory: ["Allergy to penicillin"], treatmentNotes: [{ date: "2023-10-26", note: "Annual check-up. All clear.", doctor: "Dr. Evelyn Reed" }]
+  },
+  {
+    id: "patient-2", name: "Jane Smith", email: "jane.smith@example.com", phone: "555-0102", dob: "1992-08-22", gender: "Female", insurance: "Aetna",
+    medicalHistory: ["Asthma"], treatmentNotes: [{ date: "2023-11-10", note: "Follow-up on skin rash. Prescribed hydrocortisone.", doctor: "Dr. Evelyn Reed" }]
+  },
+  {
+    id: "patient-3", name: "Michael Johnson", email: "michael.j@example.com", phone: "555-0103", dob: "1978-12-01", gender: "Male", insurance: "Cigna",
+    medicalHistory: [], treatmentNotes: []
+  },
+  {
+    id: "patient-4", name: "Emily Davis", email: "emily.d@example.com", phone: "555-0104", dob: "2001-03-30", gender: "Female", insurance: "UnitedHealthcare",
+    medicalHistory: [], treatmentNotes: [{ date: "2024-01-15", note: "Initial consultation for hair loss.", doctor: "Dr. Ben Carter" }]
+  },
+];
+
+export const appointments: Appointment[] = [
+  { id: "appt-1", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Cleaning", date: "2024-07-28", time: "10:00 AM", status: "Scheduled" },
+  { id: "appt-2", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Skin Consultation", date: "2024-07-28", time: "11:30 AM", status: "Checked-in" },
+  { id: "appt-3", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Hair Treatment", date: "2024-07-29", time: "02:00 PM", status: "Scheduled" },
+  { id: "appt-4", patientId: "patient-3", patientName: "Michael Johnson", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Wisdom Tooth Extraction", date: "2024-07-25", time: "09:00 AM", status: "Completed" },
+  { id: "appt-5", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Filling", date: "2024-07-24", time: "03:00 PM", status: "Cancelled" },
+];
+
+export const invoices: Invoice[] = [
+  { id: "inv-1", patientId: "patient-4", patientName: "Emily Davis", amount: 350.00, date: "2024-07-25", status: "Paid", items: [{ description: "Hair Treatment Session", cost: 350.00 }] },
+  { id: "inv-2", patientId: "patient-1", patientName: "John Doe", amount: 150.00, date: "2024-07-26", status: "Pending", items: [{ description: "Dental Cleaning & X-Ray", cost: 150.00 }] },
+  { id: "inv-3", patientId: "patient-2", patientName: "Jane Smith", amount: 200.00, date: "2024-06-15", status: "Overdue", items: [{ description: "Skin Consultation", cost: 200.00 }] },
+  { id: "inv-4", patientId: "patient-3", patientName: "Michael Johnson", amount: 1200.00, date: "2024-07-25", status: "Paid", items: [{ description: "Wisdom Tooth Extraction", cost: 1200.00 }] },
+];
+
+const blogImage1 = placeholderImages.find(p => p.id === 'blog-post-1');
+const blogImage2 = placeholderImages.find(p => p.id === 'blog-post-2');
+
+export const blogPosts: BlogPost[] = [
+  {
+    id: "blog-1",
+    title: "5 Tips for a Brighter, Healthier Smile",
+    author: "Samantha Green",
+    date: "2024-07-15",
+    content: "Maintaining a healthy smile is easier than you think. Here are five simple tips you can incorporate into your daily routine...",
+    imageUrl: blogImage1?.imageUrl || '',
+    imageHint: blogImage1?.imageHint || 'dental care'
+  },
+  {
+    id: "blog-2",
+    title: "Understanding Your Skin Type",
+    author: "Samantha Green",
+    date: "2024-07-20",
+    content: "Do you know if you have oily, dry, or combination skin? Understanding your skin type is the first step towards an effective skincare regimen...",
+    imageUrl: blogImage2?.imageUrl || '',
+    imageHint: blogImage2?.imageHint || 'skin care'
+  },
+];
