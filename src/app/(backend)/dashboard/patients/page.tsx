@@ -45,22 +45,61 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAppContext } from "@/hooks/use-app-context";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
+import type { Patient } from "@/lib/types";
 
 export default function PatientsPage() {
   const { role } = useAppContext();
   const canEdit = role === "Admin" || role === "Receptionist";
+  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [genderFilter, setGenderFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const patientsPerPage = 10;
 
-  const totalPatients = patients.length;
-  const indexOfLastPatient = currentPage * patientsPerPage;
-  const indexOfFirstPatient = indexOfLastPatient - patientsPerPage;
-  const currentPatients = patients.slice(indexOfFirstPatient, indexOfLastPatient);
+  const filteredPatients = useMemo(() => {
+    let filtered = patients;
 
+    if (genderFilter !== "all") {
+      filtered = filtered.filter(p => p.gender === genderFilter);
+    }
+
+    if (searchTerm) {
+      const lowercasedSearch = searchTerm.toLowerCase();
+      filtered = filtered.filter(p => 
+        p.name.toLowerCase().includes(lowercasedSearch) ||
+        p.email.toLowerCase().includes(lowercasedSearch) ||
+        p.phone.toLowerCase().includes(lowercasedSearch)
+      );
+    }
+
+    return filtered;
+  }, [searchTerm, genderFilter]);
+  
+  const totalPatients = filteredPatients.length;
   const totalPages = Math.ceil(totalPatients / patientsPerPage);
+
+  const currentPatients = useMemo(() => {
+      const indexOfLastPatient = currentPage * patientsPerPage;
+      const indexOfFirstPatient = indexOfLastPatient - patientsPerPage;
+      return filteredPatients.slice(indexOfFirstPatient, indexOfLastPatient);
+  }, [filteredPatients, currentPage, patientsPerPage]);
+  
+  const handleFilterChange = () => {
+    setCurrentPage(1);
+  }
+  
+  const handleGenderChange = (value: string) => {
+    setGenderFilter(value);
+    handleFilterChange();
+  }
+  
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(event.target.value);
+    handleFilterChange();
+  }
 
   const getAge = (dob: string) => {
     return new Date().getFullYear() - new Date(dob).getFullYear();
@@ -94,7 +133,7 @@ export default function PatientsPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">15</div>
+            <div className="text-2xl font-bold">{patients.length}</div>
             <p className="text-xs text-muted-foreground flex items-center">
               <ArrowUp className="h-3 w-3 mr-1 text-green-500" />
               +12% vs last month
@@ -146,16 +185,22 @@ export default function PatientsPage() {
              <div className="mt-4 flex flex-col md:flex-row gap-4">
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search patients by name, email, or phone..." className="pl-10" />
+                    <Input 
+                      placeholder="Search patients by name, email, or phone..." 
+                      className="pl-10" 
+                      value={searchTerm}
+                      onChange={handleSearchChange}
+                    />
                 </div>
-                <Select>
+                <Select value={genderFilter} onValueChange={handleGenderChange}>
                     <SelectTrigger className="w-full md:w-[180px]">
                         <SelectValue placeholder="All Genders" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="male">Male</SelectItem>
-                        <SelectItem value="female">Female</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="all">All Genders</SelectItem>
+                        <SelectItem value="Male">Male</SelectItem>
+                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="Other">Other</SelectItem>
                     </SelectContent>
                 </Select>
             </div>
@@ -229,10 +274,15 @@ export default function PatientsPage() {
               ))}
             </TableBody>
           </Table>
+           {totalPatients === 0 && (
+                <div className="text-center py-12 text-muted-foreground">
+                    No patients found for the current filters.
+                </div>
+            )}
         </CardContent>
          <CardContent className="flex items-center justify-between">
             <div className="text-xs text-muted-foreground">
-                Showing {indexOfFirstPatient + 1} to {Math.min(indexOfLastPatient, totalPatients)} of {totalPatients} patients
+                Showing {Math.min((currentPage - 1) * patientsPerPage + 1, totalPatients)} to {Math.min(currentPage * patientsPerPage, totalPatients)} of {totalPatients} patients
             </div>
             <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>
@@ -248,4 +298,5 @@ export default function PatientsPage() {
   );
 
     
+
 
