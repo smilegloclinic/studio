@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -39,6 +40,7 @@ export function DashboardHeader() {
       </div>
 
       <div className="flex items-center gap-4">
+        <SidebarTrigger className="hidden md:flex" />
         <Building className="h-5 w-5 text-muted-foreground" />
         <Select value={clinic?.id} onValueChange={setClinic}>
           <SelectTrigger className="w-[180px] sm:w-[220px]">

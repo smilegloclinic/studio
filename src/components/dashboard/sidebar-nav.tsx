@@ -135,10 +135,12 @@ export function SidebarNav() {
         
         <SidebarGroup>
             <Collapsible open={isFinancialManagementOpen} onOpenChange={setIsFinancialManagementOpen}>
-                <CollapsibleTrigger className="w-full">
-                    <SidebarGroupLabel className="w-full justify-between cursor-pointer">
-                        <span>Financial Management</span>
-                        <ChevronDown className={cn("h-4 w-4 transition-transform", isFinancialManagementOpen && "rotate-180")} />
+                <CollapsibleTrigger asChild>
+                    <SidebarGroupLabel asChild>
+                        <div className="w-full justify-between cursor-pointer flex items-center">
+                            <span>Financial Management</span>
+                            <ChevronDown className={cn("h-4 w-4 transition-transform", isFinancialManagementOpen && "rotate-180")} />
+                        </div>
                     </SidebarGroupLabel>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -157,10 +159,12 @@ export function SidebarNav() {
 
         <SidebarGroup>
             <Collapsible open={isPatientManagementOpen} onOpenChange={setIsPatientManagementOpen}>
-                <CollapsibleTrigger className="w-full">
-                    <SidebarGroupLabel className="w-full justify-between cursor-pointer">
-                        <span>Patient Management</span>
-                        <ChevronDown className={cn("h-4 w-4 transition-transform", isPatientManagementOpen && "rotate-180")} />
+                <CollapsibleTrigger asChild>
+                    <SidebarGroupLabel asChild>
+                        <div className="w-full justify-between cursor-pointer flex items-center">
+                            <span>Patient Management</span>
+                            <ChevronDown className={cn("h-4 w-4 transition-transform", isPatientManagementOpen && "rotate-180")} />
+                        </div>
                     </SidebarGroupLabel>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -175,12 +179,12 @@ export function SidebarNav() {
                          <SidebarMenuItem>
                             <Collapsible open={isTestReportsOpen} onOpenChange={setIsTestReportsOpen}>
                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-reports')} className="justify-between">
-                                 <CollapsibleTrigger className="w-full">
-                                    <div className="flex items-center gap-2">
+                                 <CollapsibleTrigger asChild>
+                                    <div className="flex items-center gap-2 w-full">
                                         <Book />
                                         <span>Test Reports</span>
+                                        <ChevronDown className={cn("h-4 w-4 transition-transform ml-auto", isTestReportsOpen && "rotate-180")} />
                                     </div>
-                                    <ChevronDown className={cn("h-4 w-4 transition-transform", isTestReportsOpen && "rotate-180")} />
                                  </CollapsibleTrigger>
                                 </SidebarMenuButton>
                                 <CollapsibleContent>
