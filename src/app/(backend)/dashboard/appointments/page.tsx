@@ -12,7 +12,7 @@ import {
   Clock,
   List,
 } from "lucide-react";
-import { addDays, format } from "date-fns";
+import { format } from "date-fns";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,23 +46,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar } from "@/components/ui/calendar";
 import { appointments as allAppointments } from "@/lib/data";
 import { useAppContext } from "@/hooks/use-app-context";
 import { AppointmentForm } from "@/components/dashboard/appointments/appointment-form";
 import type { Appointment } from "@/lib/types";
-
-const statusColors: { [key: string]: string } = {
-  Scheduled: "bg-blue-500",
-  Completed: "bg-green-500",
-  Cancelled: "bg-red-500",
-  "No Show": "bg-gray-500",
-};
+import { MonthlyView } from "@/components/dashboard/appointments/calendar/monthly-view";
+import { WeeklyView } from "@/components/dashboard/appointments/calendar/weekly-view";
+import { DailyView } from "@/components/dashboard/appointments/calendar/daily-view";
 
 export default function AppointmentsPage() {
   const { clinic, role } = useAppContext();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | undefined>(undefined);
+  const [currentDate, setCurrentDate] = useState(new Date());
 
   const appointments = useMemo(() => {
     return allAppointments.filter((appt) => appt.clinicId === clinic?.id);
@@ -106,13 +102,6 @@ export default function AppointmentsPage() {
         return "default";
     }
   };
-
-  const appointmentsByDate = useMemo(() => {
-    return appointments.reduce((acc, appt) => {
-      (acc[appt.date] = acc[appt.date] || []).push(appt);
-      return acc;
-    }, {} as Record<string, Appointment[]>);
-  }, [appointments]);
 
   return (
     <>
@@ -200,18 +189,16 @@ export default function AppointmentsPage() {
                         <SelectItem value="no-show">No Show</SelectItem>
                         </SelectContent>
                     </Select>
-                    <Button variant="outline" className="w-full md:w-auto">
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        All Dates
-                    </Button>
                 </div>
             </div>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="calendar">
+            <Tabs defaultValue="monthly">
               <TabsList>
                 <TabsTrigger value="table"><List className="mr-2 h-4 w-4" />Table</TabsTrigger>
-                <TabsTrigger value="calendar"><CalendarIcon className="mr-2 h-4 w-4" />Calendar</TabsTrigger>
+                <TabsTrigger value="daily">Daily</TabsTrigger>
+                <TabsTrigger value="weekly">Weekly</TabsTrigger>
+                <TabsTrigger value="monthly">Monthly</TabsTrigger>
               </TabsList>
               <TabsContent value="table" className="pt-4">
                 <Table>
@@ -270,59 +257,28 @@ export default function AppointmentsPage() {
                   </TableBody>
                 </Table>
               </TabsContent>
-              <TabsContent value="calendar" className="pt-4">
-                 <div className="rounded-lg border">
-                    <Calendar
-                    mode="single"
-                    className="p-0 w-full"
-                    classNames={{
-                      months: "flex flex-col sm:flex-row",
-                      month: "space-y-4 p-3",
-                      caption_label: "text-lg font-medium",
-                      table: "w-full border-collapse",
-                      head_row: "flex justify-around mt-2",
-                      head_cell: "w-full text-muted-foreground rounded-md font-normal text-[0.8rem]",
-                      row: "flex w-full mt-2 justify-around",
-                      cell: "h-24 w-full text-center text-sm p-1 relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-                      day: "h-full w-full p-1.5 font-normal aria-selected:opacity-100 flex flex-col items-start justify-start",
-                      day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
-                      day_today: "bg-accent text-accent-foreground",
-                      day_outside: "text-muted-foreground opacity-50",
-                    }}
-                    components={{
-                        DayContent: ({ date }) => {
-                        const dayAppointments = appointmentsByDate[format(date, "yyyy-MM-dd")] || [];
-                        return (
-                          <>
-                            <div className="w-full flex justify-between items-center">
-                                <span className="text-sm">{format(date, "d")}</span>
-                                {canEdit && (
-                                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleNewAppointment}>
-                                        <PlusCircle className="h-3 w-3" />
-                                    </Button>
-                                )}
-                            </div>
-                            <div className="mt-1 w-full space-y-1 overflow-y-auto">
-                              {dayAppointments.map(appt => (
-                                <div key={appt.id} className={cn("w-full rounded-sm px-1.5 py-0.5 text-xs text-white truncate", statusColors[appt.status] || 'bg-gray-400')}>
-                                  {appt.patientName}
-                                </div>
-                              ))}
-                            </div>
-                          </>
-                        );
-                      },
-                    }}
-                   />
-                 </div>
-                 <div className="flex items-center justify-end space-x-4 pt-4 text-sm">
-                    {Object.entries(statusColors).map(([status, color]) => (
-                        <div key={status} className="flex items-center gap-2">
-                        <div className={cn("h-3 w-3 rounded-full", color)}></div>
-                        <span>{status}</span>
-                        </div>
-                    ))}
-                </div>
+              <TabsContent value="daily" className="pt-4">
+                <DailyView 
+                  date={currentDate} 
+                  setDate={setCurrentDate} 
+                  appointments={appointments}
+                  onNewAppointment={handleNewAppointment}
+                  onEditAppointment={handleEditAppointment}
+                />
+              </TabsContent>
+               <TabsContent value="weekly" className="pt-4">
+                <WeeklyView 
+                  date={currentDate} 
+                  setDate={setCurrentDate} 
+                  appointments={appointments}
+                  onNewAppointment={handleNewAppointment}
+                />
+              </TabsContent>
+              <TabsContent value="monthly" className="pt-4">
+                 <MonthlyView 
+                    appointments={appointments}
+                    onNewAppointment={handleNewAppointment}
+                 />
               </TabsContent>
             </Tabs>
           </CardContent>
@@ -337,3 +293,5 @@ export default function AppointmentsPage() {
     </>
   );
 }
+
+    
