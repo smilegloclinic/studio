@@ -147,3 +147,15 @@ export type InventoryStats = {
   outOfStockItems: number;
   totalValue: number;
 };
+
+export type Service = {
+  id: string;
+  name: string;
+  description: string;
+  category: "Dental" | "Skin" | "Hair" | "General";
+  department: string;
+  duration: number; // in minutes
+  price: number;
+  isActive: boolean;
+  maxBookingsPerDay: number;
+};
