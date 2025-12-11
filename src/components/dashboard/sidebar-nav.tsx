@@ -21,7 +21,13 @@ import {
   Stethoscope,
   Book,
   ClipboardList,
-  FolderOpen
+  FolderOpen,
+  Banknote,
+  CreditCard,
+  Users2,
+  TrendingUp,
+  Receipt,
+  Wallet,
 } from "lucide-react";
 
 import {
@@ -45,7 +51,6 @@ import React from "react";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", roles: ["Admin", "Doctor", "Receptionist", "Finance", "Author"] },
-  { href: "/dashboard/billing", icon: DollarSign, label: "Billing", roles: ["Admin", "Finance"] },
   { href: "/dashboard/records", icon: FileText, label: "EMR", roles: ["Admin", "Doctor"] },
   { href: "/dashboard/content", icon: PenSquare, label: "Content", roles: ["Admin", "Author"] },
 ];
@@ -66,13 +71,23 @@ const testReportsSubItems = [
     { href: "/dashboard/test-reports/turnaround-time", icon: Clock, label: "Turnaround Time", roles: ["Admin", "Doctor"] },
     { href: "/dashboard/test-reports/sample-type", icon: Droplets, label: "Sample Type", roles: ["Admin", "Doctor"] },
     { href: "/dashboard/test-reports/category", icon: Tag, label: "Category", roles: ["Admin", "Doctor"] },
-]
+];
+
+const financialManagementItems = [
+    { href: "/dashboard/billing", icon: Banknote, label: "Billing", roles: ["Admin", "Finance"] },
+    { href: "/dashboard/financial-management/invoices", icon: Receipt, label: "Invoices", roles: ["Admin", "Finance"] },
+    { href: "/dashboard/financial-management/payments", icon: CreditCard, label: "Payments", roles: ["Admin", "Finance"] },
+    { href: "/dashboard/financial-management/payroll", icon: Users2, label: "Payroll", roles: ["Admin", "Finance"] },
+    { href: "/dashboard/financial-management/expenses", icon: Wallet, label: "Expenses", roles: ["Admin", "Finance"] },
+    { href: "/dashboard/financial-management/performance", icon: TrendingUp, label: "Performance", roles: ["Admin", "Finance"] },
+];
 
 export function SidebarNav() {
   const pathname = usePathname();
   const { role } = useAppContext();
   const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
   const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(true);
+  const [isFinancialManagementOpen, setIsFinancialManagementOpen] = React.useState(true);
 
 
   const isNavItemVisible = (itemRoles: Role[]) => {
@@ -117,6 +132,28 @@ export function SidebarNav() {
             </SidebarMenuItem>
           ) : null
         )}
+        
+        <SidebarGroup>
+            <Collapsible open={isFinancialManagementOpen} onOpenChange={setIsFinancialManagementOpen}>
+                <CollapsibleTrigger className="w-full">
+                    <SidebarGroupLabel className="w-full justify-between cursor-pointer">
+                        <span>Financial Management</span>
+                        <ChevronDown className={cn("h-4 w-4 transition-transform", isFinancialManagementOpen && "rotate-180")} />
+                    </SidebarGroupLabel>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <SidebarMenu>
+                        {financialManagementItems.map(item => isNavItemVisible(item.roles) && (
+                           <SidebarMenuItem key={item.href}>
+                             <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
+                                <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                             </SidebarMenuButton>
+                           </SidebarMenuItem>
+                        ))}
+                    </SidebarMenu>
+                </CollapsibleContent>
+            </Collapsible>
+        </SidebarGroup>
 
         <SidebarGroup>
             <Collapsible open={isPatientManagementOpen} onOpenChange={setIsPatientManagementOpen}>
@@ -171,4 +208,3 @@ export function SidebarNav() {
     </>
   );
 }
-
