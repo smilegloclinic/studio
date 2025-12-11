@@ -1,4 +1,4 @@
-export type Role = "Admin" | "Doctor" | "Receptionist" | "Finance" | "Author";
+export type Role = "Admin" | "Doctor" | "Receptionist" | "Finance" | "Author" | "Patient";
 
 export type Clinic = {
   id: string;

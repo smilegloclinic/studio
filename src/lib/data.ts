@@ -14,6 +14,7 @@ export const users: User[] = [
   { id: "user-4", name: "David Lee", email: "david.lee@clinic.com", role: "Finance", avatarUrl: "https://i.pravatar.cc/150?u=user-4", accessibleClinics: ["clinic-1", "clinic-2", "clinic-3"] },
   { id: "user-5", name: "Samantha Green", email: "samantha.green@clinic.com", role: "Author", avatarUrl: "https://i.pravatar.cc/150?u=user-5", accessibleClinics: ["clinic-1", "clinic-2", "clinic-3"] },
   { id: "user-6", name: "Dr. Ben Carter", email: "ben.carter@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-6", accessibleClinics: ["clinic-3"] },
+  { id: "user-7", name: "John Doe", email: "john.doe@example.com", role: "Patient", avatarUrl: "https://i.pravatar.cc/150?u=patient-1", accessibleClinics: [] },
 ];
 
 export const patients: Patient[] = [

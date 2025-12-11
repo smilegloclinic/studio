@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -50,10 +51,10 @@ export function Header() {
       </nav>
       <nav className="ml-auto flex items-center gap-4 sm:gap-6">
         <Button variant="ghost" asChild>
-          <Link href="/dashboard">Sign In</Link>
+          <Link href="/login">Patient Login</Link>
         </Button>
         <Button asChild>
-          <Link href="/dashboard">Get Started</Link>
+          <Link href="/dashboard">Staff Portal</Link>
         </Button>
       </nav>
     </header>
