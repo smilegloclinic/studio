@@ -2,9 +2,9 @@ import { Clinic, User, Patient, Appointment, Invoice, BlogPost } from "@/lib/typ
 import { placeholderImages } from "@/lib/placeholder-images.json";
 
 export const clinics: Clinic[] = [
-  { id: "clinic-1", name: "Apex Dental Care", type: "Dental" },
-  { id: "clinic-2", name: "Radiant Skin Clinic", type: "Skin" },
-  { id: "clinic-3", name: "Lush Hair Solutions", type: "Hair" },
+  { id: "clinic-1", name: "Gomti Nagar", type: "Dental" },
+  { id: "clinic-2", name: "Indira Nagar", type: "Skin" },
+  { id: "clinic-3", name: "Chowk", type: "Hair" },
 ];
 
 export const users: User[] = [

@@ -44,7 +44,7 @@ export function DashboardHeader() {
         <Building className="h-5 w-5 text-muted-foreground" />
         <Select value={clinic?.id} onValueChange={setClinic}>
           <SelectTrigger className="w-[180px] sm:w-[220px]">
-            <SelectValue placeholder="Select Clinic" />
+            <SelectValue placeholder="Select Location" />
           </SelectTrigger>
           <SelectContent>
             {availableClinics.map((c) => (
