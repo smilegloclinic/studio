@@ -6,6 +6,34 @@ export type Clinic = {
   type: "Dental" | "Skin" | "Hair";
 };
 
+export type ClinicDetails = {
+    id: string;
+    name: string;
+    type: "Dental" | "Skin" | "Hair";
+    description?: string;
+    status: 'Active' | 'Inactive';
+    address: {
+        street: string;
+        city: string;
+        state: string;
+        zip: string;
+        country: string;
+    };
+    phone: string;
+    email: string;
+    website?: string;
+    timezone: string;
+    currency: string;
+    language: string;
+    createdAt: string;
+    workingHours: {
+        day: string;
+        open: string;
+        close: string;
+        isClosed: boolean;
+    }[];
+};
+
 export type User = {
   id: string;
   name: string;
@@ -92,3 +120,4 @@ export type BeforeAfter = {
     imageHint: string;
   };
 };
+
