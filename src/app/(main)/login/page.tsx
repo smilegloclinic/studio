@@ -35,7 +35,7 @@ export default function LoginPage() {
         title: "Login Successful",
         description: `Welcome back, ${patientUser.name}!`,
       });
-      router.push("/patient/dashboard");
+      router.push("/patient/user");
     } else {
       toast({
         title: "Login Failed",

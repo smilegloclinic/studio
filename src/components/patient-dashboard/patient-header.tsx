@@ -23,7 +23,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 const navLinks = [
-    { href: "/patient/dashboard", label: "Dashboard" },
+    { href: "/patient/user", label: "Dashboard" },
     { href: "/patient/appointments", label: "Appointments" },
     { href: "/patient/billing", label: "Billing" },
     { href: "/patient/records", label: "Medical Records" },
@@ -40,7 +40,7 @@ export function PatientHeader() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
-       <Link href="/patient/dashboard" className="flex items-center gap-2">
+       <Link href="/patient/user" className="flex items-center gap-2">
             <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
