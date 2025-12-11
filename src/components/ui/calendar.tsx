@@ -3,12 +3,13 @@
 
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker, DayContentProps } from "react-day-picker"
+import { DayPicker, DayContentProps as RDPDayContentProps } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
+export type DayContentProps = RDPDayContentProps;
 
 function Calendar({
   className,
@@ -61,11 +62,7 @@ function Calendar({
         IconRight: ({ className, ...props }) => (
           <ChevronRight className={cn("h-4 w-4", className)} {...props} />
         ),
-        DayContent: (props: DayContentProps) => {
-          const { date } = props;
-          const day = date.getDate();
-          return <>{day}</>;
-        }
+        ...props.components,
       }}
       {...props}
     />

@@ -4,9 +4,7 @@
 import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { PlusCircle } from "lucide-react";
+import { Calendar, DayContentProps } from "@/components/ui/calendar";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +13,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import type { Appointment } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 interface MonthlyViewProps {
   appointments: Appointment[];
@@ -39,15 +38,19 @@ export function MonthlyView({ appointments, onNewAppointment }: MonthlyViewProps
     }, {} as Record<string, Appointment[]>);
   }, [appointments]);
 
-  const DayContent = ({ date }: { date: Date }) => {
+  const DayContent = (props: DayContentProps) => {
+    const { date, displayMonth } = props;
+    if (!date) return <div />;
+    
     const dateStr = format(date, "yyyy-MM-dd");
     const dayAppointments = appointmentsByDate[dateStr] || [];
+    const isOutside = date.getMonth() !== displayMonth.getMonth();
 
     return (
-      <div className="w-full h-full flex flex-col items-start p-1">
+      <div className={cn("h-full w-full", isOutside && "text-muted-foreground opacity-50")}>
         <div className="flex justify-between items-center w-full">
             <span className="text-sm">{format(date, "d")}</span>
-            {dayAppointments.length > 0 && (
+             {dayAppointments.length > 0 && (
                 <Badge variant="secondary" className="text-xs h-5">
                     {dayAppointments.length}
                 </Badge>
@@ -78,13 +81,15 @@ export function MonthlyView({ appointments, onNewAppointment }: MonthlyViewProps
             head_row: "flex justify-around mt-2",
             head_cell: "w-full text-muted-foreground rounded-md font-normal text-[0.8rem]",
             row: "flex w-full mt-2 justify-around",
-            cell: "h-24 w-full text-center text-sm p-1 relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
+            cell: "h-24 w-full text-center text-sm p-0 relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
             day: "h-full w-full p-1.5 font-normal aria-selected:opacity-100 flex flex-col items-start justify-start",
             day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
             day_today: "bg-accent text-accent-foreground",
             day_outside: "text-muted-foreground opacity-50",
           }}
-          components={{ DayContent }}
+          components={{
+            DayContent: DayContent,
+          }}
         />
       </div>
 
