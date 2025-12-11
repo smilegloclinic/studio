@@ -107,7 +107,7 @@ export default function BillingPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">$146,382.00</p>
+            <p className="text-2xl font-bold">₹146,382.00</p>
             <p className="text-xs text-muted-foreground">+15.2% from last month</p>
           </CardContent>
         </Card>
@@ -127,7 +127,7 @@ export default function BillingPage() {
             <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">$150.00</p>
+            <p className="text-2xl font-bold">₹150.00</p>
             <p className="text-xs text-muted-foreground">1 invoice</p>
           </CardContent>
         </Card>
@@ -137,7 +137,7 @@ export default function BillingPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">$200.00</p>
+            <p className="text-2xl font-bold">₹200.00</p>
             <p className="text-xs text-muted-foreground">1 invoice</p>
           </CardContent>
         </Card>
@@ -164,7 +164,7 @@ export default function BillingPage() {
                         tickLine={false}
                         axisLine={false}
                         tickMargin={8}
-                        tickFormatter={(value) => `$${value / 1000}k`}
+                        tickFormatter={(value) => `₹${value / 1000}k`}
                     />
                     <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
                     <Bar dataKey="total" fill="var(--color-total)" radius={4} />
@@ -197,7 +197,7 @@ export default function BillingPage() {
                 <TableRow key={invoice.id}>
                   <TableCell className="font-medium">{invoice.id.toUpperCase()}</TableCell>
                   <TableCell>{invoice.patientName}</TableCell>
-                  <TableCell>${invoice.amount.toFixed(2)}</TableCell>
+                  <TableCell>₹{invoice.amount.toFixed(2)}</TableCell>
                   <TableCell>{invoice.date}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusBadgeVariant(invoice.status)}>

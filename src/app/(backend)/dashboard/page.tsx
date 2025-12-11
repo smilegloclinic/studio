@@ -83,7 +83,7 @@ export default function DashboardPage() {
             fontSize={12}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(value) => `$${value / 1000}k`}
+            tickFormatter={(value) => `₹${value / 1000}k`}
           />
           <Tooltip
             cursor={false}
@@ -126,7 +126,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${revenueToday.toLocaleString()}
+              ₹{revenueToday.toLocaleString()}
             </div>
             <p className="text-xs text-muted-foreground">
               +12% from yesterday

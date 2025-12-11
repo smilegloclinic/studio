@@ -163,7 +163,7 @@ export default function OdontogramPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$13,950.63</div>
+            <div className="text-2xl font-bold">₹13,950.63</div>
             <p className="text-xs text-muted-foreground">estimated value</p>
           </CardContent>
         </Card>
