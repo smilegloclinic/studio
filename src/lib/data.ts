@@ -1,4 +1,4 @@
-import { Clinic, User, Patient, Appointment, Invoice, BlogPost } from "@/lib/types";
+import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead } from "@/lib/types";
 import { placeholderImages } from "@/lib/placeholder-images.json";
 
 export const clinics: Clinic[] = [
@@ -72,6 +72,19 @@ export const invoices: Invoice[] = [
   { id: "inv-3", patientId: "patient-2", patientName: "Jane Smith", amount: 200.00, date: "2024-06-15", status: "Overdue", items: [{ description: "Skin Consultation", cost: 200.00 }] },
   { id: "inv-4", patientId: "patient-3", patientName: "Michael Johnson", amount: 1200.00, date: "2024-07-25", status: "Paid", items: [{ description: "Wisdom Tooth Extraction", cost: 1200.00 }] },
 ];
+
+export const leads: Lead[] = [
+  { name: "Araceli Deckow", status: "Converted", source: "Social", phone: "887-657-9190 x5", email: "joe_dickinson11@gmail.com" },
+  { name: "Eladio Schuppe", status: "Contacted", source: "Advertisement", phone: "502.861.1103 x8", email: "louisa39@hotmail.com" },
+  { name: "Ryder Beahan", status: "Converted", source: "Walk-in", phone: "551-659-6723", email: "rowena44@hotmail.com" },
+  { name: "Hermina Heller", status: "Converted", source: "Walk-in", phone: "(430) 619-8365", email: "bailey_marquardt@hotmail.com" },
+  { name: "Greyson Sawayn", status: "Converted", source: "Referral", phone: "(696) 342-2698", email: "giovanny.boehm76@gmail.com" },
+  { name: "Ava Mohr", status: "Lost", source: "Advertisement", phone: "348-928-1310", email: "karli.murray@hotmail.com" },
+  { name: "Mabel Mills", status: "New", source: "Advertisement", phone: "(330) 596-1476", email: "gertrude_mosciski73@gmail.com" },
+  { name: "Quinten Littel", status: "Converted", source: "Referral", phone: "1-391-505-3629", email: "N/A" },
+  { name: "Giovanny Herzog", status: "Lost", source: "Website", phone: "(240) 425-4125", email: "valentina_greenholt@hotmail.com" },
+];
+
 
 const blogImage1 = placeholderImages.find(p => p.id === 'blog-post-1');
 const blogImage2 = placeholderImages.find(p => p.id === 'blog-post-2');

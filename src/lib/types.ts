@@ -69,3 +69,11 @@ export type BlogPost = {
   imageUrl: string;
   imageHint: string;
 };
+
+export type Lead = {
+    name: string;
+    status: "Converted" | "Contacted" | "Lost" | "New";
+    source: string;
+    phone: string;
+    email: string;
+};
