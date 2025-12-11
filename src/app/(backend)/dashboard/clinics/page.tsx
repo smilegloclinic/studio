@@ -42,6 +42,17 @@ import { clinics as initialClinics } from "@/lib/data";
 import { EditClinicForm } from "@/components/dashboard/clinics/edit-clinic-form";
 import { ViewClinicDetails } from "@/components/dashboard/clinics/view-clinic-details";
 import type { ClinicDetails } from "@/lib/types";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 
 const initialClinicsData: ClinicDetails[] = initialClinics.map((clinic, index) => ({
@@ -79,6 +90,7 @@ const initialClinicsData: ClinicDetails[] = initialClinics.map((clinic, index) =
 export default function ClinicsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
+  const [isDeactivateAlertOpen, setIsDeactivateAlertOpen] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<ClinicDetails | undefined>(undefined);
   const [clinicsData, setClinicsData] = useState<ClinicDetails[]>(() => initialClinicsData);
 
@@ -110,6 +122,23 @@ export default function ClinicsPage() {
       setClinicsData(currentClinics => [newClinic, ...currentClinics]);
     }
   }
+  
+  const handleDeactivateClick = (clinic: ClinicDetails) => {
+    setSelectedClinic(clinic);
+    setIsDeactivateAlertOpen(true);
+  }
+  
+  const handleDeactivateConfirm = () => {
+    if (selectedClinic) {
+      setClinicsData(currentClinics =>
+        currentClinics.map(c =>
+          c.id === selectedClinic.id ? { ...c, status: c.status === "Active" ? "Inactive" : "Active" } : c
+        )
+      );
+    }
+    setIsDeactivateAlertOpen(false);
+  };
+
 
   return (
     <>
@@ -245,8 +274,8 @@ export default function ClinicsPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleView(clinic)}>View Details</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleEdit(clinic)}>Edit</DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive">
-                            Deactivate
+                          <DropdownMenuItem onClick={() => handleDeactivateClick(clinic)} className="text-destructive">
+                            {clinic.status === "Active" ? "Deactivate" : "Activate"}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -271,6 +300,22 @@ export default function ClinicsPage() {
         setIsOpen={setIsViewOpen}
         clinic={selectedClinic}
       />}
+      
+      <AlertDialog open={isDeactivateAlertOpen} onOpenChange={setIsDeactivateAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action will {selectedClinic?.status === "Active" ? "deactivate" : "activate"} the clinic.
+              You can change this back at any time.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeactivateConfirm}>Continue</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
