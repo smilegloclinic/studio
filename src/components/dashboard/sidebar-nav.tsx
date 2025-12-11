@@ -29,6 +29,11 @@ import {
   TrendingUp,
   Receipt,
   Wallet,
+  Settings,
+  ConciergeBell,
+  Building2,
+  ShieldCheck,
+  Warehouse,
 } from "lucide-react";
 
 import {
@@ -83,12 +88,25 @@ const financialManagementItems = [
     { href: "/dashboard/financial-management/performance", icon: TrendingUp, label: "Performance", roles: ["Admin", "Finance"] },
 ];
 
+const administrationItems = [
+    { href: "/dashboard/operations", icon: Settings, label: "Operations", roles: ["Admin"] },
+    { href: "/dashboard/services", icon: ConciergeBell, label: "Services", roles: ["Admin"] },
+    { href: "/dashboard/departments", icon: Building2, label: "Departments", roles: ["Admin"] },
+    { href: "/dashboard/clinics", icon: Building, label: "Clinics", roles: ["Admin"] },
+    { href: "/dashboard/permissions", icon: ShieldCheck, label: "Permissions", roles: ["Admin"] },
+    { href: "/dashboard/inventory", icon: Warehouse, label: "Inventory", roles: ["Admin"] },
+    { href: "/dashboard/staff", icon: Users, label: "Staff", roles: ["Admin"] },
+    { href: "/dashboard/lab-vendors", icon: Beaker, label: "Lab Vendors", roles: ["Admin"] },
+];
+
+
 export function SidebarNav() {
   const pathname = usePathname();
   const { role } = useAppContext();
   const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
   const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(pathname.startsWith('/dashboard/test-reports'));
   const [isFinancialManagementOpen, setIsFinancialManagementOpen] = React.useState(true);
+  const [isAdministrationOpen, setIsAdministrationOpen] = React.useState(true);
 
 
   const isNavItemVisible = (itemRoles: Role[]) => {
@@ -205,6 +223,30 @@ export function SidebarNav() {
                 </CollapsibleContent>
             </Collapsible>
         </SidebarGroup>
+        
+        <SidebarGroup>
+            <Collapsible open={isAdministrationOpen} onOpenChange={setIsAdministrationOpen}>
+                <CollapsibleTrigger asChild>
+                    <SidebarGroupLabel asChild>
+                        <div className="w-full justify-between cursor-pointer flex items-center">
+                            <span>Administration</span>
+                            <ChevronDown className={cn("h-4 w-4 transition-transform", isAdministrationOpen && "rotate-180")} />
+                        </div>
+                    </SidebarGroupLabel>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <SidebarMenu>
+                        {administrationItems.map(item => isNavItemVisible(item.roles) && (
+                           <SidebarMenuItem key={item.href}>
+                             <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
+                                <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                             </SidebarMenuButton>
+                           </SidebarMenuItem>
+                        ))}
+                    </SidebarMenu>
+                </CollapsibleContent>
+            </Collapsible>
+        </SidebarGroup>
 
       </SidebarMenu>
       <SidebarFooter>
@@ -213,3 +255,5 @@ export function SidebarNav() {
     </>
   );
 }
+
+    
