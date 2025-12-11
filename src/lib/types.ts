@@ -54,6 +54,7 @@ export type Invoice = {
   id: string;
   patientId: string;
   patientName: string;
+  clinicId: string;
   amount: number;
   date: string;
   status: "Paid" | "Pending" | "Overdue";
@@ -71,6 +72,7 @@ export type BlogPost = {
 };
 
 export type Lead = {
+    clinicId: string;
     name: string;
     status: "Converted" | "Contacted" | "Lost" | "New";
     source: string;

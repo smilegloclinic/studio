@@ -43,6 +43,25 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMemo } from "react";
+
+const dailyData = [
+    { date: "Mon", revenue: 2000 },
+    { date: "Tue", revenue: 2500 },
+    { date: "Wed", revenue: 1800 },
+    { date: "Thu", revenue: 3200 },
+    { date: "Fri", revenue: 2800 },
+    { date: "Sat", revenue: 4500 },
+    { date: "Sun", revenue: 1500 },
+];
+
+const weeklyData = [
+  { week: "Week 1", revenue: 15000 },
+  { week: "Week 2", revenue: 17500 },
+  { week: "Week 3", revenue: 20000 },
+  { week: "Week 4", revenue: 18500 },
+];
 
 const monthlyData = [
   { month: "Jan", revenue: 18000 },
@@ -64,15 +83,22 @@ export default function DashboardPage() {
   const { user, clinic } = useAppContext();
 
   const today = new Date().toISOString().split("T")[0];
-  const todaysAppointments = appointments.filter(
-    (a) => a.date === today && a.clinicId === clinic?.id
-  ).length;
-  const totalPatients = 15; // Mock data
-  const monthlyRevenue = 30000; // Mock data for June
+  
+  const clinicAppointments = useMemo(() => appointments.filter(a => a.clinicId === clinic?.id), [clinic]);
+  const clinicInvoices = useMemo(() => invoices.filter(i => i.clinicId === clinic?.id), [clinic]);
+  const clinicLeads = useMemo(() => leads.filter(l => l.clinicId === clinic?.id), [clinic]);
+
+  const todaysAppointments = clinicAppointments.filter((a) => a.date === today).length;
+  const totalPatients = useMemo(() => {
+    const patientIds = new Set(clinicAppointments.map(a => a.patientId));
+    return patientIds.size;
+  }, [clinicAppointments]);
+  
+  const monthlyRevenue = useMemo(() => clinicInvoices.reduce((sum, inv) => sum + inv.amount, 0) / 6, [clinicInvoices]); // Dummy average
   const newPatients = 2; // Mock data
 
-  const recentLeads = leads.slice(0, 10);
-  const recentInvoices = invoices.slice(0, 5);
+  const recentLeads = clinicLeads.slice(0, 10);
+  const recentInvoices = clinicInvoices.slice(0, 5);
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -157,37 +183,48 @@ export default function DashboardPage() {
         <Card className="col-span-1 lg:col-span-4">
           <CardHeader>
             <CardTitle>Revenue Overview</CardTitle>
-            <CardDescription>
-              An overview of your revenue for the last 6 months.
+             <CardDescription>
+                An overview of your revenue.
             </CardDescription>
           </CardHeader>
           <CardContent className="pl-2">
-            <ChartContainer config={chartConfig} className="w-full h-[300px]">
-              <BarChart accessibilityLayer data={monthlyData}>
-                <XAxis
-                  dataKey="month"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  tickFormatter={(value) => value.slice(0, 3)}
-                />
-                <YAxis
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  tickFormatter={(value) => `₹${value / 1000}k`}
-                />
-                <Tooltip
-                  cursor={false}
-                  content={<ChartTooltipContent indicator="dot" />}
-                />
-                <Bar
-                  dataKey="revenue"
-                  fill="var(--color-revenue)"
-                  radius={4}
-                />
-              </BarChart>
-            </ChartContainer>
+             <Tabs defaultValue="monthly">
+              <TabsList className="grid w-full grid-cols-3 mb-4">
+                <TabsTrigger value="daily">Daily</TabsTrigger>
+                <TabsTrigger value="weekly">Weekly</TabsTrigger>
+                <TabsTrigger value="monthly">Monthly</TabsTrigger>
+              </TabsList>
+              <TabsContent value="daily">
+                 <ChartContainer config={chartConfig} className="w-full h-[250px]">
+                    <BarChart accessibilityLayer data={dailyData}>
+                        <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
+                        <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `₹${value / 1000}k`} />
+                        <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                        <Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} />
+                    </BarChart>
+                </ChartContainer>
+              </TabsContent>
+               <TabsContent value="weekly">
+                 <ChartContainer config={chartConfig} className="w-full h-[250px]">
+                    <BarChart accessibilityLayer data={weeklyData}>
+                        <XAxis dataKey="week" tickLine={false} axisLine={false} tickMargin={8} />
+                        <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `₹${value / 1000}k`} />
+                        <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                        <Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} />
+                    </BarChart>
+                </ChartContainer>
+              </TabsContent>
+              <TabsContent value="monthly">
+                 <ChartContainer config={chartConfig} className="w-full h-[250px]">
+                    <BarChart accessibilityLayer data={monthlyData}>
+                        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+                        <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `₹${value / 1000}k`} />
+                        <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                        <Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} />
+                    </BarChart>
+                </ChartContainer>
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
          <Card className="col-span-1 lg:col-span-3">

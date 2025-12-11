@@ -59,30 +59,48 @@ export const patients: Patient[] = [
 ];
 
 export const appointments: Appointment[] = [
+  // Clinic 1 Appointments
   { id: "appt-1", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Cleaning", date: "2024-07-28", time: "10:00 AM", status: "Scheduled" },
-  { id: "appt-2", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Skin Consultation", date: "2024-07-28", time: "11:30 AM", status: "Checked-in" },
-  { id: "appt-3", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Hair Treatment", date: "2024-07-29", time: "02:00 PM", status: "Scheduled" },
   { id: "appt-4", patientId: "patient-3", patientName: "Michael Johnson", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Wisdom Tooth Extraction", date: "2024-07-25", time: "09:00 AM", status: "Completed" },
   { id: "appt-5", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Filling", date: "2024-07-24", time: "03:00 PM", status: "Cancelled" },
+  { id: "appt-6", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Root Canal", date: "2024-07-28", time: "12:00 PM", status: "Scheduled" },
+
+  // Clinic 2 Appointments
+  { id: "appt-2", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Skin Consultation", date: "2024-07-28", time: "11:30 AM", status: "Checked-in" },
+  { id: "appt-7", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Chemical Peel", date: "2024-08-05", time: "01:00 PM", status: "Scheduled" },
+
+  // Clinic 3 Appointments
+  { id: "appt-3", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Hair Treatment", date: "2024-07-29", time: "02:00 PM", status: "Scheduled" },
+  { id: "appt-8", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Follow-up", date: "2024-08-12", time: "03:30 PM", status: "Scheduled" },
 ];
 
 export const invoices: Invoice[] = [
-  { id: "inv-1", patientId: "patient-4", patientName: "Emily Davis", amount: 350.00, date: "2024-07-25", status: "Paid", items: [{ description: "Hair Treatment Session", cost: 350.00 }] },
-  { id: "inv-2", patientId: "patient-1", patientName: "John Doe", amount: 150.00, date: "2024-07-26", status: "Pending", items: [{ description: "Dental Cleaning & X-Ray", cost: 150.00 }] },
-  { id: "inv-3", patientId: "patient-2", patientName: "Jane Smith", amount: 200.00, date: "2024-06-15", status: "Overdue", items: [{ description: "Skin Consultation", cost: 200.00 }] },
-  { id: "inv-4", patientId: "patient-3", patientName: "Michael Johnson", amount: 1200.00, date: "2024-07-25", status: "Paid", items: [{ description: "Wisdom Tooth Extraction", cost: 1200.00 }] },
+  // Clinic 1 Invoices
+  { id: "inv-2", clinicId: "clinic-1", patientId: "patient-1", patientName: "John Doe", amount: 150.00, date: "2024-07-26", status: "Pending", items: [{ description: "Dental Cleaning & X-Ray", cost: 150.00 }] },
+  { id: "inv-4", clinicId: "clinic-1", patientId: "patient-3", patientName: "Michael Johnson", amount: 1200.00, date: "2024-07-25", status: "Paid", items: [{ description: "Wisdom Tooth Extraction", cost: 1200.00 }] },
+
+  // Clinic 2 Invoices
+  { id: "inv-3", clinicId: "clinic-2", patientId: "patient-2", patientName: "Jane Smith", amount: 200.00, date: "2024-06-15", status: "Overdue", items: [{ description: "Skin Consultation", cost: 200.00 }] },
+  
+  // Clinic 3 Invoices
+  { id: "inv-1", clinicId: "clinic-3", patientId: "patient-4", patientName: "Emily Davis", amount: 350.00, date: "2024-07-25", status: "Paid", items: [{ description: "Hair Treatment Session", cost: 350.00 }] },
 ];
 
 export const leads: Lead[] = [
-  { name: "Araceli Deckow", status: "Converted", source: "Social", phone: "887-657-9190 x5", email: "joe_dickinson11@gmail.com" },
-  { name: "Eladio Schuppe", status: "Contacted", source: "Advertisement", phone: "502.861.1103 x8", email: "louisa39@hotmail.com" },
-  { name: "Ryder Beahan", status: "Converted", source: "Walk-in", phone: "551-659-6723", email: "rowena44@hotmail.com" },
-  { name: "Hermina Heller", status: "Converted", source: "Walk-in", phone: "(430) 619-8365", email: "bailey_marquardt@hotmail.com" },
-  { name: "Greyson Sawayn", status: "Converted", source: "Referral", phone: "(696) 342-2698", email: "giovanny.boehm76@gmail.com" },
-  { name: "Ava Mohr", status: "Lost", source: "Advertisement", phone: "348-928-1310", email: "karli.murray@hotmail.com" },
-  { name: "Mabel Mills", status: "New", source: "Advertisement", phone: "(330) 596-1476", email: "gertrude_mosciski73@gmail.com" },
-  { name: "Quinten Littel", status: "Converted", source: "Referral", phone: "1-391-505-3629", email: "N/A" },
-  { name: "Giovanny Herzog", status: "Lost", source: "Website", phone: "(240) 425-4125", email: "valentina_greenholt@hotmail.com" },
+  // Clinic 1 Leads
+  { clinicId: "clinic-1", name: "Araceli Deckow", status: "Converted", source: "Social", phone: "887-657-9190 x5", email: "joe_dickinson11@gmail.com" },
+  { clinicId: "clinic-1", name: "Eladio Schuppe", status: "Contacted", source: "Advertisement", phone: "502.861.1103 x8", email: "louisa39@hotmail.com" },
+  { clinicId: "clinic-1", name: "Mabel Mills", status: "New", source: "Advertisement", phone: "(330) 596-1476", email: "gertrude_mosciski73@gmail.com" },
+  
+  // Clinic 2 Leads
+  { clinicId: "clinic-2", name: "Ryder Beahan", status: "Converted", source: "Walk-in", phone: "551-659-6723", email: "rowena44@hotmail.com" },
+  { clinicId: "clinic-2", name: "Ava Mohr", status: "Lost", source: "Advertisement", phone: "348-928-1310", email: "karli.murray@hotmail.com" },
+  { clinicId: "clinic-2", name: "Quinten Littel", status: "Converted", source: "Referral", phone: "1-391-505-3629", email: "N/A" },
+
+  // Clinic 3 Leads
+  { clinicId: "clinic-3", name: "Hermina Heller", status: "Converted", source: "Walk-in", phone: "(430) 619-8365", email: "bailey_marquardt@hotmail.com" },
+  { clinicId: "clinic-3", name: "Greyson Sawayn", status: "Converted", source: "Referral", phone: "(696) 342-2698", email: "giovanny.boehm76@gmail.com" },
+  { clinicId: "clinic-3", name: "Giovanny Herzog", status: "Lost", source: "Website", phone: "(240) 425-4125", email: "valentina_greenholt@hotmail.com" },
 ];
 
 
