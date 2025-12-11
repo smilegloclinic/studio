@@ -266,11 +266,11 @@ export default function ClinicsPage() {
         onSave={handleSaveClinic}
       />
 
-      <ViewClinicDetails
+      {selectedClinic && <ViewClinicDetails
         isOpen={isViewOpen}
         setIsOpen={setIsViewOpen}
         clinic={selectedClinic}
-      />
+      />}
     </>
   );
 }

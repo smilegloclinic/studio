@@ -18,7 +18,7 @@ import { Globe, Mail, MapPin, Phone } from "lucide-react";
 interface ViewClinicDetailsProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  clinic?: ClinicDetails;
+  clinic: ClinicDetails;
 }
 
 export function ViewClinicDetails({ isOpen, setIsOpen, clinic }: ViewClinicDetailsProps) {
