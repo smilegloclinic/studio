@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MessageCircle } from "lucide-react";
+import { useState, useEffect } from "react";
 
 const navLinks = [
   { href: "/about", label: "About" },
@@ -17,9 +18,24 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 px-4 lg:px-6 h-16 flex items-center shadow-sm bg-background">
+    <header className={cn(
+        "sticky top-0 z-50 px-4 lg:px-6 h-16 flex items-center transition-colors duration-300",
+        scrolled ? "bg-gray-800 text-white shadow-lg" : "bg-background shadow-sm"
+    )}>
       <Link href="/" className="flex items-center justify-center">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -29,7 +45,7 @@ export function Header() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-6 w-6 text-primary"
+          className={cn("h-6 w-6", scrolled ? "text-white" : "text-primary")}
         >
           <path d="M12 2L2 7l10 5 10-5-10-5z" />
           <path d="M2 17l10 5 10-5" />
@@ -45,7 +61,7 @@ export function Header() {
                 href={link.href}
                 className={cn(
                 "text-sm font-medium hover:underline underline-offset-4",
-                pathname.startsWith(link.href) ? "text-primary" : "text-foreground"
+                pathname.startsWith(link.href) ? (scrolled ? "text-white underline" : "text-primary") : (scrolled ? "text-gray-300 hover:text-white" : "text-foreground")
                 )}
             >
                 {link.label}
@@ -54,13 +70,13 @@ export function Header() {
         </nav>
       </div>
       <nav className="flex items-center gap-4 sm:gap-6">
-        <Button variant="outline" asChild>
+        <Button variant={scrolled ? 'outline' : 'outline'} asChild className={cn(scrolled && "text-white border-white hover:bg-white hover:text-gray-800")}>
           <a href="https://wa.me/1234567890" target="_blank" rel="noopener noreferrer">
             <MessageCircle className="mr-2 h-4 w-4" />
             Send WhatsApp
           </a>
         </Button>
-        <Button asChild>
+        <Button asChild variant={scrolled ? 'secondary' : 'default'}>
           <Link href="/login">Login</Link>
         </Button>
       </nav>
