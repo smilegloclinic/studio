@@ -80,7 +80,7 @@ export default function ClinicsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<ClinicDetails | undefined>(undefined);
-  const [clinicsData, setClinicsData] = useState<ClinicDetails[]>(initialClinicsData);
+  const [clinicsData, setClinicsData] = useState<ClinicDetails[]>(() => initialClinicsData);
 
 
   const totalClinics = clinicsData.length;
