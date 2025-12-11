@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import { useAppContext } from "@/hooks/use-app-context";
 import {
   Card,
@@ -14,11 +15,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { EditProfileForm } from "@/components/dashboard/profile/edit-profile-form";
 
 export default function ProfilePage() {
   const { user } = useAppContext();
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   return (
+    <>
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
         <div>
@@ -29,7 +33,7 @@ export default function ProfilePage() {
             Manage your account settings and personal information.
           </p>
         </div>
-        <Button>Edit Profile</Button>
+        <Button onClick={() => setIsEditModalOpen(true)}>Edit Profile</Button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -107,5 +111,11 @@ export default function ProfilePage() {
         </div>
       </div>
     </div>
+    <EditProfileForm 
+        isOpen={isEditModalOpen}
+        setIsOpen={setIsEditModalOpen}
+        user={user}
+    />
+    </>
   );
 }
