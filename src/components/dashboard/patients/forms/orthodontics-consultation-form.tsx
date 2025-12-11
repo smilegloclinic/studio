@@ -15,7 +15,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-export function OrthodonticsConsultationForm() {
+interface OrthodonticsConsultationFormProps {
+    gender: "Male" | "Female" | "Other";
+}
+
+export function OrthodonticsConsultationForm({ gender }: OrthodonticsConsultationFormProps) {
     const treatments = ["Metal Braces", "Invisible Braces", "Lingual Braces", "Invisalign", "Other"];
 
   return (
@@ -54,7 +58,9 @@ export function OrthodonticsConsultationForm() {
                     <Input placeholder="Any past surgeries" />
                 </FormRow>
             </div>
-            <YesNoQuestion id="is-pregnant-ortho" label="If Female, Are You or Might You Be Pregnant?" />
+            {gender === 'Female' && (
+                <YesNoQuestion id="is-pregnant-ortho" label="If Female, Are You or Might You Be Pregnant?" />
+            )}
         </div>
         
         <div className="space-y-4">

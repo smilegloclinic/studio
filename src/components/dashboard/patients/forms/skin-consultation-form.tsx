@@ -15,7 +15,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-export function SkinConsultationForm() {
+interface SkinConsultationFormProps {
+  gender: "Male" | "Female" | "Other";
+}
+
+export function SkinConsultationForm({ gender }: SkinConsultationFormProps) {
   const treatments = [
     "Hydra Facial", "Vampire Facial", "Acne/Acne Scar", "Pigmentation",
     "Melasma", "Botox & Filler", "Body Whitening", "Chemical Peels",
@@ -60,7 +64,9 @@ export function SkinConsultationForm() {
                     <Input placeholder="Any past surgeries" />
                 </FormRow>
             </div>
-            <YesNoQuestion id="is-pregnant" label="If Female, Are You or Might You Be Pregnant?" />
+            {gender === "Female" && (
+              <YesNoQuestion id="is-pregnant" label="If Female, Are You or Might You Be Pregnant?" />
+            )}
         </div>
         
         <div className="space-y-4">

@@ -131,13 +131,13 @@ export default function PatientDetailPage() {
                     <TabsTrigger value="orthodontics">Orthodontics</TabsTrigger>
                 </TabsList>
                 <TabsContent value="skin" className="pt-4">
-                    <SkinConsultationForm />
+                    <SkinConsultationForm gender={patient.gender} />
                 </TabsContent>
                 <TabsContent value="dental" className="pt-4">
-                    <DentalConsultationForm />
+                    <DentalConsultationForm gender={patient.gender} />
                 </TabsContent>
                 <TabsContent value="orthodontics" className="pt-4">
-                    <OrthodonticsConsultationForm />
+                    <OrthodonticsConsultationForm gender={patient.gender} />
                 </TabsContent>
             </Tabs>
         </CardContent>

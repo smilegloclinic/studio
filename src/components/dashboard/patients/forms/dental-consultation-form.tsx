@@ -15,7 +15,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-export function DentalConsultationForm() {
+interface DentalConsultationFormProps {
+  gender: "Male" | "Female" | "Other";
+}
+
+export function DentalConsultationForm({ gender }: DentalConsultationFormProps) {
     const treatments = [
         "Smile Makeover", "Dental X-RAY", "Tooth Jewellery", "Silver Filling",
         "Teeth Polishing", "Teeth Whitening", "Ultra Sonic Scaling", "Tooth Coloured Filling",
@@ -59,7 +63,9 @@ export function DentalConsultationForm() {
                     <Input placeholder="Any past surgeries" />
                 </FormRow>
             </div>
-            <YesNoQuestion id="is-pregnant-dental" label="If Female, Are You or Might You Be Pregnant?" />
+            {gender === "Female" && (
+                <YesNoQuestion id="is-pregnant-dental" label="If Female, Are You or Might You Be Pregnant?" />
+            )}
             <YesNoQuestion id="is-smoker" label="Do you smoke or chew tobacco?" />
         </div>
         
