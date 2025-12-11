@@ -50,11 +50,8 @@ export function Header() {
         ))}
       </nav>
       <nav className="ml-auto flex items-center gap-4 sm:gap-6">
-        <Button variant="ghost" asChild>
-          <Link href="/login">Patient Login</Link>
-        </Button>
         <Button asChild>
-          <Link href="/dashboard">Staff Portal</Link>
+          <Link href="/login">Login</Link>
         </Button>
       </nav>
     </header>
