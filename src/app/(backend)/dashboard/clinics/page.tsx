@@ -38,12 +38,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { clinics } from "@/lib/data";
+import { clinics as initialClinics } from "@/lib/data";
 import { EditClinicForm } from "@/components/dashboard/clinics/edit-clinic-form";
 import type { ClinicDetails } from "@/lib/types";
 
 
-const clinicsData: ClinicDetails[] = clinics.map((clinic, index) => ({
+const initialClinicsData: ClinicDetails[] = initialClinics.map((clinic, index) => ({
     id: clinic.id,
     name: clinic.name,
     type: clinic.type,
@@ -78,6 +78,8 @@ const clinicsData: ClinicDetails[] = clinics.map((clinic, index) => ({
 export default function ClinicsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<ClinicDetails | undefined>(undefined);
+  const [clinicsData, setClinicsData] = useState<ClinicDetails[]>(initialClinicsData);
+
 
   const totalClinics = clinicsData.length;
   const activeClinics = clinicsData.filter(c => c.status === "Active").length;
@@ -91,6 +93,15 @@ export default function ClinicsPage() {
   const handleAdd = () => {
     setSelectedClinic(undefined);
     setIsFormOpen(true);
+  }
+
+  const handleSaveClinic = (clinicData: ClinicDetails) => {
+    if (selectedClinic) { // We are editing
+      setClinicsData(currentClinics => currentClinics.map(c => c.id === clinicData.id ? clinicData : c));
+    } else { // We are adding
+      const newClinic = { ...clinicData, id: `clinic-${Date.now()}`, createdAt: new Date().toISOString()};
+      setClinicsData(currentClinics => [newClinic, ...currentClinics]);
+    }
   }
 
   return (
@@ -245,6 +256,7 @@ export default function ClinicsPage() {
         isOpen={isFormOpen} 
         setIsOpen={setIsFormOpen}
         clinic={selectedClinic}
+        onSave={handleSaveClinic}
       />
     </>
   );

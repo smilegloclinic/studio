@@ -62,6 +62,7 @@ const clinicSchema = z.object({
   currency: z.string().min(1, "Currency is required"),
   language: z.string().min(1, "Language is required"),
   workingHours: z.array(workingHoursSchema),
+  createdAt: z.string().optional(),
 });
 
 type ClinicFormValues = z.infer<typeof clinicSchema>;
@@ -70,6 +71,7 @@ interface EditClinicFormProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
   clinic?: ClinicDetails;
+  onSave: (data: ClinicDetails) => void;
 }
 
 const defaultWorkingHours = [
@@ -82,7 +84,7 @@ const defaultWorkingHours = [
     { day: 'sunday', open: '00:00', close: '00:00', isClosed: true },
 ];
 
-export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProps) {
+export function EditClinicForm({ isOpen, setIsOpen, clinic, onSave }: EditClinicFormProps) {
   const { toast } = useToast();
   const isEditMode = !!clinic;
 
@@ -113,8 +115,6 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
         } else {
             form.reset({
                 name: '',
-                id: '',
-                type: 'Dental',
                 description: '',
                 status: 'Active',
                 address: { street: '', city: '', state: '', zip: '', country: 'United States' },
@@ -132,14 +132,13 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
   }, [clinic, form, isOpen])
 
   const onSubmit = (data: ClinicFormValues) => {
+    onSave(data as ClinicDetails);
     if (isEditMode) {
-        console.log("Clinic data updated:", data);
         toast({
             title: "Clinic Updated",
             description: "The clinic information has been saved successfully.",
         });
     } else {
-         console.log("New clinic data:", data);
         toast({
             title: "Clinic Added",
             description: "The new clinic has been created successfully.",
