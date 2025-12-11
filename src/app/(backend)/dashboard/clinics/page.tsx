@@ -43,13 +43,13 @@ import { EditClinicForm } from "@/components/dashboard/clinics/edit-clinic-form"
 import type { ClinicDetails } from "@/lib/types";
 
 
-const clinicsData: ClinicDetails[] = clinics.map(clinic => ({
+const clinicsData: ClinicDetails[] = clinics.map((clinic, index) => ({
     id: clinic.id,
     name: clinic.name,
     type: clinic.type,
     description: `${clinic.type} healthcare facility`,
     email: `contact@${clinic.name.toLowerCase().replace(/\s/g, '')}.com`,
-    phone: `1-800-123-${Math.floor(1000 + Math.random() * 9000)}`,
+    phone: `1-800-123-${1000 + index}`,
     website: `https://${clinic.name.toLowerCase().replace(/\s/g, '')}.com`,
     address: {
       street: '123 Health St',
@@ -244,4 +244,3 @@ export default function ClinicsPage() {
     </>
   );
 }
-
