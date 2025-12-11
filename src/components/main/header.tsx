@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const navLinks = [
   { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
+  { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
   { href: "/faq", label: "FAQ" },
 ];
@@ -42,7 +43,7 @@ export function Header() {
             href={link.href}
             className={cn(
               "text-sm font-medium hover:underline underline-offset-4",
-              pathname === link.href ? "text-primary" : "text-foreground"
+              pathname.startsWith(link.href) ? "text-primary" : "text-foreground"
             )}
           >
             {link.label}
