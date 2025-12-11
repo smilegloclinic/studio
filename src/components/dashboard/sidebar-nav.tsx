@@ -1,3 +1,4 @@
+
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -10,6 +11,17 @@ import {
   DollarSign,
   PenSquare,
   Building,
+  ChevronDown,
+  FlaskConical,
+  FilePlus,
+  Beaker,
+  Clock,
+  Droplets,
+  Tag,
+  Stethoscope,
+  Book,
+  ClipboardList,
+  FolderOpen
 } from "lucide-react";
 
 import {
@@ -19,22 +31,49 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
 } from "@/components/ui/sidebar";
 import { useAppContext } from "@/hooks/use-app-context";
 import { Role } from "@/lib/types";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
+import React from "react";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", roles: ["Admin", "Doctor", "Receptionist", "Finance", "Author"] },
-  { href: "/dashboard/appointments", icon: Calendar, label: "Appointments", roles: ["Admin", "Doctor", "Receptionist"] },
-  { href: "/dashboard/patients", icon: Users, label: "Patients", roles: ["Admin", "Doctor", "Receptionist", "Author"] },
   { href: "/dashboard/billing", icon: DollarSign, label: "Billing", roles: ["Admin", "Finance"] },
   { href: "/dashboard/records", icon: FileText, label: "EMR", roles: ["Admin", "Doctor"] },
   { href: "/dashboard/content", icon: PenSquare, label: "Content", roles: ["Admin", "Author"] },
 ];
 
+const patientManagementItems = [
+    { href: "/dashboard/patients", icon: Users, label: "Patients", roles: ["Admin", "Doctor", "Receptionist", "Author"] },
+    { href: "/dashboard/appointments", icon: Calendar, label: "Appointments", roles: ["Admin", "Doctor", "Receptionist"] },
+    { href: "/dashboard/leads", icon: FolderOpen, label: "Leads", roles: ["Admin", "Receptionist"] },
+    { href: "/dashboard/prescriptions", icon: ClipboardList, label: "Prescriptions", roles: ["Admin", "Doctor"] },
+    { href: "/dashboard/odontogram", icon: Stethoscope, label: "Odontogram", roles: ["Admin", "Doctor"] },
+    { href: "/dashboard/dental", icon: Stethoscope, label: "Dental", roles: ["Admin", "Doctor"] },
+];
+
+const testReportsSubItems = [
+    { href: "/dashboard/test-reports/tests", icon: FlaskConical, label: "Tests", roles: ["Admin", "Doctor"] },
+    { href: "/dashboard/test-reports/reports", icon: FilePlus, label: "Test Reports", roles: ["Admin", "Doctor"] },
+    { href: "/dashboard/test-reports/methodology", icon: Beaker, label: "Methodology", roles: ["Admin", "Doctor"] },
+    { href: "/dashboard/test-reports/turnaround-time", icon: Clock, label: "Turnaround Time", roles: ["Admin", "Doctor"] },
+    { href: "/dashboard/test-reports/sample-type", icon: Droplets, label: "Sample Type", roles: ["Admin", "Doctor"] },
+    { href: "/dashboard/test-reports/category", icon: Tag, label: "Category", roles: ["Admin", "Doctor"] },
+]
+
 export function SidebarNav() {
   const pathname = usePathname();
   const { role } = useAppContext();
+  const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
+  const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(true);
+
 
   const isNavItemVisible = (itemRoles: Role[]) => {
     return itemRoles.includes(role);
@@ -78,6 +117,53 @@ export function SidebarNav() {
             </SidebarMenuItem>
           ) : null
         )}
+
+        <SidebarGroup>
+            <Collapsible open={isPatientManagementOpen} onOpenChange={setIsPatientManagementOpen}>
+                <CollapsibleTrigger className="w-full">
+                    <SidebarGroupLabel className="w-full justify-between cursor-pointer">
+                        <span>Patient Management</span>
+                        <ChevronDown className={cn("h-4 w-4 transition-transform", isPatientManagementOpen && "rotate-180")} />
+                    </SidebarGroupLabel>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <SidebarMenu>
+                        {patientManagementItems.map(item => isNavItemVisible(item.roles) && (
+                           <SidebarMenuItem key={item.href}>
+                             <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
+                                <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                             </SidebarMenuButton>
+                           </SidebarMenuItem>
+                        ))}
+                         <SidebarMenuItem>
+                            <Collapsible open={isTestReportsOpen} onOpenChange={setIsTestReportsOpen}>
+                                <CollapsibleTrigger className="w-full">
+                                    <SidebarMenuButton isActive={pathname.startsWith('/dashboard/test-reports')} className="justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <Book />
+                                            <span>Test Reports</span>
+                                        </div>
+                                        <ChevronDown className={cn("h-4 w-4 transition-transform", isTestReportsOpen && "rotate-180")} />
+                                    </SidebarMenuButton>
+                                </CollapsibleTrigger>
+                                <CollapsibleContent>
+                                    <SidebarMenuSub>
+                                        {testReportsSubItems.map(subItem => isNavItemVisible(subItem.roles) && (
+                                            <SidebarMenuSubItem key={subItem.href}>
+                                                <SidebarMenuSubButton asChild isActive={pathname === subItem.href}>
+                                                     <Link href={subItem.href}><subItem.icon /><span>{subItem.label}</span></Link>
+                                                </SidebarMenuSubButton>
+                                            </SidebarMenuSubItem>
+                                        ))}
+                                    </SidebarMenuSub>
+                                </CollapsibleContent>
+                            </Collapsible>
+                         </SidebarMenuItem>
+                    </SidebarMenu>
+                </CollapsibleContent>
+            </Collapsible>
+        </SidebarGroup>
+
       </SidebarMenu>
       <SidebarFooter>
         {/* Placeholder for footer items */}
@@ -85,3 +171,4 @@ export function SidebarNav() {
     </>
   );
 }
+
