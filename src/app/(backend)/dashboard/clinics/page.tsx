@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { clinics as initialClinics } from "@/lib/data";
 import { EditClinicForm } from "@/components/dashboard/clinics/edit-clinic-form";
+import { ViewClinicDetails } from "@/components/dashboard/clinics/view-clinic-details";
 import type { ClinicDetails } from "@/lib/types";
 
 
@@ -77,6 +78,7 @@ const initialClinicsData: ClinicDetails[] = initialClinics.map((clinic, index) =
 
 export default function ClinicsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isViewOpen, setIsViewOpen] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<ClinicDetails | undefined>(undefined);
   const [clinicsData, setClinicsData] = useState<ClinicDetails[]>(initialClinicsData);
 
@@ -89,6 +91,11 @@ export default function ClinicsPage() {
     setSelectedClinic(clinic);
     setIsFormOpen(true);
   }
+
+  const handleView = (clinic: ClinicDetails) => {
+    setSelectedClinic(clinic);
+    setIsViewOpen(true);
+  }
   
   const handleAdd = () => {
     setSelectedClinic(undefined);
@@ -96,7 +103,7 @@ export default function ClinicsPage() {
   }
 
   const handleSaveClinic = (clinicData: ClinicDetails) => {
-    if (selectedClinic) { // We are editing
+    if (selectedClinic && clinicData.id) { // We are editing
       setClinicsData(currentClinics => currentClinics.map(c => c.id === clinicData.id ? clinicData : c));
     } else { // We are adding
       const newClinic = { ...clinicData, id: `clinic-${Date.now()}`, createdAt: new Date().toISOString()};
@@ -236,8 +243,8 @@ export default function ClinicsPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleView(clinic)}>View Details</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleEdit(clinic)}>Edit</DropdownMenuItem>
-                          <DropdownMenuItem>View Details</DropdownMenuItem>
                           <DropdownMenuItem className="text-destructive">
                             Deactivate
                           </DropdownMenuItem>
@@ -257,6 +264,12 @@ export default function ClinicsPage() {
         setIsOpen={setIsFormOpen}
         clinic={selectedClinic}
         onSave={handleSaveClinic}
+      />
+
+      <ViewClinicDetails
+        isOpen={isViewOpen}
+        setIsOpen={setIsViewOpen}
+        clinic={selectedClinic}
       />
     </>
   );
