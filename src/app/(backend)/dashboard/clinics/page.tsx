@@ -1,11 +1,224 @@
 
+"use client";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  PlusCircle,
+  Search,
+  Building,
+  Activity,
+  AlertCircle,
+  Mail,
+  Phone,
+  Globe,
+  MapPin,
+  MoreHorizontal,
+} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const clinicsData = [
+  {
+    id: "CLN005",
+    name: "Coastal Medical Los Angeles Medical Center",
+    description: "General healthcare facility providing comprehensive medical services",
+    email: "contact@coastalmedicallosangelesmedicalcenter.com",
+    phone: "1-595-939-3707",
+    website: "https://coastalmedicallosangelesmedicalcenter.com",
+    address: "161 Billie Creek, Los Angeles, CA 60965, USA",
+    currency: "USD",
+    timezone: "America/Los_Angeles",
+    lang: "EN",
+    status: "Active",
+    created: "Nov 11, 2025",
+  },
+  {
+    id: "CLN004",
+    name: "Coastal Medical Main Campus",
+    description: "Dental healthcare facility providing comprehensive medical services",
+    email: "contact@coastalmedicalmaincampus.com",
+    phone: "1-810-470-9007",
+    website: "https://coastalmedicalmaincampus.com",
+    address: "6355 S Union Street, Phoenix, AZ 34557-7369, USA",
+    currency: "USD",
+    timezone: "America/Phoenix",
+    lang: "EN",
+    status: "Active",
+    created: "Nov 11, 2025",
+  },
+];
+
 export default function ClinicsPage() {
+  const totalClinics = clinicsData.length;
+  const activeClinics = clinicsData.filter(c => c.status === "Active").length;
+  const inactiveClinics = totalClinics - activeClinics;
+
   return (
-    <main className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-4">Clinics</h1>
-      <p className="text-lg text-muted-foreground">
-        Manage clinic locations and details.
-      </p>
-    </main>
+    <div className="flex flex-col gap-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight font-headline">
+            Clinics
+          </h1>
+          <p className="text-muted-foreground">
+            Manage clinic locations and their settings
+          </p>
+        </div>
+        <Button>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add Clinic
+        </Button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Clinics</CardTitle>
+            <Building className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalClinics}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Clinics</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{activeClinics}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Inactive Clinics</CardTitle>
+            <AlertCircle className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{inactiveClinics}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+       <Card>
+         <CardContent className="pt-6">
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search clinics..." className="pl-10" />
+            </div>
+        </CardContent>
+      </Card>
+
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Clinic Directory</CardTitle>
+          <CardDescription>
+            Complete list of clinic locations with their details and settings
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[300px]">Clinic</TableHead>
+                <TableHead className="w-[300px]">Contact</TableHead>
+                <TableHead>Address</TableHead>
+                <TableHead>Settings</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {clinicsData.map((clinic) => (
+                <TableRow key={clinic.id}>
+                  <TableCell>
+                    <div className="flex items-start gap-3">
+                        <Building className="h-5 w-5 text-muted-foreground mt-1"/>
+                        <div>
+                            <p className="font-medium">{clinic.name}</p>
+                            <p className="text-xs text-muted-foreground">{clinic.id} &bull; {clinic.description}</p>
+                        </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-xs">
+                            <Mail className="h-3 w-3" />
+                            <span>{clinic.email}</span>
+                        </div>
+                         <div className="flex items-center gap-2 text-xs">
+                            <Phone className="h-3 w-3" />
+                            <span>{clinic.phone}</span>
+                        </div>
+                         <div className="flex items-center gap-2 text-xs">
+                            <Globe className="h-3 w-3" />
+                            <a href={clinic.website} target="_blank" rel="noreferrer" className="hover:underline">{clinic.website}</a>
+                        </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                     <div className="flex items-start gap-2">
+                        <MapPin className="h-4 w-4 text-muted-foreground mt-0.5"/>
+                        <span className="text-xs">{clinic.address}</span>
+                     </div>
+                  </TableCell>
+                  <TableCell className="text-xs">
+                    <p><strong>{clinic.currency}</strong></p>
+                    <p className="text-muted-foreground">{clinic.timezone}</p>
+                    <p className="text-muted-foreground">Lang: {clinic.lang}</p>
+                  </TableCell>
+                   <TableCell>
+                    <Badge variant={clinic.status === 'Active' ? 'default' : 'destructive'} className={clinic.status === 'Active' ? 'bg-green-100 text-green-800' : ''}>
+                      {clinic.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-xs">{clinic.created}</TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <span className="sr-only">Open menu</span>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem>View Details</DropdownMenuItem>
+                         <DropdownMenuItem className="text-destructive">
+                           Deactivate
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
