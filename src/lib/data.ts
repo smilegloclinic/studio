@@ -1,6 +1,11 @@
 
-import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead } from "@/lib/types";
-import { getPlaceholderImage } from "@/lib/placeholder-images";
+
+import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead, Medicine, InventoryStats } from "@/lib/types";
+import { placeholderImages } from "./placeholder-images";
+
+const getPlaceholderImage = (id: string) => {
+    return placeholderImages.find(p => p.id === id) || { imageUrl: '', imageHint: '' };
+};
 
 export const clinics: Clinic[] = [
   { id: "clinic-1", name: "Gomti Nagar", type: "Dental" },
@@ -125,3 +130,20 @@ export const blogPosts: BlogPost[] = [
     imageHint: getPlaceholderImage('blog-post-2').imageHint
   },
 ];
+
+export const inventory: Medicine[] = [
+  { id: 'item-1', name: 'Paracetamol 500mg', category: 'Analgesics', manufacturer: 'Pharma Co', batchNumber: 'PC500-001', expiryDate: new Date('2025-12-31'), quantity: 150, unitPrice: 0.5, supplier: 'MedSupply Inc.', lowStockAlert: 50 },
+  { id: 'item-2', name: 'Amoxicillin 250mg', category: 'Antibiotics', manufacturer: 'HealthWell', batchNumber: 'AMX250-002', expiryDate: new Date('2026-06-30'), quantity: 40, unitPrice: 1.2, supplier: 'Global Pharma', lowStockAlert: 20 },
+  { id: 'item-3', name: 'Ibuprofen 200mg', category: 'Analgesics', manufacturer: 'Pharma Co', batchNumber: 'IBU200-003', expiryDate: new Date('2024-10-31'), quantity: 80, unitPrice: 0.8, supplier: 'MedSupply Inc.', lowStockAlert: 30 },
+  { id: 'item-4', name: 'Saline Solution 1L', category: 'IV Fluids', manufacturer: 'HealthWell', batchNumber: 'SAL1L-004', expiryDate: new Date('2027-01-31'), quantity: 120, unitPrice: 2.5, supplier: 'Global Pharma', lowStockAlert: 25 },
+  { id: 'item-5', name: 'Gauze Pads (Sterile)', category: 'Disposables', manufacturer: 'MediCare', batchNumber: 'GPAD-005', expiryDate: new Date('2028-01-01'), quantity: 500, unitPrice: 0.1, supplier: 'FirstAid Supplies', lowStockAlert: 100 },
+  { id: 'item-6', name: 'Disposable Syringes 5ml', category: 'Disposables', manufacturer: 'MediCare', batchNumber: 'SYR5ML-006', expiryDate: new Date('2028-05-31'), quantity: 8, unitPrice: 0.2, supplier: 'FirstAid Supplies', lowStockAlert: 10 },
+  { id: 'item-7', name: 'Ciprofloxacin 500mg', category: 'Antibiotics', manufacturer: 'HealthWell', batchNumber: 'CIP500-007', expiryDate: new Date('2025-08-31'), quantity: 0, unitPrice: 1.5, supplier: 'Global Pharma', lowStockAlert: 15 },
+];
+
+export const inventoryStats: InventoryStats = {
+  totalItems: inventory.length,
+  lowStockItems: inventory.filter(m => m.quantity > 0 && m.quantity <= m.lowStockAlert).length,
+  outOfStockItems: inventory.filter(m => m.quantity === 0).length,
+  totalValue: inventory.reduce((sum, m) => sum + m.quantity * m.unitPrice, 0),
+};

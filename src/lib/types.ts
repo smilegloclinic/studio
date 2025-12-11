@@ -127,3 +127,23 @@ export type ImagePlaceholder = {
   imageUrl: string;
   imageHint: string;
 };
+
+export type Medicine = {
+  id: string;
+  name: string;
+  category: string;
+  manufacturer: string;
+  batchNumber: string;
+  expiryDate: Date;
+  quantity: number;
+  unitPrice: number;
+  supplier: string;
+  lowStockAlert: number;
+};
+
+export type InventoryStats = {
+  totalItems: number;
+  lowStockItems: number;
+  outOfStockItems: number;
+  totalValue: number;
+};
