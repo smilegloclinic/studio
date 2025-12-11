@@ -19,20 +19,42 @@ export const users: User[] = [
 export const patients: Patient[] = [
   {
     id: "patient-1", name: "John Doe", email: "john.doe@example.com", phone: "555-0101", dob: "1985-05-15", gender: "Male", insurance: "Blue Cross",
-    medicalHistory: ["Allergy to penicillin"], treatmentNotes: [{ date: "2023-10-26", note: "Annual check-up. All clear.", doctor: "Dr. Evelyn Reed" }]
+    medicalHistory: ["Allergy to penicillin"], treatmentNotes: [{ date: "2023-10-26", note: "Annual check-up. All clear.", doctor: "Dr. Evelyn Reed" }],
+    address: "123 Main St, Anytown, USA", emergencyContact: { name: "Jane Doe", relationship: "Wife", phone: "555-0102" }, bloodGroup: "O+", status: "active"
   },
   {
     id: "patient-2", name: "Jane Smith", email: "jane.smith@example.com", phone: "555-0102", dob: "1992-08-22", gender: "Female", insurance: "Aetna",
-    medicalHistory: ["Asthma"], treatmentNotes: [{ date: "2023-11-10", note: "Follow-up on skin rash. Prescribed hydrocortisone.", doctor: "Dr. Evelyn Reed" }]
+    medicalHistory: ["Asthma"], treatmentNotes: [{ date: "2023-11-10", note: "Follow-up on skin rash. Prescribed hydrocortisone.", doctor: "Dr. Evelyn Reed" }],
+    address: "456 Oak Ave, Anytown, USA", emergencyContact: { name: "John Smith", relationship: "Husband", phone: "555-0101" }, bloodGroup: "A-", status: "active"
   },
   {
     id: "patient-3", name: "Michael Johnson", email: "michael.j@example.com", phone: "555-0103", dob: "1978-12-01", gender: "Male", insurance: "Cigna",
-    medicalHistory: [], treatmentNotes: []
+    medicalHistory: [], treatmentNotes: [],
+    address: "789 Pine Ln, Anytown, USA", emergencyContact: { name: "Susan Johnson", relationship: "Mother", phone: "555-0104" }, bloodGroup: "B+", status: "inactive"
   },
   {
     id: "patient-4", name: "Emily Davis", email: "emily.d@example.com", phone: "555-0104", dob: "2001-03-30", gender: "Female", insurance: "UnitedHealthcare",
-    medicalHistory: [], treatmentNotes: [{ date: "2024-01-15", note: "Initial consultation for hair loss.", doctor: "Dr. Ben Carter" }]
+    medicalHistory: [], treatmentNotes: [{ date: "2024-01-15", note: "Initial consultation for hair loss.", doctor: "Dr. Ben Carter" }],
+    address: "101 Maple Dr, Anytown, USA", emergencyContact: { name: "Robert Davis", relationship: "Father", phone: "555-0105" }, bloodGroup: "AB+", status: "active"
   },
+    {
+    id: "patient-5",
+    name: "Autumn Bode",
+    email: "autumn.bode@hotmail.com",
+    phone: "(622) 217-8201",
+    dob: "2005-06-29",
+    gender: "Male",
+    insurance: "Cigna",
+    medicalHistory: [],
+    treatmentNotes: [{ date: "2025-12-04", note: "Regular checkup", doctor: "Dr. Jana Mills" }],
+    address: "76688 Stewart Trafficway Apt. 711",
+    emergencyContact: {
+      name: "Raquel Jenkins",
+      relationship: "child",
+      phone: "(916) 420-9789"
+    },
+    status: 'active'
+  }
 ];
 
 export const appointments: Appointment[] = [

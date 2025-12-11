@@ -25,6 +25,17 @@ export type Patient = {
   insurance: string;
   medicalHistory: string[];
   treatmentNotes: { date: string; note: string; doctor: string }[];
+  address?: string;
+  emergencyContact?: {
+    name: string;
+    relationship: string;
+    phone: string;
+  };
+  bloodGroup?: string;
+  height?: string;
+  weight?: string;
+  allergies?: string[];
+  status?: 'active' | 'inactive';
 };
 
 export type Appointment = {

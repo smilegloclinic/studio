@@ -5,7 +5,6 @@ import {
   MoreHorizontal,
   PlusCircle,
   Search,
-  Users,
   ArrowUp,
   TrendingUp,
   UserPlus,
@@ -46,6 +45,8 @@ import {
 } from "@/components/ui/select";
 import { useAppContext } from "@/hooks/use-app-context";
 import { useState } from "react";
+import Link from "next/link";
+import { format } from "date-fns";
 
 export default function PatientsPage() {
   const { role } = useAppContext();
@@ -59,6 +60,10 @@ export default function PatientsPage() {
   const currentPatients = patients.slice(indexOfFirstPatient, indexOfLastPatient);
 
   const totalPages = Math.ceil(totalPatients / patientsPerPage);
+
+  const getAge = (dob: string) => {
+    return new Date().getFullYear() - new Date(dob).getFullYear();
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -185,7 +190,7 @@ export default function PatientsPage() {
                         <AvatarFallback>{patient.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div>
-                        <div className="font-medium">{patient.name}</div>
+                        <Link href={`/dashboard/patients/${patient.id}`} className="font-medium hover:underline">{patient.name}</Link>
                         <div className="text-xs text-muted-foreground">
                          {patient.gender}
                         </div>
@@ -194,13 +199,13 @@ export default function PatientsPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col">
-                        <span>{patient.email}</span>
+                        <span className="text-sm">{patient.email}</span>
                         <span className="text-muted-foreground text-xs">{patient.phone}</span>
                     </div>
                   </TableCell>
-                   <TableCell>{new Date().getFullYear() - new Date(patient.dob).getFullYear()} years</TableCell>
-                   <TableCell>N/A</TableCell>
-                   <TableCell>{patient.treatmentNotes[0]?.date || 'Never'}</TableCell>
+                   <TableCell>{getAge(patient.dob)} years</TableCell>
+                   <TableCell>{patient.bloodGroup || 'N/A'}</TableCell>
+                   <TableCell>{patient.treatmentNotes.length > 0 ? format(new Date(patient.treatmentNotes[patient.treatmentNotes.length - 1].date), "PPP") : 'Never'}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -210,7 +215,9 @@ export default function PatientsPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                           <Link href={`/dashboard/patients/${patient.id}`}>View Details</Link>
+                        </DropdownMenuItem>
                         {role === 'Doctor' && <DropdownMenuItem>View EMR</DropdownMenuItem>}
                         {canEdit && <DropdownMenuItem>Edit Patient</DropdownMenuItem>}
                         {role === 'Admin' && <DropdownMenuItem className="text-destructive">Delete Patient</DropdownMenuItem>}
