@@ -37,7 +37,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CalendarIcon, Clock, Mail, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { placeholderImages } from "@/lib/placeholder-images.json";
+import { getPlaceholderImage } from "@/lib/placeholder-images";
 import { users } from "@/lib/data";
 
 const contactFormSchema = z.object({
@@ -52,7 +52,7 @@ const contactFormSchema = z.object({
 
 type ContactFormValues = z.infer<typeof contactFormSchema>;
 
-const contactImage = placeholderImages.find(p => p.id === 'contact-form-image');
+const contactImage = getPlaceholderImage('contact-form-image');
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -240,16 +240,14 @@ export default function ContactPage() {
                         </Form>
                     </div>
                      <div className="hidden md:block">
-                        {contactImage && (
-                            <Image
-                                src={contactImage.imageUrl}
-                                alt={contactImage.description}
-                                width={600}
-                                height={800}
-                                data-ai-hint={contactImage.imageHint}
-                                className="w-full h-full object-cover"
-                            />
-                        )}
+                        <Image
+                            src={contactImage.imageUrl}
+                            alt={contactImage.description}
+                            width={600}
+                            height={800}
+                            data-ai-hint={contactImage.imageHint}
+                            className="w-full h-full object-cover"
+                        />
                     </div>
                 </div>
             </Card>

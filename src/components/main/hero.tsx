@@ -9,7 +9,7 @@ import * as z from "zod";
 import { format } from "date-fns";
 import { CalendarIcon, ChevronRight } from "lucide-react";
 
-import { placeholderImages } from "@/lib/placeholder-images.json";
+import { getPlaceholderImage } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -39,7 +39,7 @@ const appointmentFormSchema = z.object({
 
 type AppointmentFormValues = z.infer<typeof appointmentFormSchema>;
 
-const heroImage = placeholderImages.find(p => p.id === 'dental-hero-graphic');
+const heroImage = getPlaceholderImage('dental-hero-graphic');
 
 export function Hero() {
   const { toast } = useToast();
@@ -83,16 +83,14 @@ export function Hero() {
                     </div>
                 </div>
                  <div className="relative hidden md:block">
-                    {heroImage && (
-                        <Image
-                        src={heroImage.imageUrl}
-                        alt={heroImage.description}
-                        width={600}
-                        height={600}
-                        data-ai-hint={heroImage.imageHint}
-                        className="mx-auto"
-                        />
-                    )}
+                    <Image
+                    src={heroImage.imageUrl}
+                    alt={heroImage.description}
+                    width={600}
+                    height={600}
+                    data-ai-hint={heroImage.imageHint}
+                    className="mx-auto"
+                    />
                 </div>
             </div>
         </div>

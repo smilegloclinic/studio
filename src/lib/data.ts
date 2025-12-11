@@ -1,6 +1,5 @@
-
 import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead } from "@/lib/types";
-import { placeholderImages } from "@/lib/placeholder-images.json";
+import { getPlaceholderImage } from "@/lib/placeholder-images";
 
 export const clinics: Clinic[] = [
   { id: "clinic-1", name: "Gomti Nagar", type: "Dental" },
@@ -105,9 +104,6 @@ export const leads: Lead[] = [
 ];
 
 
-const blogImage1 = placeholderImages.find(p => p.id === 'blog-post-1');
-const blogImage2 = placeholderImages.find(p => p.id === 'blog-post-2');
-
 export const blogPosts: BlogPost[] = [
   {
     id: "blog-1",
@@ -115,8 +111,8 @@ export const blogPosts: BlogPost[] = [
     author: "Samantha Green",
     date: "2024-07-15",
     content: "Maintaining a healthy smile is easier than you think. Here are five simple tips you can incorporate into your daily routine...",
-    imageUrl: blogImage1?.imageUrl ?? "https://picsum.photos/seed/blog1/600/400",
-    imageHint: blogImage1?.imageHint ?? 'dental care'
+    imageUrl: getPlaceholderImage('blog-post-1').imageUrl,
+    imageHint: getPlaceholderImage('blog-post-1').imageHint
   },
   {
     id: "blog-2",
@@ -124,7 +120,7 @@ export const blogPosts: BlogPost[] = [
     author: "Samantha Green",
     date: "2024-07-20",
     content: "Do you know if you have oily, dry, or combination skin? Understanding your skin type is the first step towards an effective skincare regimen...",
-    imageUrl: blogImage2?.imageUrl ?? "https://picsum.photos/seed/blog2/600/400",
-    imageHint: blogImage2?.imageHint ?? 'skin care'
+    imageUrl: getPlaceholderImage('blog-post-2').imageUrl,
+    imageHint: getPlaceholderImage('blog-post-2').imageHint
   },
 ];

@@ -1,3 +1,4 @@
+
 import data from './placeholder-images.json';
 
 export type ImagePlaceholder = {
@@ -7,4 +8,15 @@ export type ImagePlaceholder = {
   imageHint: string;
 };
 
-export const PlaceHolderImages: ImagePlaceholder[] = data.placeholderImages;
+export const placeholderImages: ImagePlaceholder[] = data.placeholderImages;
+
+const defaultImage: ImagePlaceholder = {
+  id: 'default',
+  description: 'Default placeholder image',
+  imageUrl: 'https://picsum.photos/seed/placeholder/600/400',
+  imageHint: 'placeholder image',
+};
+
+export function getPlaceholderImage(id: string): ImagePlaceholder {
+  return placeholderImages.find(p => p.id === id) || defaultImage;
+}

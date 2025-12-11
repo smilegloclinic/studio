@@ -59,7 +59,6 @@ export default function Home() {
             </div>
             <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:max-w-none lg:grid-cols-2 mt-12">
               {blogPosts.map((post) => (
-                post.imageUrl && (
                   <Card key={post.id} className="overflow-hidden">
                     <Link href={`/blog/${post.id}`}>
                       <Image
@@ -88,7 +87,6 @@ export default function Home() {
                       </Button>
                     </CardContent>
                   </Card>
-                )
               ))}
             </div>
           </div>
