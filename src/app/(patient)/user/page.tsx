@@ -80,7 +80,7 @@ export default function PatientDashboardPage() {
                             <p className="text-sm text-muted-foreground">${patientInvoices[0].amount.toFixed(2)} - {patientInvoices[0].status}</p>
                         </div>
                         <Button variant="link" asChild>
-                            <Link href="/patient/billing">View All</Link>
+                            <Link href="/user/billing">View All</Link>
                         </Button>
                     </div>
                 ) : (

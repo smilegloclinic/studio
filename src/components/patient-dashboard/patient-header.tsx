@@ -23,10 +23,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 const navLinks = [
-    { href: "/patient/user", label: "Dashboard" },
-    { href: "/patient/appointments", label: "Appointments" },
-    { href: "/patient/billing", label: "Billing" },
-    { href: "/patient/records", label: "Medical Records" },
+    { href: "/user", label: "Dashboard" },
+    { href: "/user/appointments", label: "Appointments" },
+    { href: "/user/billing", label: "Billing" },
+    { href: "/user/records", label: "Medical Records" },
 ]
 
 export function PatientHeader() {
@@ -40,7 +40,7 @@ export function PatientHeader() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
-       <Link href="/patient/user" className="flex items-center gap-2">
+       <Link href="/user" className="flex items-center gap-2">
             <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -58,7 +58,11 @@ export function PatientHeader() {
             <span className="text-lg font-semibold font-headline">ClinicFlow Patient Portal</span>
         </Link>
         <nav className="ml-10 hidden md:flex gap-4 sm:gap-6">
-            {/* Nav links can be added here */}
+            {navLinks.map((link) => (
+                <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                    {link.label}
+                </Link>
+            ))}
         </nav>
 
       <div className="flex w-full items-center justify-end gap-4">
@@ -81,21 +85,29 @@ export function PatientHeader() {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <User className="mr-2 h-4 w-4" />
-              <span>Profile</span>
+            <DropdownMenuItem asChild>
+              <Link href="/user/profile">
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
+              </Link>
             </DropdownMenuItem>
-             <DropdownMenuItem>
-              <Calendar className="mr-2 h-4 w-4" />
-              <span>Appointments</span>
+             <DropdownMenuItem asChild>
+              <Link href="/user/appointments">
+                <Calendar className="mr-2 h-4 w-4" />
+                <span>Appointments</span>
+              </Link>
             </DropdownMenuItem>
-             <DropdownMenuItem>
-              <CreditCard className="mr-2 h-4 w-4" />
-              <span>Billing</span>
+             <DropdownMenuItem asChild>
+              <Link href="/user/billing">
+                <CreditCard className="mr-2 h-4 w-4" />
+                <span>Billing</span>
+              </Link>
             </DropdownMenuItem>
-             <DropdownMenuItem>
-              <FileText className="mr-2 h-4 w-4" />
-              <span>Medical Records</span>
+             <DropdownMenuItem asChild>
+              <Link href="/user/records">
+                <FileText className="mr-2 h-4 w-4" />
+                <span>Medical Records</span>
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
