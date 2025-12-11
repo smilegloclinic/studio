@@ -1,7 +1,6 @@
 
 "use client";
 
-import { AppContextProvider } from '@/contexts/app-context';
 import { PatientHeader } from '@/components/patient-dashboard/patient-header';
 import { useRouter } from 'next/navigation';
 import { useAppContext } from '@/hooks/use-app-context';
@@ -33,10 +32,8 @@ function PatientDashboardWrapper({ children }: { children: React.ReactNode }) {
 
 export function PatientDashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AppContextProvider>
         <PatientDashboardWrapper>
             {children}
         </PatientDashboardWrapper>
-    </AppContextProvider>
   );
 }
