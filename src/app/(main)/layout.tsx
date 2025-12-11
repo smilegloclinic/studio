@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import '../globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { Header } from '@/components/main/header';
+import { AppContextProvider } from '@/contexts/app-context';
 
 export const metadata: Metadata = {
   title: 'ClinicFlow',
@@ -21,9 +22,11 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <Header />
-        {children}
-        <Toaster />
+        <AppContextProvider>
+          <Header />
+          {children}
+          <Toaster />
+        </AppContextProvider>
       </body>
     </html>
   );
