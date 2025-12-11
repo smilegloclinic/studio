@@ -4,7 +4,6 @@ import { AppContextProvider } from '@/contexts/app-context';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import { SidebarNav } from '@/components/dashboard/sidebar-nav';
 import { DashboardHeader } from '@/components/dashboard/header';
-import { Toaster } from "@/components/ui/toaster";
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,7 +24,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 </div>
             </SidebarInset>
         </div>
-        <Toaster />
       </SidebarProvider>
     </AppContextProvider>
   );
