@@ -7,7 +7,7 @@ export type Clinic = {
 };
 
 export type ClinicDetails = {
-    id: string;
+    id?: string;
     name: string;
     type: "Dental" | "Skin" | "Hair";
     description?: string;
@@ -121,3 +121,9 @@ export type BeforeAfter = {
   };
 };
 
+export type ImagePlaceholder = {
+  id: string;
+  description: string;
+  imageUrl: string;
+  imageHint: string;
+};

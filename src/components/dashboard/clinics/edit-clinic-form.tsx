@@ -44,6 +44,7 @@ const workingHoursSchema = z.object({
 });
 
 const clinicSchema = z.object({
+  id: z.string().optional(),
   name: z.string().min(1, "Clinic name is required"),
   description: z.string().optional(),
   status: z.enum(['Active', 'Inactive']),
@@ -71,32 +72,79 @@ interface EditClinicFormProps {
   clinic?: ClinicDetails;
 }
 
+const defaultWorkingHours = [
+    { day: 'monday', open: '09:00', close: '17:00', isClosed: false },
+    { day: 'tuesday', open: '09:00', close: '17:00', isClosed: false },
+    { day: 'wednesday', open: '09:00', close: '17:00', isClosed: false },
+    { day: 'thursday', open: '09:00', close: '17:00', isClosed: false },
+    { day: 'friday', open: '09:00', close: '17:00', isClosed: false },
+    { day: 'saturday', open: '00:00', close: '00:00', isClosed: true },
+    { day: 'sunday', open: '00:00', close: '00:00', isClosed: true },
+];
+
 export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProps) {
   const { toast } = useToast();
+  const isEditMode = !!clinic;
 
   const form = useForm<ClinicFormValues>({
     resolver: zodResolver(clinicSchema),
-    defaultValues: clinic ? {
-        ...clinic,
-        status: clinic.status as 'Active' | 'Inactive',
-    } : undefined
+    defaultValues: clinic || {
+        name: '',
+        description: '',
+        status: 'Active',
+        address: { street: '', city: '', state: '', zip: '', country: 'United States' },
+        phone: '',
+        email: '',
+        website: '',
+        timezone: 'America/New_York',
+        currency: 'USD',
+        language: 'English',
+        workingHours: defaultWorkingHours,
+    }
   });
   
   useEffect(() => {
-    if (clinic) {
-      form.reset({
-        ...clinic,
-        status: clinic.status as 'Active' | 'Inactive',
-      });
+    if (isOpen) {
+        if (clinic) {
+          form.reset({
+            ...clinic,
+            status: clinic.status as 'Active' | 'Inactive',
+          });
+        } else {
+            form.reset({
+                name: '',
+                id: '',
+                type: 'Dental',
+                description: '',
+                status: 'Active',
+                address: { street: '', city: '', state: '', zip: '', country: 'United States' },
+                phone: '',
+                email: '',
+                website: '',
+                timezone: 'America/New_York',
+                currency: 'USD',
+                language: 'English',
+                workingHours: defaultWorkingHours,
+                createdAt: new Date().toISOString()
+            })
+        }
     }
   }, [clinic, form, isOpen])
 
   const onSubmit = (data: ClinicFormValues) => {
-    console.log("Clinic data updated:", data);
-    toast({
-      title: "Clinic Updated",
-      description: "The clinic information has been saved successfully.",
-    });
+    if (isEditMode) {
+        console.log("Clinic data updated:", data);
+        toast({
+            title: "Clinic Updated",
+            description: "The clinic information has been saved successfully.",
+        });
+    } else {
+         console.log("New clinic data:", data);
+        toast({
+            title: "Clinic Added",
+            description: "The new clinic has been created successfully.",
+        });
+    }
     setIsOpen(false);
   };
   
@@ -106,9 +154,9 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Clinic</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Clinic' : 'Add New Clinic'}</DialogTitle>
           <DialogDescription>
-            Update clinic information, contact details, and settings.
+            {isEditMode ? 'Update clinic information, contact details, and settings.' : 'Create a new clinic location with its contact information and settings.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -124,7 +172,7 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
                         <FormItem>
                         <FormLabel>Clinic Name *</FormLabel>
                         <FormControl>
-                            <Input {...field} />
+                            <Input placeholder="Enter clinic name" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -136,7 +184,7 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Clinic Code</FormLabel>
-                                <FormControl><Input {...field} readOnly disabled /></FormControl>
+                                <FormControl><Input placeholder="Enter clinic code (e.g., CLN001)" {...field}  /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
@@ -149,7 +197,7 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
                     <FormItem>
                     <FormLabel>Description</FormLabel>
                     <FormControl>
-                        <Textarea {...field} />
+                        <Textarea placeholder="Enter clinic description (optional)" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -179,14 +227,12 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
                  <FormField
                     control={form.control}
                     name="address.street"
-                    render={({ field }) => (
-                        <FormItem><FormLabel>Street Address *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                    )}
+                    render={({ field }) => (<FormItem><FormLabel>Street Address *</FormLabel><FormControl><Input placeholder="Enter street address" {...field} /></FormControl><FormMessage /></FormItem>)}
                 />
                 <div className="grid md:grid-cols-3 gap-4">
-                    <FormField control={form.control} name="address.city" render={({ field }) => (<FormItem><FormLabel>City *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="address.state" render={({ field }) => (<FormItem><FormLabel>State *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="address.zip" render={({ field }) => (<FormItem><FormLabel>Zip Code *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="address.city" render={({ field }) => (<FormItem><FormLabel>City *</FormLabel><FormControl><Input placeholder="City" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="address.state" render={({ field }) => (<FormItem><FormLabel>State *</FormLabel><FormControl><Input placeholder="State" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="address.zip" render={({ field }) => (<FormItem><FormLabel>Zip Code *</FormLabel><FormControl><Input placeholder="Zip Code" {...field} /></FormControl><FormMessage /></FormItem>)} />
                 </div>
                  <FormField control={form.control} name="address.country" render={({ field }) => (<FormItem><FormLabel>Country *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
             </div>
@@ -194,10 +240,10 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
              <div className="space-y-4 p-4 border rounded-lg">
                 <h3 className="text-lg font-semibold">Contact Information</h3>
                 <div className="grid md:grid-cols-2 gap-4">
-                    <FormField control={form.control} name="phone" render={({ field }) => (<FormItem><FormLabel>Phone Number *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="email" render={({ field }) => (<FormItem><FormLabel>Email Address *</FormLabel><FormControl><Input {...field} type="email" /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="phone" render={({ field }) => (<FormItem><FormLabel>Phone Number *</FormLabel><FormControl><Input placeholder="Enter phone number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="email" render={({ field }) => (<FormItem><FormLabel>Email Address *</FormLabel><FormControl><Input placeholder="Enter email address" {...field} type="email" /></FormControl><FormMessage /></FormItem>)} />
                 </div>
-                <FormField control={form.control} name="website" render={({ field }) => (<FormItem><FormLabel>Website (Optional)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField control={form.control} name="website" render={({ field }) => (<FormItem><FormLabel>Website (Optional)</FormLabel><FormControl><Input placeholder="https://www.example.com" {...field} /></FormControl><FormMessage /></FormItem>)} />
             </div>
 
             <div className="space-y-4 p-4 border rounded-lg">
@@ -258,7 +304,7 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
-              <Button type="submit">Update Clinic</Button>
+              <Button type="submit">{isEditMode ? 'Update Clinic' : 'Add Clinic'}</Button>
             </DialogFooter>
           </form>
         </Form>
@@ -266,4 +312,3 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic }: EditClinicFormProp
     </Dialog>
   );
 }
-

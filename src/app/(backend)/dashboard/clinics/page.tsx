@@ -87,6 +87,11 @@ export default function ClinicsPage() {
     setSelectedClinic(clinic);
     setIsFormOpen(true);
   }
+  
+  const handleAdd = () => {
+    setSelectedClinic(undefined);
+    setIsFormOpen(true);
+  }
 
   return (
     <>
@@ -100,7 +105,7 @@ export default function ClinicsPage() {
               Manage clinic locations and their settings
             </p>
           </div>
-          <Button>
+          <Button onClick={handleAdd}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Add Clinic
           </Button>
