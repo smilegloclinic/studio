@@ -86,7 +86,7 @@ export function SidebarNav() {
   const pathname = usePathname();
   const { role } = useAppContext();
   const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
-  const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(true);
+  const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(pathname.startsWith('/dashboard/test-reports'));
   const [isFinancialManagementOpen, setIsFinancialManagementOpen] = React.useState(true);
 
 
@@ -174,15 +174,15 @@ export function SidebarNav() {
                         ))}
                          <SidebarMenuItem>
                             <Collapsible open={isTestReportsOpen} onOpenChange={setIsTestReportsOpen}>
-                                <CollapsibleTrigger className="w-full">
-                                    <SidebarMenuButton isActive={pathname.startsWith('/dashboard/test-reports')} className="justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <Book />
-                                            <span>Test Reports</span>
-                                        </div>
-                                        <ChevronDown className={cn("h-4 w-4 transition-transform", isTestReportsOpen && "rotate-180")} />
-                                    </SidebarMenuButton>
-                                </CollapsibleTrigger>
+                               <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-reports')} className="justify-between">
+                                 <CollapsibleTrigger className="w-full">
+                                    <div className="flex items-center gap-2">
+                                        <Book />
+                                        <span>Test Reports</span>
+                                    </div>
+                                    <ChevronDown className={cn("h-4 w-4 transition-transform", isTestReportsOpen && "rotate-180")} />
+                                 </CollapsibleTrigger>
+                                </SidebarMenuButton>
                                 <CollapsibleContent>
                                     <SidebarMenuSub>
                                         {testReportsSubItems.map(subItem => isNavItemVisible(subItem.roles) && (
