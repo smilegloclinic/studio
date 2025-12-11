@@ -37,37 +37,23 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { clinics } from "@/lib/data";
 
-const clinicsData = [
-  {
-    id: "CLN005",
-    name: "Coastal Medical Los Angeles Medical Center",
-    description: "General healthcare facility providing comprehensive medical services",
-    email: "contact@coastalmedicallosangelesmedicalcenter.com",
-    phone: "1-595-939-3707",
-    website: "https://coastalmedicallosangelesmedicalcenter.com",
-    address: "161 Billie Creek, Los Angeles, CA 60965, USA",
-    currency: "USD",
-    timezone: "America/Los_Angeles",
+const clinicsData = clinics.map(clinic => ({
+    id: clinic.id,
+    name: clinic.name,
+    description: `${clinic.type} healthcare facility`,
+    email: `contact@${clinic.name.toLowerCase().replace(/\s/g, '')}.com`,
+    phone: `1-800-123-${Math.floor(1000 + Math.random() * 9000)}`,
+    website: `https://${clinic.name.toLowerCase().replace(/\s/g, '')}.com`,
+    address: `${clinic.name}, Lucknow, UP, India`,
+    currency: "INR",
+    timezone: "Asia/Kolkata",
     lang: "EN",
     status: "Active",
-    created: "Nov 11, 2025",
-  },
-  {
-    id: "CLN004",
-    name: "Coastal Medical Main Campus",
-    description: "Dental healthcare facility providing comprehensive medical services",
-    email: "contact@coastalmedicalmaincampus.com",
-    phone: "1-810-470-9007",
-    website: "https://coastalmedicalmaincampus.com",
-    address: "6355 S Union Street, Phoenix, AZ 34557-7369, USA",
-    currency: "USD",
-    timezone: "America/Phoenix",
-    lang: "EN",
-    status: "Active",
-    created: "Nov 11, 2025",
-  },
-];
+    created: "Jan 1, 2024",
+}))
+
 
 export default function ClinicsPage() {
   const totalClinics = clinicsData.length;
