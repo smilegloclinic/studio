@@ -1,3 +1,4 @@
+
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 
 import type {Metadata} from 'next';

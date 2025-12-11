@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Users, Phone, Mail, UserPlus, UserCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 const leads = [
   { name: "Araceli Deckow", status: "Converted", source: "Social", phone: "887-657-9190 x5", email: "joe_dickinson11@gmail.com", icon: <UserCheck className="h-5 w-5 text-muted-foreground" /> },
@@ -144,4 +145,3 @@ export default function LeadsPage() {
     </div>
   );
 }
-
