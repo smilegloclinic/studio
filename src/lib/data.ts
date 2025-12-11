@@ -1,3 +1,4 @@
+
 import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead } from "@/lib/types";
 import { getPlaceholderImage } from "@/lib/placeholder-images";
 
@@ -20,7 +21,7 @@ export const users: User[] = [
 export const patients: Patient[] = [
   {
     id: "patient-1", name: "John Doe", email: "john.doe@example.com", phone: "555-0101", dob: "1985-05-15", gender: "Male", insurance: "Blue Cross",
-    medicalHistory: ["Allergy to penicillin"], treatmentNotes: [{ date: "2023-10-26", note: "Annual check-up. All clear.", doctor: "Dr. Evelyn Reed" }],
+    medicalHistory: ["Allergy to penicillin"], treatmentNotes: [{ date: "2023-10-26", note: "Annual check-up.", doctor: "Dr. Evelyn Reed" }],
     address: "123 Main St, Anytown, USA", emergencyContact: { name: "Jane Doe", relationship: "Wife", phone: "555-0102" }, bloodGroup: "O+", status: "active"
   },
   {
