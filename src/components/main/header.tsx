@@ -37,21 +37,23 @@ export function Header() {
         </svg>
         <span className="ml-2 text-xl font-bold font-headline">ClinicFlow</span>
       </Link>
-      <nav className="ml-10 hidden md:flex gap-4 sm:gap-6">
-        {navLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={cn(
-              "text-sm font-medium hover:underline underline-offset-4",
-              pathname.startsWith(link.href) ? "text-primary" : "text-foreground"
-            )}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-      <nav className="ml-auto flex items-center gap-4 sm:gap-6">
+      <div className="flex-1 flex justify-center">
+        <nav className="hidden md:flex gap-4 sm:gap-6">
+            {navLinks.map((link) => (
+            <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                "text-sm font-medium hover:underline underline-offset-4",
+                pathname.startsWith(link.href) ? "text-primary" : "text-foreground"
+                )}
+            >
+                {link.label}
+            </Link>
+            ))}
+        </nav>
+      </div>
+      <nav className="flex items-center gap-4 sm:gap-6">
         <Button variant="outline" asChild>
           <a href="https://wa.me/1234567890" target="_blank" rel="noopener noreferrer">
             <MessageCircle className="mr-2 h-4 w-4" />
