@@ -5,7 +5,7 @@ import { AppContextProvider } from '@/contexts/app-context';
 import { PatientHeader } from '@/components/patient-dashboard/patient-header';
 import { useRouter } from 'next/navigation';
 import { useAppContext } from '@/hooks/use-app-context';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
     const { role } = useAppContext();
@@ -24,10 +24,8 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
 }
 
-
-export function PatientDashboardLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <AppContextProvider>
+function PatientDashboardWrapper({ children }: { children: React.ReactNode }) {
+    return (
         <AuthGuard>
             <div className="min-h-screen w-full flex flex-col bg-muted/40">
                 <PatientHeader />
@@ -36,6 +34,15 @@ export function PatientDashboardLayout({ children }: { children: React.ReactNode
                 </main>
             </div>
         </AuthGuard>
+    )
+}
+
+export function PatientDashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AppContextProvider>
+        <PatientDashboardWrapper>
+            {children}
+        </PatientDashboardWrapper>
     </AppContextProvider>
   );
 }
