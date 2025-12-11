@@ -76,7 +76,7 @@ export default function ProfilePage() {
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="dob">Date of Birth</Label>
-                    <Input id="dob" defaultValue="Not provided" readOnly />
+                    <Input id="dob" type="date" readOnly />
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="address">Address</Label>
