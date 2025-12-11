@@ -50,12 +50,14 @@ import {
   SidebarMenuSub,
   SidebarMenuSubItem,
   SidebarMenuSubButton,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { useAppContext } from "@/hooks/use-app-context";
 import { Role } from "@/lib/types";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import React from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", roles: ["Admin", "Doctor", "Receptionist", "Finance", "Author"] },
@@ -105,7 +107,7 @@ const administrationItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const { role } = useAppContext();
+  const { role, user } = useAppContext();
   const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
   const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(pathname.startsWith('/dashboard/test-reports'));
   const [isFinancialManagementOpen, setIsFinancialManagementOpen] = React.useState(true);
@@ -137,6 +139,17 @@ export function SidebarNav() {
             <span className="text-lg font-semibold font-headline">ClinicFlow</span>
         </Link>
       </SidebarHeader>
+      <SidebarSeparator />
+        <div className="p-2 flex items-center gap-3">
+          <Avatar className="h-10 w-10">
+            <AvatarImage src={user.avatarUrl} alt={user.name} />
+            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div>
+            <p className="font-semibold text-sm">{user.name}</p>
+            <p className="text-xs text-muted-foreground">{user.role}</p>
+          </div>
+        </div>
       <SidebarContent>
         <SidebarMenu>
             {navItems.map((item) =>
