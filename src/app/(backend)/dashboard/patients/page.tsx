@@ -1,5 +1,17 @@
+
 "use client";
 
+import {
+  MoreHorizontal,
+  PlusCircle,
+  Search,
+  Users,
+  ArrowUp,
+  TrendingUp,
+  UserPlus,
+  Smile,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,6 +21,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import {
   Table,
   TableBody,
   TableCell,
@@ -16,29 +35,40 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useAppContext } from "@/hooks/use-app-context";
 import { patients } from "@/lib/data";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useAppContext } from "@/hooks/use-app-context";
+import { useState } from "react";
 
 export default function PatientsPage() {
   const { role } = useAppContext();
   const canEdit = role === "Admin" || role === "Receptionist";
+  const [currentPage, setCurrentPage] = useState(1);
+  const patientsPerPage = 10;
+
+  const totalPatients = patients.length;
+  const indexOfLastPatient = currentPage * patientsPerPage;
+  const indexOfFirstPatient = indexOfLastPatient - patientsPerPage;
+  const currentPatients = patients.slice(indexOfFirstPatient, indexOfLastPatient);
+
+  const totalPages = Math.ceil(totalPatients / patientsPerPage);
 
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-headline">
-            Patient Records
+            Patients
           </h1>
           <p className="text-muted-foreground">
-            View and manage patient information.
+            Manage patient records and information
           </p>
         </div>
         {canEdit && (
@@ -49,36 +79,128 @@ export default function PatientsPage() {
         )}
       </div>
 
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Patients
+            </CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">15</div>
+            <p className="text-xs text-muted-foreground flex items-center">
+              <ArrowUp className="h-3 w-3 mr-1 text-green-500" />
+              +12% vs last month
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">New This Month</CardTitle>
+            <UserPlus className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">0</div>
+             <p className="text-xs text-muted-foreground flex items-center">
+              <ArrowUp className="h-3 w-3 mr-1 text-green-500" />
+              +8% vs last month
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Patients</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">10</div>
+             <p className="text-xs text-muted-foreground">
+              Currently in treatment
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Avg. Age</CardTitle>
+            <Smile className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">45</div>
+            <p className="text-xs text-muted-foreground">
+              Average patient age
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+      
+      <Card>
+         <CardHeader>
+            <CardTitle>Search & Filter</CardTitle>
+             <div className="mt-4 flex flex-col md:flex-row gap-4">
+                <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input placeholder="Search patients by name, email, or phone..." className="pl-10" />
+                </div>
+                <Select>
+                    <SelectTrigger className="w-full md:w-[180px]">
+                        <SelectValue placeholder="All Genders" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+        </CardHeader>
+      </Card>
+
       <Card>
         <CardHeader>
-          <CardTitle>All Patients</CardTitle>
+          <CardTitle>Patient Records</CardTitle>
           <CardDescription>
-            A comprehensive list of all patients in the system.
+            A list of all patients in your clinic with their details
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead>Patient</TableHead>
                 <TableHead>Contact</TableHead>
-                <TableHead>Date of Birth</TableHead>
-                <TableHead>Gender</TableHead>
+                <TableHead>Age</TableHead>
+                <TableHead>Blood Group</TableHead>
+                <TableHead>Last Visit</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {patients.map((patient) => (
+              {currentPatients.map((patient) => (
                 <TableRow key={patient.id}>
-                  <TableCell className="font-medium">{patient.name}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar>
+                        <AvatarImage src={`https://i.pravatar.cc/150?u=${patient.id}`} />
+                        <AvatarFallback>{patient.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <div className="font-medium">{patient.name}</div>
+                        <div className="text-xs text-muted-foreground">
+                         {patient.gender}
+                        </div>
+                      </div>
+                    </div>
+                  </TableCell>
                   <TableCell>
                     <div className="flex flex-col">
                         <span>{patient.email}</span>
-                        <span className="text-muted-foreground">{patient.phone}</span>
+                        <span className="text-muted-foreground text-xs">{patient.phone}</span>
                     </div>
                   </TableCell>
-                  <TableCell>{patient.dob}</TableCell>
-                  <TableCell>{patient.gender}</TableCell>
+                   <TableCell>{new Date().getFullYear() - new Date(patient.dob).getFullYear()} years</TableCell>
+                   <TableCell>N/A</TableCell>
+                   <TableCell>{patient.treatmentNotes[0]?.date || 'Never'}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -100,7 +222,21 @@ export default function PatientsPage() {
             </TableBody>
           </Table>
         </CardContent>
+         <CardContent className="flex items-center justify-between">
+            <div className="text-xs text-muted-foreground">
+                Showing {indexOfFirstPatient + 1} to {Math.min(indexOfLastPatient, totalPatients)} of {totalPatients} patients
+            </div>
+            <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>
+                    Previous
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>
+                    Next
+                </Button>
+            </div>
+        </CardContent>
       </Card>
     </div>
   );
-}
+
+    
