@@ -19,7 +19,7 @@ export function Header() {
   const pathname = usePathname();
 
   return (
-    <header className="px-4 lg:px-6 h-16 flex items-center shadow-sm bg-background">
+    <header className="sticky top-0 z-50 px-4 lg:px-6 h-16 flex items-center shadow-sm bg-background">
       <Link href="/" className="flex items-center justify-center">
         <svg
           xmlns="http://www.w3.org/2000/svg"
