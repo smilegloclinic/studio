@@ -11,24 +11,24 @@ export const beforeAfterData: BeforeAfter[] = [
     id: "ba-1",
     title: "Teeth Whitening",
     beforeImage: {
-      imageUrl: whiteningBefore?.imageUrl || '',
-      imageHint: whiteningBefore?.imageHint || 'discolored teeth'
+      imageUrl: whiteningBefore?.imageUrl ?? "https://picsum.photos/seed/ba1-before/600/400",
+      imageHint: whiteningBefore?.imageHint ?? 'discolored teeth'
     },
     afterImage: {
-      imageUrl: whiteningAfter?.imageUrl || '',
-      imageHint: whiteningAfter?.imageHint || 'white smile'
+      imageUrl: whiteningAfter?.imageUrl ?? "https://picsum.photos/seed/ba1-after/600/400",
+      imageHint: whiteningAfter?.imageHint ?? 'white smile'
     }
   },
   {
     id: "ba-2",
     title: "Orthodontic Braces",
     beforeImage: {
-      imageUrl: bracesBefore?.imageUrl || '',
-      imageHint: bracesBefore?.imageHint || 'teeth braces'
+      imageUrl: bracesBefore?.imageUrl ?? "https://picsum.photos/seed/ba2-before/600/400",
+      imageHint: bracesBefore?.imageHint ?? 'teeth braces'
     },
     afterImage: {
-      imageUrl: bracesAfter?.imageUrl || '',
-      imageHint: bracesAfter?.imageHint || 'straight smile'
+      imageUrl: bracesAfter?.imageUrl ?? "https://picsum.photos/seed/ba2-after/600/400",
+      imageHint: bracesAfter?.imageHint ?? 'straight smile'
     }
   }
 ];

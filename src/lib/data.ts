@@ -1,3 +1,4 @@
+
 import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead } from "@/lib/types";
 import { placeholderImages } from "@/lib/placeholder-images.json";
 
@@ -114,8 +115,8 @@ export const blogPosts: BlogPost[] = [
     author: "Samantha Green",
     date: "2024-07-15",
     content: "Maintaining a healthy smile is easier than you think. Here are five simple tips you can incorporate into your daily routine...",
-    imageUrl: blogImage1?.imageUrl || '',
-    imageHint: blogImage1?.imageHint || 'dental care'
+    imageUrl: blogImage1?.imageUrl ?? "https://picsum.photos/seed/blog1/600/400",
+    imageHint: blogImage1?.imageHint ?? 'dental care'
   },
   {
     id: "blog-2",
@@ -123,7 +124,7 @@ export const blogPosts: BlogPost[] = [
     author: "Samantha Green",
     date: "2024-07-20",
     content: "Do you know if you have oily, dry, or combination skin? Understanding your skin type is the first step towards an effective skincare regimen...",
-    imageUrl: blogImage2?.imageUrl || '',
-    imageHint: blogImage2?.imageHint || 'skin care'
+    imageUrl: blogImage2?.imageUrl ?? "https://picsum.photos/seed/blog2/600/400",
+    imageHint: blogImage2?.imageHint ?? 'skin care'
   },
 ];

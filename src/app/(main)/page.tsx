@@ -59,34 +59,36 @@ export default function Home() {
             </div>
             <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:max-w-none lg:grid-cols-2 mt-12">
               {blogPosts.map((post) => (
-                <Card key={post.id} className="overflow-hidden">
-                   <Link href={`/blog/${post.id}`}>
-                    <Image
-                        src={post.imageUrl}
-                        alt={post.title}
-                        width={600}
-                        height={340}
-                        data-ai-hint={post.imageHint}
-                        className="w-full object-cover aspect-video"
-                    />
-                  </Link>
-                  <CardHeader>
-                    <CardTitle>
-                        <Link href={`/blog/${post.id}`}>{post.title}</Link>
-                    </CardTitle>
-                    <CardDescription>
-                      By {post.author} on {post.date}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground line-clamp-3">
-                      {post.content}
-                    </p>
-                    <Button variant="link" className="px-0 h-auto mt-4" asChild>
-                      <Link href={`/blog/${post.id}`}>Read More</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+                post.imageUrl && (
+                  <Card key={post.id} className="overflow-hidden">
+                    <Link href={`/blog/${post.id}`}>
+                      <Image
+                          src={post.imageUrl}
+                          alt={post.title}
+                          width={600}
+                          height={340}
+                          data-ai-hint={post.imageHint}
+                          className="w-full object-cover aspect-video"
+                      />
+                    </Link>
+                    <CardHeader>
+                      <CardTitle>
+                          <Link href={`/blog/${post.id}`}>{post.title}</Link>
+                      </CardTitle>
+                      <CardDescription>
+                        By {post.author} on {post.date}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-muted-foreground line-clamp-3">
+                        {post.content}
+                      </p>
+                      <Button variant="link" className="px-0 h-auto mt-4" asChild>
+                        <Link href={`/blog/${post.id}`}>Read More</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )
               ))}
             </div>
           </div>
