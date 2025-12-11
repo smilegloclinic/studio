@@ -16,10 +16,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EditProfileForm } from "@/components/dashboard/profile/edit-profile-form";
+import { ChangePasswordForm } from "@/components/dashboard/profile/change-password-form";
 
 export default function ProfilePage() {
   const { user } = useAppContext();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 
   return (
     <>
@@ -104,7 +106,7 @@ export default function ProfilePage() {
                         <p className="text-sm font-medium">Password</p>
                         <p className="text-xs text-muted-foreground">Last updated over a year ago</p>
                     </div>
-                    <Button variant="outline">Change Password</Button>
+                    <Button variant="outline" onClick={() => setIsPasswordModalOpen(true)}>Change Password</Button>
                 </div>
             </CardContent>
            </Card>
@@ -115,6 +117,10 @@ export default function ProfilePage() {
         isOpen={isEditModalOpen}
         setIsOpen={setIsEditModalOpen}
         user={user}
+    />
+    <ChangePasswordForm
+        isOpen={isPasswordModalOpen}
+        setIsOpen={setIsPasswordModalOpen}
     />
     </>
   );
