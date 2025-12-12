@@ -3,6 +3,7 @@ import type {Metadata} from 'next';
 import '../globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { AppContextProvider } from '@/contexts/app-context';
+import { PatientDashboardLayout } from '@/components/patient-dashboard/patient-dashboard-layout';
 
 export const metadata: Metadata = {
   title: 'Patient Portal - ClinicFlow',
@@ -23,7 +24,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <AppContextProvider>
-          {children}
+          <PatientDashboardLayout>
+            {children}
+          </PatientDashboardLayout>
           <Toaster />
         </AppContextProvider>
       </body>
