@@ -47,7 +47,7 @@ export function MonthlyView({ appointments }: MonthlyViewProps) {
     const isOutside = !isSameMonth(date, displayMonth);
 
     return (
-      <div className={cn("h-full w-full p-1", isOutside && "text-muted-foreground/50")}>
+      <div className={cn("h-full w-full p-1 border-t", isOutside && "text-muted-foreground/50")}>
         <div className="flex justify-start items-center w-full mb-1">
           <span className="text-xs font-medium">{format(date, "d")}</span>
         </div>
@@ -84,7 +84,7 @@ export function MonthlyView({ appointments }: MonthlyViewProps) {
             head_row: "flex justify-around mt-2",
             head_cell: "w-full text-muted-foreground rounded-md font-normal text-[0.8rem]",
             row: "flex w-full mt-2 justify-around",
-            cell: "h-28 w-full text-left text-sm p-0 relative focus-within:relative focus-within:z-20 border-t border-l first:border-l-0",
+            cell: "h-28 w-full text-left text-sm p-0 relative focus-within:relative focus-within:z-20 border-l first:border-l-0",
             day: "h-full w-full font-normal aria-selected:opacity-100",
             day_selected: "bg-primary/10 text-primary-foreground",
             day_today: "bg-accent text-accent-foreground",
