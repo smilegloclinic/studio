@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -21,6 +21,7 @@ import {
   Globe,
   MapPin,
   MoreHorizontal,
+  Loader2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -52,39 +53,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-
-
-const initialClinicsData: ClinicDetails[] = initialClinics.map((clinic, index) => ({
-    id: clinic.id,
-    name: clinic.name,
-    type: clinic.type,
-    description: `${clinic.type} healthcare facility`,
-    email: `contact@${clinic.name.toLowerCase().replace(/\s/g, '')}.com`,
-    phone: `1-800-123-${1000 + index}`,
-    website: `https://${clinic.name.toLowerCase().replace(/\s/g, '')}.com`,
-    address: {
-      street: '123 Health St',
-      city: 'Lucknow',
-      state: 'UP',
-      zip: '226010',
-      country: 'India'
-    },
-    currency: "INR",
-    timezone: "Asia/Kolkata",
-    language: "English",
-    status: "Active",
-    createdAt: "2024-01-01T10:00:00Z",
-    workingHours: [
-        { day: 'monday', open: '09:00', close: '17:00', isClosed: false },
-        { day: 'tuesday', open: '09:00', close: '17:00', isClosed: false },
-        { day: 'wednesday', open: '09:00', close: '17:00', isClosed: false },
-        { day: 'thursday', open: '09:00', close: '17:00', isClosed: false },
-        { day: 'friday', open: '09:00', close: '17:00', isClosed: false },
-        { day: 'saturday', open: '10:00', close: '14:00', isClosed: false },
-        { day: 'sunday', open: '00:00', close: '00:00', isClosed: true },
-    ]
-}));
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 
 export default function ClinicsPage() {
@@ -92,7 +62,30 @@ export default function ClinicsPage() {
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isDeactivateAlertOpen, setIsDeactivateAlertOpen] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<ClinicDetails | undefined>(undefined);
-  const [clinicsData, setClinicsData] = useState<ClinicDetails[]>(() => initialClinicsData);
+  const [clinicsData, setClinicsData] = useState<ClinicDetails[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchClinics();
+  }, []);
+
+  const fetchClinics = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/clinics');
+      const result = await response.json();
+      if (result.success) {
+        setClinicsData(result.data);
+      } else {
+        toast({ title: "Error", description: "Failed to fetch clinics.", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "An error occurred while fetching clinics.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
 
   const totalClinics = clinicsData.length;
@@ -114,12 +107,28 @@ export default function ClinicsPage() {
     setIsFormOpen(true);
   }
 
-  const handleSaveClinic = (clinicData: ClinicDetails) => {
-    if (selectedClinic && clinicData.id) { // We are editing
+  const handleSaveClinic = async (clinicData: ClinicDetails) => {
+    const isEditing = !!clinicData.id;
+
+    if (isEditing) {
+      // Update logic will go here
       setClinicsData(currentClinics => currentClinics.map(c => c.id === clinicData.id ? clinicData : c));
     } else { // We are adding
-      const newClinic = { ...clinicData, id: `clinic-${Date.now()}`, createdAt: new Date().toISOString()};
-      setClinicsData(currentClinics => [newClinic, ...currentClinics]);
+      try {
+        const response = await fetch('/api/clinics', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...clinicData, id: `clinic-${Date.now()}`, createdAt: new Date().toISOString() }),
+        });
+        const result = await response.json();
+        if (result.success) {
+            fetchClinics(); // Refetch to get the latest list including the new one
+        } else {
+            toast({ title: "Error", description: `Failed to add clinic: ${result.error}`, variant: "destructive" });
+        }
+      } catch (error) {
+         toast({ title: "Error", description: "An error occurred while adding the clinic.", variant: "destructive" });
+      }
     }
   }
   
@@ -130,6 +139,7 @@ export default function ClinicsPage() {
   
   const handleDeactivateConfirm = () => {
     if (selectedClinic) {
+      // Deactivate logic will go here
       setClinicsData(currentClinics =>
         currentClinics.map(c =>
           c.id === selectedClinic.id ? { ...c, status: c.status === "Active" ? "Inactive" : "Active" } : c
@@ -206,6 +216,11 @@ export default function ClinicsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {isLoading ? (
+                 <div className="flex justify-center items-center h-64">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -284,6 +299,7 @@ export default function ClinicsPage() {
                 ))}
               </TableBody>
             </Table>
+            )}
           </CardContent>
         </Card>
       </div>
