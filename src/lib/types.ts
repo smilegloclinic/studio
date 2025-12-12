@@ -112,14 +112,8 @@ export type Lead = {
 export type BeforeAfter = {
   id: string;
   title: string;
-  beforeImage: {
-    imageUrl: string;
-    imageHint: string;
-  };
-  afterImage: {
-    imageUrl: string;
-    imageHint: string;
-  };
+  beforeImage: ImagePlaceholder;
+  afterImage: ImagePlaceholder;
 };
 
 export type Medicine = {

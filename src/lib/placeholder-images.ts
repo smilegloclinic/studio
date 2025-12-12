@@ -18,6 +18,10 @@ const defaultImage: ImagePlaceholder = {
 };
 
 export function getPlaceholderImage(id: string): ImagePlaceholder {
+  if (!id) {
+    return defaultImage;
+  }
   const image = placeholderImages.find(p => p.id === id);
+  // This guarantees we always return a valid object, preventing the crash.
   return image || defaultImage;
 }
