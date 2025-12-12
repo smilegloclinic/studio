@@ -14,7 +14,7 @@ export function BeforeAfterSection() {
     <section className="w-full py-12 md:py-24 lg:py-32 bg-primary text-primary-foreground">
       <div className="container px-4 md:px-6">
         <div className="grid md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-4">
+          <div className="space-y-4 text-center md:text-left">
             <div className="inline-block rounded-lg bg-white/20 px-3 py-1 text-sm">
               AFTER BEFORE
             </div>
