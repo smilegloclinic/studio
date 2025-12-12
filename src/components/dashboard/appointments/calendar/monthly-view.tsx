@@ -6,25 +6,18 @@ import { format, isSameMonth } from "date-fns";
 import { Calendar, DayContentProps } from "@/components/ui/calendar";
 import type { Appointment } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Calendar as CalendarIcon, CheckCircle, XCircle } from "lucide-react";
 
 interface MonthlyViewProps {
   appointments: Appointment[];
   onNewAppointment: () => void;
 }
 
-const statusColors: { [key: string]: string } = {
-  Scheduled: "bg-blue-500",
-  Completed: "bg-green-500",
-  Cancelled: "bg-red-500",
-  "No Show": "bg-yellow-500",
-  "Checked-in": "bg-purple-500",
-};
-
 const legendItems = [
-  { status: "Completed", color: "bg-green-500" },
-  { status: "Scheduled", color: "bg-blue-500" },
-  { status: "Cancelled", color: "bg-red-500" },
-  { status: "No Show", color: "bg-yellow-500" },
+  { status: "Total", color: "bg-blue-500", icon: <CalendarIcon className="h-3 w-3 text-white" /> },
+  { status: "Scheduled", color: "bg-green-500", icon: <CheckCircle className="h-3 w-3 text-white" /> },
+  { status: "Cancelled", color: "bg-red-500", icon: <XCircle className="h-3 w-3 text-white" /> },
 ];
 
 export function MonthlyView({ appointments }: MonthlyViewProps) {
@@ -43,28 +36,37 @@ export function MonthlyView({ appointments }: MonthlyViewProps) {
     if (!date) return <div />;
 
     const dateStr = format(date, "yyyy-MM-dd");
-    const dayAppointments = (appointmentsByDate[dateStr] || []).sort((a, b) => a.time.localeCompare(b.time));
+    const dayAppointments = (appointmentsByDate[dateStr] || []);
     const isOutside = !isSameMonth(date, displayMonth);
 
+    const stats = {
+        total: dayAppointments.length,
+        scheduled: dayAppointments.filter(a => a.status === 'Scheduled' || a.status === 'Checked-in').length,
+        completed: dayAppointments.filter(a => a.status === 'Completed').length,
+        cancelled: dayAppointments.filter(a => a.status === 'Cancelled' || a.status === 'No Show').length,
+    }
+
     return (
-      <div className={cn("h-full w-full p-1", isOutside && "text-muted-foreground/50")}>
+      <div className={cn("h-full w-full p-1 border", isOutside && "text-muted-foreground/50")}>
         <div className="flex justify-start items-center w-full mb-1">
           <span className="text-xs font-medium">{format(date, "d")}</span>
         </div>
-        <div className="space-y-1 overflow-hidden">
-          {dayAppointments.slice(0, 2).map(appt => {
-             const bgColor = statusColors[appt.status] || statusColors.Scheduled;
-             return (
-                <div key={appt.id} className={cn("p-1 rounded text-xs text-white", bgColor)}>
-                    <p className="font-semibold truncate">{appt.patientName}</p>
-                    <p className="truncate">{appt.time}</p>
+        {stats.total > 0 && (
+            <div className="space-y-1">
+                <div className="flex items-center gap-1">
+                    <div className="bg-blue-500 rounded-full p-0.5"><CalendarIcon className="h-3 w-3 text-white"/></div>
+                    <span className="text-xs">{stats.total} Total</span>
                 </div>
-             )
-          })}
-           {dayAppointments.length > 2 && (
-            <p className="text-xs text-muted-foreground text-center">+ {dayAppointments.length - 2} more</p>
-          )}
-        </div>
+                <div className="flex items-center gap-1">
+                    <div className="bg-green-500 rounded-full p-0.5"><CheckCircle className="h-3 w-3 text-white"/></div>
+                    <span className="text-xs">{stats.scheduled + stats.completed} Confirmed</span>
+                </div>
+                <div className="flex items-center gap-1">
+                     <div className="bg-red-500 rounded-full p-0.5"><XCircle className="h-3 w-3 text-white"/></div>
+                    <span className="text-xs">{stats.cancelled} Cancelled</span>
+                </div>
+            </div>
+        )}
       </div>
     );
   };
@@ -84,7 +86,7 @@ export function MonthlyView({ appointments }: MonthlyViewProps) {
             head_row: "flex justify-around mt-2",
             head_cell: "w-full text-muted-foreground rounded-md font-normal text-[0.8rem]",
             row: "flex w-full mt-2 justify-around",
-            cell: "h-28 w-full text-left text-sm p-0 relative focus-within:relative focus-within:z-20 border",
+            cell: "h-28 w-full text-left text-sm p-0 relative focus-within:relative focus-within:z-20",
             day: "h-full w-full font-normal aria-selected:opacity-100",
             day_selected: "bg-primary/10 text-primary-foreground",
             day_today: "bg-accent text-accent-foreground",
@@ -98,7 +100,7 @@ export function MonthlyView({ appointments }: MonthlyViewProps) {
        <div className="flex items-center justify-end space-x-4 mt-4 text-sm">
         {legendItems.map((item) => (
           <div key={item.status} className="flex items-center gap-2">
-            <div className={cn("h-3 w-3 rounded-full", item.color)} />
+            <div className={cn("h-4 w-4 rounded-full flex items-center justify-center", item.color)}>{item.icon}</div>
             <span>{item.status}</span>
           </div>
         ))}

@@ -1,3 +1,4 @@
+
 import type { ImagePlaceholder } from "./placeholder-images";
 
 export type Role = "Admin" | "Doctor" | "Receptionist" | "Finance" | "Author" | "Patient";
@@ -78,7 +79,7 @@ export type Appointment = {
   service: string;
   date: string;
   time: string;
-  status: "Scheduled" | "Completed" | "Cancelled" | "Checked-in";
+  status: "Scheduled" | "Completed" | "Cancelled" | "Checked-in" | "No Show";
 };
 
 export type Invoice = {
