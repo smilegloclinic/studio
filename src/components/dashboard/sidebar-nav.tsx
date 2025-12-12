@@ -41,6 +41,11 @@ import {
   Tags,
   Image,
   Star,
+  Heart,
+  Shield,
+  BrainCircuit,
+  PenSquare,
+  BarChartHorizontal,
 } from "lucide-react";
 
 import {
@@ -64,11 +69,13 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { cn } from "@/lib/utils";
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Badge } from "../ui/badge";
 
-const navItems = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", roles: ["Admin", "Doctor", "Receptionist", "Finance", "Author"] },
-  { href: "/dashboard/availability", icon: CalendarCheck, label: "My Availability", roles: ["Doctor"] },
-  { href: "/dashboard/records", icon: FileText, label: "EMR", roles: ["Admin", "Doctor"] },
+const overviewItems = [
+    { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", roles: ["Admin", "Doctor", "Receptionist", "Finance", "Author"] },
+    { href: "/dashboard/dental-ai-xray", icon: BrainCircuit, label: "Dental AI X-ray Analysis", roles: ["Admin", "Doctor"], tag: "AI" },
+    { href: "/dashboard/ai-test-report", icon: PenSquare, label: "AI Test Report Analysis", roles: ["Admin", "Doctor"], tag: "AI" },
+    { href: "/dashboard/compare-reports", icon: BarChartHorizontal, label: "Compare Test Reports", roles: ["Admin", "Doctor"], tag: "AI" },
 ];
 
 const patientManagementItems = [
@@ -76,8 +83,7 @@ const patientManagementItems = [
     { href: "/dashboard/appointments", icon: Calendar, label: "Appointments", roles: ["Admin", "Doctor", "Receptionist"] },
     { href: "/dashboard/leads", icon: FolderOpen, label: "Leads", roles: ["Admin", "Receptionist"] },
     { href: "/dashboard/prescriptions", icon: ClipboardList, label: "Prescriptions", roles: ["Admin", "Doctor"] },
-    { href: "/dashboard/odontogram", icon: Stethoscope, label: "Odontogram", roles: ["Admin", "Doctor"] },
-    { href: "/dashboard/dental", icon: Stethoscope, label: "Dental", roles: ["Admin", "Doctor"] },
+    { href: "/dashboard/odontogram", icon: Stethoscope, label: "Odontogram", roles: ["Admin", "Doctor"], tag: "Dental" },
     { href: "/dashboard/before-after", icon: Star, label: "Before & After", roles: ["Admin", "Doctor", "Author"] },
 ];
 
@@ -122,8 +128,9 @@ const administrationItems = [
 export function SidebarNav() {
   const pathname = usePathname();
   const { role, user } = useAppContext();
-  const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
+
   const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(pathname.startsWith('/dashboard/test-reports'));
+  const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
   const [isFinancialManagementOpen, setIsFinancialManagementOpen] = React.useState(true);
   const [isBlogOpen, setIsBlogOpen] = React.useState(pathname.startsWith('/dashboard/blog'));
   const [isAdministrationOpen, setIsAdministrationOpen] = React.useState(true);
@@ -133,138 +140,108 @@ export function SidebarNav() {
     return itemRoles.includes(role);
   };
 
+  const navGroups = [
+    { 
+      title: "Patient Management", 
+      items: patientManagementItems, 
+      isOpen: isPatientManagementOpen, 
+      setIsOpen: setIsPatientManagementOpen,
+      subMenus: [
+        {
+          title: "Test Reports",
+          icon: Book,
+          path: "/dashboard/test-reports",
+          isOpen: isTestReportsOpen,
+          setIsOpen: setIsTestReportsOpen,
+          items: testReportsSubItems,
+        }
+      ]
+    },
+    { title: "Financial Management", items: financialManagementItems, isOpen: isFinancialManagementOpen, setIsOpen: setIsFinancialManagementOpen },
+    { title: "Blog", items: blogItems, isOpen: isBlogOpen, setIsOpen: setIsBlogOpen },
+    { title: "Administration", items: administrationItems, isOpen: isAdministrationOpen, setIsOpen: setIsAdministrationOpen },
+  ];
+
   return (
     <>
       <SidebarHeader>
         <Link href="/" className="flex items-center gap-2">
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-6 w-6 text-primary"
-            >
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-            </svg>
-            <span className="text-lg font-semibold font-headline">ClinicFlow</span>
+            <Heart className="h-6 w-6" />
+            <span className="text-lg font-semibold font-headline">ClinicPro</span>
         </Link>
       </SidebarHeader>
       <SidebarSeparator />
-        <div className="p-2 flex items-center gap-3">
-          <Avatar className="h-10 w-10">
-            <AvatarImage src={user.avatarUrl} alt={user.name} />
-            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-          </Avatar>
-          <div>
-            <p className="font-semibold text-sm">{user.name}</p>
-            <p className="text-xs text-muted-foreground">{user.role}</p>
-          </div>
+        <div className="p-2 flex flex-col gap-2">
+            <div className="p-2 flex items-center gap-3 rounded-lg bg-sidebar-accent">
+                <Avatar className="h-10 w-10">
+                    <AvatarImage src={user.avatarUrl} alt={user.name} />
+                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div>
+                    <p className="font-semibold text-sm">{user.name}</p>
+                    <p className="text-xs text-muted-foreground">{user.role}</p>
+                </div>
+            </div>
+            { user.role === 'Admin' && (
+                <div className="p-2 flex items-center gap-3 rounded-lg bg-sidebar-accent text-sm font-medium">
+                    <Shield className="h-5 w-5" />
+                    <span>Full Tenant Access</span>
+                </div>
+            )}
         </div>
       <SidebarContent>
         <SidebarMenu>
-            {navItems.map((item) =>
-            isNavItemVisible(item.roles) ? (
-                <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                    asChild
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                >
-                    <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                    </Link>
-                </SidebarMenuButton>
-                </SidebarMenuItem>
-            ) : null
-            )}
+            <SidebarGroup>
+                <SidebarGroupLabel>Overview</SidebarGroupLabel>
+                 {overviewItems.map((item) =>
+                    isNavItemVisible(item.roles) ? (
+                        <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={pathname === item.href}
+                            tooltip={item.label}
+                        >
+                            <Link href={item.href}>
+                            <item.icon />
+                            <span>{item.label}</span>
+                            {item.tag && <Badge variant="secondary" className="ml-auto">{item.tag}</Badge>}
+                            </Link>
+                        </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    ) : null
+                    )}
+            </SidebarGroup>
             
-            <SidebarGroup>
-                <Collapsible open={isBlogOpen} onOpenChange={setIsBlogOpen}>
-                     <CollapsibleTrigger asChild>
-                        <SidebarGroupLabel asChild>
-                            <div className="w-full justify-between cursor-pointer flex items-center">
-                                <span>Blog</span>
-                                <ChevronDown className={cn("h-4 w-4 transition-transform", isBlogOpen && "rotate-180")} />
-                            </div>
-                        </SidebarGroupLabel>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                        <SidebarMenu>
-                             {blogItems.map(item => isNavItemVisible(item.roles) && (
-                                <SidebarMenuItem key={item.href}>
-                                    <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
-                                        <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </CollapsibleContent>
-                </Collapsible>
-            </SidebarGroup>
-
-            <SidebarGroup>
-                <Collapsible open={isFinancialManagementOpen} onOpenChange={setIsFinancialManagementOpen}>
-                    <CollapsibleTrigger asChild>
-                        <SidebarGroupLabel asChild>
-                            <div className="w-full justify-between cursor-pointer flex items-center">
-                                <span>Financial Management</span>
-                                <ChevronDown className={cn("h-4 w-4 transition-transform", isFinancialManagementOpen && "rotate-180")} />
-                            </div>
-                        </SidebarGroupLabel>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                        <SidebarMenu>
-                            {financialManagementItems.map(item => isNavItemVisible(item.roles) && (
-                            <SidebarMenuItem key={item.href}>
-                                <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
-                                    <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </CollapsibleContent>
-                </Collapsible>
-            </SidebarGroup>
-
-            <SidebarGroup>
-                <Collapsible open={isPatientManagementOpen} onOpenChange={setIsPatientManagementOpen}>
-                    <CollapsibleTrigger asChild>
-                        <SidebarGroupLabel asChild>
-                            <div className="w-full justify-between cursor-pointer flex items-center">
-                                <span>Patient Management</span>
-                                <ChevronDown className={cn("h-4 w-4 transition-transform", isPatientManagementOpen && "rotate-180")} />
-                            </div>
-                        </SidebarGroupLabel>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                        <SidebarMenu>
-                            {patientManagementItems.map(item => isNavItemVisible(item.roles) && (
-                            <SidebarMenuItem key={item.href}>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
-                                <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            ))}
-                            <SidebarMenuItem>
-                                <Collapsible open={isTestReportsOpen} onOpenChange={setIsTestReportsOpen}>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-reports')} className="justify-between">
+            {navGroups.map((group) => (
+              <SidebarGroup key={group.title}>
+                  <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+                      <SidebarMenu>
+                          {group.items.map(item => isNavItemVisible(item.roles) && (
+                          <SidebarMenuItem key={item.href}>
+                              <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
+                                <Link href={item.href}>
+                                    <item.icon />
+                                    <span>{item.label}</span>
+                                    {item.tag && <Badge variant="secondary" className="ml-auto">{item.tag}</Badge>}
+                                </Link>
+                              </SidebarMenuButton>
+                          </SidebarMenuItem>
+                          ))}
+                          {group.subMenus?.map(subMenu => (
+                               <SidebarMenuItem key={subMenu.path}>
+                                <Collapsible open={subMenu.isOpen} onOpenChange={subMenu.setIsOpen}>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith(subMenu.path)} className="justify-between">
                                     <CollapsibleTrigger asChild>
                                         <div className="flex items-center gap-2 w-full">
-                                            <Book />
-                                            <span>Test Reports</span>
-                                            <ChevronDown className={cn("h-4 w-4 transition-transform ml-auto", isTestReportsOpen && "rotate-180")} />
+                                            <subMenu.icon />
+                                            <span>{subMenu.title}</span>
+                                            <ChevronDown className={cn("h-4 w-4 transition-transform ml-auto", subMenu.isOpen && "rotate-180")} />
                                         </div>
                                     </CollapsibleTrigger>
                                     </SidebarMenuButton>
                                     <CollapsibleContent>
                                         <SidebarMenuSub>
-                                            {testReportsSubItems.map(subItem => isNavItemVisible(subItem.roles) && (
+                                            {subMenu.items.map(subItem => isNavItemVisible(subItem.roles) && (
                                                 <SidebarMenuSubItem key={subItem.href}>
                                                     <SidebarMenuSubButton asChild isActive={pathname === subItem.href}>
                                                         <Link href={subItem.href}><subItem.icon /><span>{subItem.label}</span></Link>
@@ -275,34 +252,10 @@ export function SidebarNav() {
                                     </CollapsibleContent>
                                 </Collapsible>
                             </SidebarMenuItem>
-                        </SidebarMenu>
-                    </CollapsibleContent>
-                </Collapsible>
-            </SidebarGroup>
-            
-            <SidebarGroup>
-                <Collapsible open={isAdministrationOpen} onOpenChange={setIsAdministrationOpen}>
-                    <CollapsibleTrigger asChild>
-                        <SidebarGroupLabel asChild>
-                            <div className="w-full justify-between cursor-pointer flex items-center">
-                                <span>Administration</span>
-                                <ChevronDown className={cn("h-4 w-4 transition-transform", isAdministrationOpen && "rotate-180")} />
-                            </div>
-                        </SidebarGroupLabel>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                        <SidebarMenu>
-                            {administrationItems.map(item => isNavItemVisible(item.roles) && (
-                            <SidebarMenuItem key={item.href}>
-                                <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
-                                <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </CollapsibleContent>
-                </Collapsible>
-            </SidebarGroup>
+                          ))}
+                      </SidebarMenu>
+              </SidebarGroup>
+            ))}
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
