@@ -20,7 +20,7 @@ function DashboardWrapper({ children }: { children: React.ReactNode }) {
     }, [role, router]);
 
     if (role === 'Patient') {
-        return <div className="flex h-screen items-center justify-center">Redirecting...</div>;
+        return <div className="flex h-screen items-center justify-center">Redirecting to login...</div>;
     }
 
     return (
