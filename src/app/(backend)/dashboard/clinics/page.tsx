@@ -39,7 +39,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { clinics as initialClinics } from "@/lib/data";
 import { EditClinicForm } from "@/components/dashboard/clinics/edit-clinic-form";
 import { ViewClinicDetails } from "@/components/dashboard/clinics/view-clinic-details";
 import type { ClinicDetails } from "@/lib/types";
@@ -52,7 +51,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 
@@ -108,27 +106,37 @@ export default function ClinicsPage() {
   }
 
   const handleSaveClinic = async (clinicData: ClinicDetails) => {
-    const isEditing = !!clinicData.id;
+    const isEditing = !!clinicData._id;
 
-    if (isEditing) {
-      // Update logic will go here
-      setClinicsData(currentClinics => currentClinics.map(c => c.id === clinicData.id ? clinicData : c));
-    } else { // We are adding
-      try {
-        const response = await fetch('/api/clinics', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...clinicData, id: `clinic-${Date.now()}`, createdAt: new Date().toISOString() }),
-        });
-        const result = await response.json();
-        if (result.success) {
-            fetchClinics(); // Refetch to get the latest list including the new one
+    try {
+        let response;
+        if (isEditing) {
+            response = await fetch(`/api/clinics/${clinicData.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(clinicData),
+            });
         } else {
-            toast({ title: "Error", description: `Failed to add clinic: ${result.error}`, variant: "destructive" });
+            response = await fetch('/api/clinics', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...clinicData, createdAt: new Date().toISOString() }),
+            });
         }
-      } catch (error) {
-         toast({ title: "Error", description: "An error occurred while adding the clinic.", variant: "destructive" });
-      }
+
+        const result = await response.json();
+
+        if (result.success) {
+            toast({
+                title: isEditing ? "Clinic Updated" : "Clinic Added",
+                description: `The clinic information has been ${isEditing ? 'updated' : 'created'} successfully.`,
+            });
+            fetchClinics(); // Refetch to show the latest data
+        } else {
+            toast({ title: "Error", description: `Failed to save clinic: ${result.error}`, variant: "destructive" });
+        }
+    } catch (error) {
+        toast({ title: "Error", description: "An error occurred while saving the clinic.", variant: "destructive" });
     }
   }
   
@@ -137,14 +145,25 @@ export default function ClinicsPage() {
     setIsDeactivateAlertOpen(true);
   }
   
-  const handleDeactivateConfirm = () => {
+  const handleDeactivateConfirm = async () => {
     if (selectedClinic) {
-      // Deactivate logic will go here
-      setClinicsData(currentClinics =>
-        currentClinics.map(c =>
-          c.id === selectedClinic.id ? { ...c, status: c.status === "Active" ? "Inactive" : "Active" } : c
-        )
-      );
+      const newStatus = selectedClinic.status === "Active" ? "Inactive" : "Active";
+      try {
+        const response = await fetch(`/api/clinics/${selectedClinic.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...selectedClinic, status: newStatus }),
+        });
+        const result = await response.json();
+        if (result.success) {
+          toast({ title: "Status Updated", description: `Clinic has been ${newStatus.toLowerCase()}.` });
+          fetchClinics();
+        } else {
+          toast({ title: "Error", description: `Failed to update status: ${result.error}`, variant: "destructive" });
+        }
+      } catch (error) {
+        toast({ title: "Error", description: "An error occurred while updating status.", variant: "destructive" });
+      }
     }
     setIsDeactivateAlertOpen(false);
   };

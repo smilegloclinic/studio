@@ -44,6 +44,7 @@ const workingHoursSchema = z.object({
 });
 
 const clinicSchema = z.object({
+  _id: z.string().optional(),
   id: z.string().optional(),
   name: z.string().min(1, "Clinic name is required"),
   description: z.string().optional(),
@@ -133,17 +134,6 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic, onSave }: EditClinic
 
   const onSubmit = (data: ClinicFormValues) => {
     onSave(data as ClinicDetails);
-    if (isEditMode) {
-        toast({
-            title: "Clinic Updated",
-            description: "The clinic information has been saved successfully.",
-        });
-    } else {
-        toast({
-            title: "Clinic Added",
-            description: "The new clinic has been created successfully.",
-        });
-    }
     setIsOpen(false);
   };
   
@@ -183,7 +173,7 @@ export function EditClinicForm({ isOpen, setIsOpen, clinic, onSave }: EditClinic
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Clinic Code</FormLabel>
-                                <FormControl><Input placeholder="Enter clinic code (e.g., CLN001)" {...field}  /></FormControl>
+                                <FormControl><Input placeholder="Enter clinic code (e.g., CLN001)" {...field} disabled={isEditMode} /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
