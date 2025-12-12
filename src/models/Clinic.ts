@@ -1,14 +1,29 @@
 
 import mongoose, { Schema, Document, models, Model } from 'mongoose';
 
-const WorkingHourSchema = new Schema({
+interface IAddress extends mongoose.Types.Subdocument {
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+}
+
+interface IWorkingHour extends mongoose.Types.Subdocument {
+  day: string;
+  open: string;
+  close: string;
+  isClosed: boolean;
+}
+
+const WorkingHourSchema = new Schema<IWorkingHour>({
   day: { type: String, required: true },
   open: { type: String, required: true },
   close: { type: String, required: true },
   isClosed: { type: Boolean, required: true },
 }, { _id: false });
 
-const AddressSchema = new Schema({
+const AddressSchema = new Schema<IAddress>({
   street: { type: String, required: true },
   city: { type: String, required: true },
   state: { type: String, required: true },
@@ -22,13 +37,7 @@ export interface IClinic extends Document {
   type: "Dental" | "Skin" | "Hair";
   description?: string;
   status: 'Active' | 'Inactive';
-  address: {
-    street: string;
-    city: string;
-    state: string;
-    zip: string;
-    country: string;
-  };
+  address: IAddress;
   phone: string;
   email: string;
   website?: string;
@@ -36,12 +45,7 @@ export interface IClinic extends Document {
   currency: string;
   language: string;
   createdAt: string;
-  workingHours: {
-    day: string;
-    open: string;
-    close: string;
-    isClosed: boolean;
-  }[];
+  workingHours: mongoose.Types.DocumentArray<IWorkingHour>;
 }
 
 const ClinicSchema: Schema<IClinic> = new Schema({
