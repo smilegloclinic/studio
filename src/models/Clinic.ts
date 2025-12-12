@@ -59,6 +59,8 @@ const ClinicSchema: Schema<IClinic> = new Schema({
   language: { type: String, required: true },
   createdAt: { type: String, required: true },
   workingHours: [WorkingHourSchema],
+}, {
+  collection: 'clinics' // Explicitly set collection name
 });
 
 const Clinic: Model<IClinic> = models.Clinic || mongoose.model<IClinic>('Clinic', ClinicSchema);
