@@ -1,4 +1,5 @@
 
+
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -22,11 +23,11 @@ export default function BlogPage() {
             <Card key={post.id} className="overflow-hidden flex flex-col">
                 <Link href={`/blog/${post.id}`} className="block">
                     <Image
-                        src={post.imageUrl}
+                        src={post.image.imageUrl}
                         alt={post.title}
                         width={600}
                         height={340}
-                        data-ai-hint={post.imageHint}
+                        data-ai-hint={post.image.imageHint}
                         className="w-full object-cover aspect-video"
                     />
                 </Link>

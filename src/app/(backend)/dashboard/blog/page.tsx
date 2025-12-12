@@ -1,4 +1,5 @@
 
+
 import {
   Card,
   CardContent,
@@ -43,11 +44,11 @@ export default function BlogPage() {
           {blogPosts.map((post) => (
             <div key={post.id} className="flex flex-col sm:flex-row items-start gap-6 p-4 border rounded-lg">
               <Image
-                src={post.imageUrl}
+                src={post.image.imageUrl}
                 alt={post.title}
                 width={200}
                 height={150}
-                data-ai-hint={post.imageHint}
+                data-ai-hint={post.image.imageHint}
                 className="rounded-md object-cover aspect-[4/3]"
               />
               <div className="flex-1">

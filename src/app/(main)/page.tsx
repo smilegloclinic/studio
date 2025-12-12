@@ -40,7 +40,7 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
 
-        
+        <BeforeAfterSection />
 
         <section id="blog" className="w-full py-12 md:py-24 lg:py-32">
           <div className="container px-4 md:px-6">
@@ -62,11 +62,11 @@ export default function Home() {
                   <Card key={post.id} className="overflow-hidden">
                     <Link href={`/blog/${post.id}`}>
                       <Image
-                          src={post.imageUrl}
+                          src={post.image.imageUrl}
                           alt={post.title}
                           width={600}
                           height={340}
-                          data-ai-hint={post.imageHint}
+                          data-ai-hint={post.image.imageHint}
                           className="w-full object-cover aspect-video"
                       />
                     </Link>

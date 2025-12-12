@@ -18,5 +18,6 @@ const defaultImage: ImagePlaceholder = {
 };
 
 export function getPlaceholderImage(id: string): ImagePlaceholder {
-  return placeholderImages.find(p => p.id === id) || defaultImage;
+  const image = placeholderImages.find(p => p.id === id);
+  return image || defaultImage;
 }

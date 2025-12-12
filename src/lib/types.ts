@@ -1,3 +1,5 @@
+import type { ImagePlaceholder } from "./placeholder-images";
+
 export type Role = "Admin" | "Doctor" | "Receptionist" | "Finance" | "Author" | "Patient";
 
 export type Clinic = {
@@ -95,8 +97,7 @@ export type BlogPost = {
   author: string;
   date: string;
   content: string;
-  imageUrl: string;
-  imageHint: string;
+  image: ImagePlaceholder;
 };
 
 export type Lead = {
@@ -119,13 +120,6 @@ export type BeforeAfter = {
     imageUrl: string;
     imageHint: string;
   };
-};
-
-export type ImagePlaceholder = {
-  id: string;
-  description: string;
-  imageUrl: string;
-  imageHint: string;
 };
 
 export type Medicine = {

@@ -1,4 +1,5 @@
 
+
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { blogPosts } from "@/lib/data";
@@ -35,11 +36,11 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
       </header>
 
       <Image
-        src={post.imageUrl}
+        src={post.image.imageUrl}
         alt={post.title}
         width={1200}
         height={675}
-        data-ai-hint={post.imageHint}
+        data-ai-hint={post.image.imageHint}
         className="w-full rounded-lg object-cover aspect-video mb-8"
       />
 

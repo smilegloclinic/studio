@@ -1,11 +1,7 @@
 
 
 import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead, Medicine, InventoryStats } from "@/lib/types";
-import { placeholderImages } from "./placeholder-images";
-
-const getPlaceholderImage = (id: string) => {
-    return placeholderImages.find(p => p.id === id) || { imageUrl: '', imageHint: '' };
-};
+import { getPlaceholderImage } from "./placeholder-images";
 
 export const clinics: Clinic[] = [
   { id: "clinic-1", name: "Gomti Nagar", type: "Dental" },
@@ -117,8 +113,7 @@ export const blogPosts: BlogPost[] = [
     author: "Samantha Green",
     date: "2024-07-15",
     content: "Maintaining a healthy smile is easier than you think. Here are five simple tips you can incorporate into your daily routine...",
-    imageUrl: getPlaceholderImage('blog-post-1').imageUrl,
-    imageHint: getPlaceholderImage('blog-post-1').imageHint
+    image: getPlaceholderImage('blog-post-1'),
   },
   {
     id: "blog-2",
@@ -126,8 +121,7 @@ export const blogPosts: BlogPost[] = [
     author: "Samantha Green",
     date: "2024-07-20",
     content: "Do you know if you have oily, dry, or combination skin? Understanding your skin type is the first step towards an effective skincare regimen...",
-    imageUrl: getPlaceholderImage('blog-post-2').imageUrl,
-    imageHint: getPlaceholderImage('blog-post-2').imageHint
+    image: getPlaceholderImage('blog-post-2'),
   },
 ];
 
