@@ -17,6 +17,7 @@ export const users: User[] = [
   { id: "user-5", name: "Samantha Green", email: "samantha.green@clinic.com", role: "Author", avatarUrl: "https://i.pravatar.cc/150?u=user-5", accessibleClinics: ["clinic-1", "clinic-2", "clinic-3"] },
   { id: "user-6", name: "Dr. Ben Carter", email: "ben.carter@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-6", accessibleClinics: ["clinic-3"] },
   { id: "user-7", name: "John Doe", email: "john.doe@example.com", role: "Patient", avatarUrl: "https://i.pravatar.cc/150?u=patient-1", accessibleClinics: [] },
+  { id: "user-8", name: "Dr. Reina Mueller", email: "reina.m@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-8", accessibleClinics: ["clinic-1"] },
 ];
 
 export const patients: Patient[] = [
@@ -57,7 +58,11 @@ export const patients: Patient[] = [
       phone: "(916) 420-9789"
     },
     status: 'active'
-  }
+  },
+  { id: "patient-9", name: "Sadie Schmitt", email: "sadie.s@example.com", phone: "555-0109", dob: "1995-02-18", gender: "Female", insurance: "Kaiser", medicalHistory: [], treatmentNotes: [], status: "active" },
+  { id: "patient-10", name: "Reina Mueller", email: "reina.m@example.com", phone: "555-0110", dob: "1988-11-05", gender: "Female", insurance: "Aetna", medicalHistory: [], treatmentNotes: [], status: "active" },
+  { id: "patient-11", name: "Andy Renner", email: "andy.r@example.com", phone: "555-0111", dob: "1990-07-21", gender: "Male", insurance: "Cigna", medicalHistory: [], treatmentNotes: [], status: "active" },
+
 ];
 
 export const appointments: Appointment[] = [
@@ -66,6 +71,13 @@ export const appointments: Appointment[] = [
   { id: "appt-4", patientId: "patient-3", patientName: "Michael Johnson", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Wisdom Tooth Extraction", date: "2024-07-25", time: "09:00 AM", status: "Completed" },
   { id: "appt-5", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Filling", date: "2024-07-24", time: "03:00 PM", status: "Cancelled" },
   { id: "appt-6", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Root Canal", date: "2024-07-28", time: "12:00 PM", status: "Scheduled" },
+
+  // New appointments based on calendar image
+  { id: "appt-9", patientId: "patient-9", patientName: "Sadie Schmitt", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Consultation", date: "2024-07-03", time: "05:13 AM", status: "Cancelled" },
+  { id: "appt-10", patientId: "patient-10", patientName: "Reina Mueller", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Follow-up", date: "2024-07-04", time: "11:47 AM", status: "Scheduled" },
+  { id: "appt-11", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Check-up", date: "2024-07-04", time: "08:15 AM", status: "Completed" },
+  { id: "appt-12", patientId: "patient-11", patientName: "Andy Renner", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental X-Ray", date: "2024-07-10", time: "08:46 PM", status: "Completed" },
+  { id: "appt-13", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Emergency", date: "2024-07-10", time: "02:05 PM", status: "Cancelled" },
 
   // Clinic 2 Appointments
   { id: "appt-2", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Skin Consultation", date: "2024-07-28", time: "11:30 AM", status: "Checked-in" },

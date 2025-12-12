@@ -2,16 +2,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { format } from "date-fns";
-import { Badge } from "@/components/ui/badge";
+import { format, isSameMonth } from "date-fns";
 import { Calendar, DayContentProps } from "@/components/ui/calendar";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import type { Appointment } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -20,15 +12,23 @@ interface MonthlyViewProps {
   onNewAppointment: () => void;
 }
 
-const statusColors: { [key: string]: string } = {
-  Scheduled: "bg-blue-500",
-  Completed: "bg-green-500",
-  Cancelled: "bg-red-500",
-  "Checked-in": "bg-purple-500",
+const statusColors: { [key: string]: { bg: string; text: string } } = {
+  Scheduled: { bg: "bg-blue-100", text: "text-blue-800" },
+  Completed: { bg: "bg-green-100", text: "text-green-800" },
+  Cancelled: { bg: "bg-red-100", text: "text-red-800" },
+  "No Show": { bg: "bg-yellow-100", text: "text-yellow-800" },
+  "Checked-in": { bg: "bg-purple-100", text: "text-purple-800" },
 };
 
-export function MonthlyView({ appointments, onNewAppointment }: MonthlyViewProps) {
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+const legendItems = [
+  { status: "Completed", color: "bg-green-500" },
+  { status: "Scheduled", color: "bg-blue-500" },
+  { status: "Cancelled", color: "bg-red-500" },
+  { status: "No Show", color: "bg-yellow-500" },
+];
+
+export function MonthlyView({ appointments }: MonthlyViewProps) {
+  const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const appointmentsByDate = useMemo(() => {
     return appointments.reduce((acc, appt) => {
@@ -41,37 +41,40 @@ export function MonthlyView({ appointments, onNewAppointment }: MonthlyViewProps
   const DayContent = (props: DayContentProps) => {
     const { date, displayMonth } = props;
     if (!date) return <div />;
-    
+
     const dateStr = format(date, "yyyy-MM-dd");
-    const dayAppointments = appointmentsByDate[dateStr] || [];
-    const isOutside = date.getMonth() !== displayMonth.getMonth();
+    const dayAppointments = (appointmentsByDate[dateStr] || []).sort((a, b) => a.time.localeCompare(b.time));
+    const isOutside = !isSameMonth(date, displayMonth);
 
     return (
-      <div className={cn("h-full w-full", isOutside && "text-muted-foreground opacity-50")}>
-        <div className="flex justify-between items-center w-full">
-            <span className="text-sm">{format(date, "d")}</span>
-             {dayAppointments.length > 0 && (
-                <Badge variant="secondary" className="text-xs h-5">
-                    {dayAppointments.length}
-                </Badge>
-            )}
+      <div className={cn("h-full w-full p-1", isOutside && "text-muted-foreground/50")}>
+        <div className="flex justify-start items-center w-full mb-1">
+          <span className="text-xs font-medium">{format(date, "d")}</span>
+        </div>
+        <div className="space-y-1 overflow-hidden">
+          {dayAppointments.slice(0, 2).map(appt => {
+             const colors = statusColors[appt.status] || statusColors.Scheduled;
+             return (
+                <div key={appt.id} className={cn("p-1 rounded text-xs", colors.bg, colors.text)}>
+                    <p className="font-semibold truncate">{appt.patientName}</p>
+                    <p className="truncate">{appt.time}</p>
+                </div>
+             )
+          })}
+           {dayAppointments.length > 2 && (
+            <p className="text-xs text-muted-foreground text-center">+ {dayAppointments.length - 2} more</p>
+          )}
         </div>
       </div>
     );
   };
-  
-  const handleDateClick = (date: Date) => {
-      setSelectedDate(date);
-  }
-
-  const selectedDayAppointments = selectedDate ? appointmentsByDate[format(selectedDate, "yyyy-MM-dd")] || [] : [];
 
   return (
     <>
       <div className="rounded-lg border">
         <Calendar
-          mode="single"
-          onDayClick={handleDateClick}
+          month={currentMonth}
+          onMonthChange={setCurrentMonth}
           className="p-0 w-full"
           classNames={{
             months: "flex flex-col sm:flex-row",
@@ -81,9 +84,9 @@ export function MonthlyView({ appointments, onNewAppointment }: MonthlyViewProps
             head_row: "flex justify-around mt-2",
             head_cell: "w-full text-muted-foreground rounded-md font-normal text-[0.8rem]",
             row: "flex w-full mt-2 justify-around",
-            cell: "h-24 w-full text-center text-sm p-0 relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-            day: "h-full w-full p-1.5 font-normal aria-selected:opacity-100 flex flex-col items-start justify-start",
-            day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
+            cell: "h-28 w-full text-left text-sm p-0 relative focus-within:relative focus-within:z-20 border-t border-l first:border-l-0",
+            day: "h-full w-full font-normal aria-selected:opacity-100",
+            day_selected: "bg-primary/10 text-primary-foreground",
             day_today: "bg-accent text-accent-foreground",
             day_outside: "text-muted-foreground opacity-50",
           }}
@@ -92,36 +95,14 @@ export function MonthlyView({ appointments, onNewAppointment }: MonthlyViewProps
           }}
         />
       </div>
-
-       <Dialog open={!!selectedDate} onOpenChange={() => setSelectedDate(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Appointments for {selectedDate ? format(selectedDate, "PPP") : ""}</DialogTitle>
-            <DialogDescription>
-              A list of all appointments scheduled for this day.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="max-h-[60vh] overflow-y-auto pr-4">
-            {selectedDayAppointments.length > 0 ? (
-                <ul className="space-y-4">
-                    {selectedDayAppointments.map(appt => (
-                         <li key={appt.id} className="p-4 rounded-lg flex items-center" style={{backgroundColor: statusColors[appt.status] + '20' /* add opacity */}}>
-                            <div className="w-2 h-10 rounded-full mr-4" style={{backgroundColor: statusColors[appt.status]}}></div>
-                            <div className="flex-1">
-                                <p className="font-semibold">{appt.patientName} <span className="font-normal text-muted-foreground">for {appt.service}</span></p>
-                                <p className="text-sm text-muted-foreground">{appt.time} with {appt.doctor}</p>
-                            </div>
-                            <Badge style={{backgroundColor: statusColors[appt.status]}} className="text-white">{appt.status}</Badge>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p className="text-center text-muted-foreground py-8">No appointments for this day.</p>
-            )}
+       <div className="flex items-center justify-end space-x-4 mt-4 text-sm">
+        {legendItems.map((item) => (
+          <div key={item.status} className="flex items-center gap-2">
+            <div className={cn("h-3 w-3 rounded-full", item.color)} />
+            <span>{item.status}</span>
           </div>
-        </DialogContent>
-      </Dialog>
+        ))}
+      </div>
     </>
   );
 }
-    
