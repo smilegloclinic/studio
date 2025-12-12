@@ -70,7 +70,7 @@ const paymentsData = [
     invoiceId: "inv-003",
     amount: "₹300.00",
     date: "2024-07-18",
-    method: "Net Banking",
+    method: "Bank Transfer",
     status: "Failed",
   },
   {
@@ -79,7 +79,16 @@ const paymentsData = [
     invoiceId: "inv-004",
     amount: "₹850.00",
     date: "2024-07-17",
-    method: "Credit Card",
+    method: "Debit Card",
+    status: "Successful",
+  },
+   {
+    id: "pay_5",
+    patientName: "David Lee",
+    invoiceId: "inv-005",
+    amount: "₹250.00",
+    date: "2024-07-16",
+    method: "Cash",
     status: "Successful",
   },
 ];
@@ -192,9 +201,11 @@ export default function PaymentsPage() {
                         <SelectValue placeholder="All Methods" />
                         </SelectTrigger>
                         <SelectContent>
-                        <SelectItem value="credit-card">Credit Card</SelectItem>
-                        <SelectItem value="upi">UPI</SelectItem>
-                        <SelectItem value="net-banking">Net Banking</SelectItem>
+                            <SelectItem value="credit-card">Credit Card</SelectItem>
+                            <SelectItem value="bank-transfer">Bank Transfer</SelectItem>
+                            <SelectItem value="upi">UPI</SelectItem>
+                            <SelectItem value="debit-card">Debit Card</SelectItem>
+                            <SelectItem value="cash">Cash</SelectItem>
                         </SelectContent>
                     </Select>
                      <Select>
