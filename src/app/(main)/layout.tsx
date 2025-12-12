@@ -1,8 +1,10 @@
+
 import type {Metadata} from 'next';
 import '../globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { Header } from '@/components/main/header';
 import { AppContextProvider } from '@/contexts/app-context';
+import { Footer } from '@/components/main/footer';
 
 export const metadata: Metadata = {
   title: 'ClinicFlow',
@@ -23,8 +25,11 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <AppContextProvider>
-          <Header />
-          {children}
+          <div className="flex flex-col min-h-screen">
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
           <Toaster />
         </AppContextProvider>
       </body>
