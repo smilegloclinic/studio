@@ -34,8 +34,8 @@ export function BeforeAfterSection() {
                 className="rounded-lg overflow-hidden shadow-lg"
               >
                 <BeforeAfterSlider
-                  beforeImage={{ imageUrl: item.beforeImage.imageUrl }}
-                  afterImage={{ imageUrl: item.afterImage.imageUrl }}
+                  firstImage={{ imageUrl: item.beforeImage.imageUrl }}
+                  secondImage={{ imageUrl: item.afterImage.imageUrl }}
                 />
               </div>
             ))}
