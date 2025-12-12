@@ -2,25 +2,26 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { format, isSameMonth } from "date-fns";
+import { format, isSameMonth, isSameDay } from "date-fns";
 import { Calendar, DayContentProps } from "@/components/ui/calendar";
 import type { Appointment } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, CheckCircle, XCircle } from "lucide-react";
 
 interface MonthlyViewProps {
   appointments: Appointment[];
   onNewAppointment: () => void;
 }
 
-const legendItems = [
-  { status: "Total", color: "bg-blue-500", icon: <CalendarIcon className="h-3 w-3 text-white" /> },
-  { status: "Scheduled", color: "bg-green-500", icon: <CheckCircle className="h-3 w-3 text-white" /> },
-  { status: "Cancelled", color: "bg-red-500", icon: <XCircle className="h-3 w-3 text-white" /> },
-];
+const statusColors: { [key: string]: string } = {
+  Scheduled: "bg-blue-500",
+  Completed: "bg-green-500",
+  Cancelled: "bg-red-500",
+  "Checked-in": "bg-purple-500",
+};
 
-export function MonthlyView({ appointments }: MonthlyViewProps) {
+
+export function MonthlyView({ appointments, onNewAppointment }: MonthlyViewProps) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const appointmentsByDate = useMemo(() => {
@@ -36,44 +37,29 @@ export function MonthlyView({ appointments }: MonthlyViewProps) {
     if (!date) return <div />;
 
     const dateStr = format(date, "yyyy-MM-dd");
-    const dayAppointments = (appointmentsByDate[dateStr] || []);
+    const dayAppointments = (appointmentsByDate[dateStr] || []).sort((a,b) => a.time.localeCompare(b.time));
     const isOutside = !isSameMonth(date, displayMonth);
-
-    const stats = {
-        total: dayAppointments.length,
-        scheduled: dayAppointments.filter(a => a.status === 'Scheduled' || a.status === 'Checked-in').length,
-        completed: dayAppointments.filter(a => a.status === 'Completed').length,
-        cancelled: dayAppointments.filter(a => a.status === 'Cancelled' || a.status === 'No Show').length,
-    }
 
     return (
       <div className={cn("h-full w-full p-1 border", isOutside && "text-muted-foreground/50")}>
-        <div className="flex justify-start items-center w-full mb-1">
-          <span className="text-xs font-medium">{format(date, "d")}</span>
+        <div className="flex justify-between items-center w-full mb-1">
+          <span className={cn("text-xs font-medium", isSameDay(date, new Date()) && "font-bold text-primary")}>{format(date, "d")}</span>
+           {dayAppointments.length > 0 && <Badge variant="secondary" className="text-xs h-5 px-1.5">{dayAppointments.length}</Badge>}
         </div>
-        {stats.total > 0 && (
-            <div className="space-y-1">
-                <div className="flex items-center gap-1">
-                    <div className="bg-blue-500 rounded-full p-0.5"><CalendarIcon className="h-3 w-3 text-white"/></div>
-                    <span className="text-xs">{stats.total} Total</span>
+        <div className="space-y-1">
+            {dayAppointments.map(appt => (
+                <div key={appt.id} className="p-1 rounded-sm text-white text-[10px] truncate" style={{ backgroundColor: statusColors[appt.status]}}>
+                   {appt.time} - {appt.patientName}
                 </div>
-                <div className="flex items-center gap-1">
-                    <div className="bg-green-500 rounded-full p-0.5"><CheckCircle className="h-3 w-3 text-white"/></div>
-                    <span className="text-xs">{stats.scheduled + stats.completed} Confirmed</span>
-                </div>
-                <div className="flex items-center gap-1">
-                     <div className="bg-red-500 rounded-full p-0.5"><XCircle className="h-3 w-3 text-white"/></div>
-                    <span className="text-xs">{stats.cancelled} Cancelled</span>
-                </div>
-            </div>
-        )}
+            ))}
+        </div>
       </div>
     );
   };
 
   return (
     <>
-      <div className="border">
+      <div className="border rounded-lg overflow-hidden">
         <Calendar
           month={currentMonth}
           onMonthChange={setCurrentMonth}
@@ -96,14 +82,6 @@ export function MonthlyView({ appointments }: MonthlyViewProps) {
             DayContent: DayContent,
           }}
         />
-      </div>
-       <div className="flex items-center justify-end space-x-4 mt-4 text-sm">
-        {legendItems.map((item) => (
-          <div key={item.status} className="flex items-center gap-2">
-            <div className={cn("h-4 w-4 rounded-full flex items-center justify-center", item.color)}>{item.icon}</div>
-            <span>{item.status}</span>
-          </div>
-        ))}
       </div>
     </>
   );

@@ -79,7 +79,7 @@ export type Appointment = {
   service: string;
   date: string;
   time: string;
-  status: "Scheduled" | "Completed" | "Cancelled" | "Checked-in" | "No Show";
+  status: "Scheduled" | "Completed" | "Cancelled" | "Checked-in";
 };
 
 export type Invoice = {
