@@ -65,33 +65,41 @@ export const patients: Patient[] = [
 
 ];
 
+const now = new Date();
+const year = now.getFullYear();
+const month = now.getMonth() + 1; // getMonth() is 0-indexed
+const currentMonthStr = month.toString().padStart(2, '0');
+
+const getDate = (day: number) => `${year}-${currentMonthStr}-${day.toString().padStart(2, '0')}`;
+
 export const appointments: Appointment[] = [
-  // Clinic 1 Appointments - July 2024
-  { id: "appt-1", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Cleaning", date: "2024-07-28", time: "10:00", status: "Scheduled" },
-  { id: "appt-4", patientId: "patient-3", patientName: "Michael Johnson", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Wisdom Tooth Extraction", date: "2024-07-25", time: "09:00", status: "Completed" },
-  { id: "appt-5", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Filling", date: "2024-07-24", time: "15:00", status: "Cancelled" },
-  { id: "appt-6", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Root Canal", date: "2024-07-28", time: "12:00", status: "Scheduled" },
-  { id: "appt-9", patientId: "patient-9", patientName: "Sadie Schmitt", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Consultation", date: "2024-07-03", time: "10:30", status: "Completed" },
-  { id: "appt-10", patientId: "patient-10", patientName: "Reina Mueller", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Follow-up", date: "2024-07-04", time: "11:00", status: "Scheduled" },
-  { id: "appt-11", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Check-up", date: "2024-07-04", time: "08:15", status: "Completed" },
-  { id: "appt-12", patientId: "patient-11", patientName: "Andy Renner", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental X-Ray", date: "2024-07-10", time: "14:00", status: "Completed" },
-  { id: "appt-13", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Emergency", date: "2024-07-10", time: "11:00", status: "Cancelled" },
-  { id: "appt-14", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Consultation", date: "2024-07-08", time: "09:00", status: "Completed" },
-  { id: "appt-15", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Teeth Whitening", date: "2024-07-08", time: "11:00", status: "Completed" },
-  { id: "appt-16", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Braces Adjustment", date: "2024-07-08", time: "14:30", status: "Checked-in" },
-  { id: "appt-17", patientId: "patient-9", patientName: "Sadie Schmitt", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Check-up", date: "2024-07-11", time: "15:00", status: "Completed" },
-  { id: "appt-18", patientId: "patient-10", patientName: "Reina Mueller", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Crown", date: "2024-07-12", time: "10:00", status: "Scheduled" },
-  { id: "appt-19", patientId: "patient-11", patientName: "Andy Renner", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Follow-up", date: "2024-07-12", time: "12:00", status: "Completed" },
-  { id: "appt-20", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Emergency", date: "2024-07-15", time: "16:00", status: "Cancelled" },
+  // Clinic 1 Appointments - Current Month
+  { id: "appt-1", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Cleaning", date: getDate(28), time: "10:00", status: "Scheduled" },
+  { id: "appt-4", patientId: "patient-3", patientName: "Michael Johnson", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Wisdom Tooth Extraction", date: getDate(25), time: "09:00", status: "Completed" },
+  { id: "appt-5", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Filling", date: getDate(24), time: "15:00", status: "Cancelled" },
+  { id: "appt-6", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Root Canal", date: getDate(28), time: "12:00", status: "Scheduled" },
+  { id: "appt-9", patientId: "patient-9", patientName: "Sadie Schmitt", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Consultation", date: getDate(3), time: "10:30", status: "Completed" },
+  { id: "appt-10", patientId: "patient-10", patientName: "Reina Mueller", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Follow-up", date: getDate(4), time: "11:00", status: "Scheduled" },
+  { id: "appt-11", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Check-up", date: getDate(4), time: "08:15", status: "Completed" },
+  { id: "appt-12", patientId: "patient-11", patientName: "Andy Renner", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental X-Ray", date: getDate(10), time: "14:00", status: "Completed" },
+  { id: "appt-13", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Emergency", date: getDate(10), time: "11:00", status: "Cancelled" },
+  { id: "appt-14", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Consultation", date: getDate(8), time: "09:00", status: "Completed" },
+  { id: "appt-15", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Teeth Whitening", date: getDate(8), time: "11:00", status: "Completed" },
+  { id: "appt-16", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Braces Adjustment", date: getDate(8), time: "14:30", status: "Checked-in" },
+  { id: "appt-17", patientId: "patient-9", patientName: "Sadie Schmitt", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Check-up", date: getDate(11), time: "15:00", status: "Completed" },
+  { id: "appt-18", patientId: "patient-10", patientName: "Reina Mueller", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Crown", date: getDate(12), time: "10:00", status: "Scheduled" },
+  { id: "appt-19", patientId: "patient-11", patientName: "Andy Renner", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Follow-up", date: getDate(12), time: "12:00", status: "Completed" },
+  { id: "appt-20", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Emergency", date: getDate(15), time: "16:00", status: "Cancelled" },
 
   // Clinic 2 Appointments
-  { id: "appt-2", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Skin Consultation", date: "2024-07-28", time: "11:30", status: "Checked-in" },
-  { id: "appt-7", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Chemical Peel", date: "2024-08-05", time: "13:00", status: "Scheduled" },
+  { id: "appt-2", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Skin Consultation", date: getDate(28), time: "11:30", status: "Checked-in" },
+  { id: "appt-7", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Chemical Peel", date: `${year}-${(month+1).toString().padStart(2, '0')}-05`, time: "13:00", status: "Scheduled" },
 
   // Clinic 3 Appointments
-  { id: "appt-3", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Hair Treatment", date: "2024-07-29", time: "14:00", status: "Scheduled" },
-  { id: "appt-8", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Follow-up", date: "2024-08-12", time: "15:30", status: "Scheduled" },
+  { id: "appt-3", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Hair Treatment", date: getDate(29), time: "14:00", status: "Scheduled" },
+  { id: "appt-8", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Follow-up", date: `${year}-${(month+1).toString().padStart(2, '0')}-12`, time: "15:30", status: "Scheduled" },
 ];
+
 
 export const invoices: Invoice[] = [
   // Clinic 1 Invoices
