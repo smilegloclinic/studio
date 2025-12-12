@@ -103,12 +103,16 @@ export type BlogPost = {
 };
 
 export type Lead = {
+    id: string;
     clinicId: string;
     name: string;
-    status: "Converted" | "Contacted" | "Lost" | "New";
-    source: string;
-    phone: string;
     email: string;
+    phone: string;
+    status: "Converted" | "Contacted" | "Lost" | "New";
+    source: "Social" | "Advertisement" | "Walk-in" | "Referral" | "Website";
+    serviceInterest: string;
+    assignedTo: string;
+    createdDate: string;
 };
 
 export type BeforeAfter = {

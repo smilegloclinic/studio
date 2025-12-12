@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -9,144 +10,337 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Users, Phone, Mail, UserPlus, UserCheck } from "lucide-react";
+import { 
+    PlusCircle, 
+    RefreshCw, 
+    Search, 
+    MoreVertical, 
+    TrendingUp, 
+    Users, 
+    UserPlus, 
+    CheckCircle,
+    Eye,
+    Edit,
+    UserX,
+    Trash2
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-import { leads } from "@/lib/data";
-
-const getStatusBadge = (status: string) => {
-    let icon;
-    let className;
-
-    switch (status) {
-        case "Converted":
-            icon = <UserCheck className="h-4 w-4" />;
-            className = "bg-muted text-muted-foreground";
-            break;
-        case "Contacted":
-            icon = <Phone className="h-4 w-4" />;
-            className = "bg-orange-100 dark:bg-orange-900/20 text-orange-800 dark:text-orange-300";
-            break;
-        case "Lost":
-            icon = <Mail className="h-4 w-4" />;
-            className = "bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-300";
-            break;
-        case "New":
-            icon = <UserPlus className="h-4 w-4" />;
-            className = "bg-blue-100 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300";
-            break;
-        default:
-            icon = null;
-            className = "bg-secondary text-secondary-foreground";
-    }
-    return { icon, className };
-}
-
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useAppContext } from "@/hooks/use-app-context";
+import { leads as allLeads } from "@/lib/data";
+import type { Lead } from "@/lib/types";
+import { LeadForm } from "@/components/dashboard/leads/lead-form";
+import { DeleteLeadAlert } from "@/components/dashboard/leads/delete-lead-alert";
+import { useToast } from "@/hooks/use-toast";
 
 export default function LeadsPage() {
+  const { clinic } = useAppContext();
+  const { toast } = useToast();
+
+  const [leads, setLeads] = useState<Lead[]>(allLeads.filter(l => l.clinicId === clinic?.id));
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [sourceFilter, setSourceFilter] = useState("all");
+
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [selectedLead, setSelectedLead] = useState<Lead | undefined>(undefined);
+
+  const filteredLeads = useMemo(() => {
+    return leads.filter((lead) => {
+      const lowercasedSearch = searchTerm.toLowerCase();
+      const searchMatch =
+        lead.name.toLowerCase().includes(lowercasedSearch) ||
+        lead.email.toLowerCase().includes(lowercasedSearch) ||
+        lead.phone.toLowerCase().includes(lowercasedSearch);
+      const statusMatch = statusFilter === "all" || lead.status === statusFilter;
+      const sourceMatch = sourceFilter === "all" || lead.source === sourceFilter;
+      return searchMatch && statusMatch && sourceMatch;
+    });
+  }, [leads, searchTerm, statusFilter, sourceFilter, clinic]);
+
+  const stats = useMemo(() => {
+    const total = leads.length;
+    const newLeads = leads.filter(l => l.status === "New").length;
+    const converted = leads.filter(l => l.status === "Converted").length;
+    const conversionRate = total > 0 ? (converted / total) * 100 : 0;
+    return { total, newLeads, converted, conversionRate: conversionRate.toFixed(0) };
+  }, [leads]);
+
+  const getStatusBadgeVariant = (status: string) => {
+    switch (status) {
+        case "Converted": return "bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300";
+        case "Contacted": return "bg-orange-100 dark:bg-orange-900/20 text-orange-800 dark:text-orange-300";
+        case "Lost": return "bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-300";
+        case "New": return "bg-blue-100 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300";
+        default: return "bg-muted text-muted-foreground";
+    }
+  };
+
+  const handleAddLead = () => {
+    setSelectedLead(undefined);
+    setIsFormOpen(true);
+  };
+  
+  const handleEditLead = (lead: Lead) => {
+    setSelectedLead(lead);
+    setIsFormOpen(true);
+  };
+  
+  const handleMarkAsLost = (leadId: string) => {
+    setLeads(prev => prev.map(l => l.id === leadId ? {...l, status: "Lost"} : l));
+    toast({ title: "Lead Updated", description: "Lead has been marked as lost." });
+  }
+
+  const handleDeleteClick = (lead: Lead) => {
+    setSelectedLead(lead);
+    setIsAlertOpen(true);
+  };
+  
+  const handleDeleteConfirm = () => {
+    if (selectedLead) {
+        setLeads(prev => prev.filter(l => l.id !== selectedLead.id));
+        toast({ title: "Lead Deleted", description: `${selectedLead.name} has been removed from the leads list.`});
+    }
+    setIsAlertOpen(false);
+    setSelectedLead(undefined);
+  };
+
+  const handleSaveLead = (leadData: Omit<Lead, 'id' | 'clinicId' | 'createdDate'> & { id?: string }) => {
+    if (leadData.id) { // Editing existing lead
+        setLeads(prev => prev.map(l => l.id === leadData.id ? { ...l, ...leadData } : l));
+        toast({ title: "Lead Updated", description: "Lead information has been saved successfully."});
+    } else { // Adding new lead
+        const newLead: Lead = {
+            ...leadData,
+            id: `lead-${Date.now()}`,
+            clinicId: clinic!.id,
+            createdDate: new Date().toISOString().split('T')[0],
+        };
+        setLeads(prev => [newLead, ...prev]);
+        toast({ title: "Lead Added", description: "New lead has been created successfully."});
+    }
+    setIsFormOpen(false);
+  };
+
+
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight font-headline">
-            Leads Management
-          </h1>
-          <p className="text-muted-foreground">
-            Track and manage all potential patient leads.
-          </p>
+    <>
+      <div className="flex flex-col gap-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight font-headline">
+              Leads & CRM
+            </h1>
+            <p className="text-muted-foreground">
+              Manage potential patients and track conversions
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline"><RefreshCw className="mr-2 h-4 w-4" /> Refresh</Button>
+            <Button onClick={handleAddLead}><PlusCircle className="mr-2 h-4 w-4" /> Add Lead</Button>
+          </div>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Lead
-        </Button>
-      </div>
 
-       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.total}</div>
+              <p className="text-xs text-muted-foreground">All potential patients</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">New Leads</CardTitle>
+              <UserPlus className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.newLeads}</div>
+              <p className="text-xs text-muted-foreground">Awaiting contact</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Converted</CardTitle>
+              <CheckCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.converted}</div>
+              <p className="text-xs text-muted-foreground">Now patients</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.conversionRate}%</div>
+              <p className="text-xs text-muted-foreground">Success rate</p>
+            </CardContent>
+          </Card>
+        </div>
+
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{leads.length}</div>
-            <p className="text-xs text-muted-foreground">+5 vs last month</p>
+          <CardContent className="p-4">
+            <div className="flex flex-col md:flex-row items-center gap-4">
+              <div className="relative flex-1 w-full">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search leads by name, email, or phone..."
+                  className="pl-10"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <div className="flex gap-4 w-full md:w-auto">
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-full md:w-[180px]">
+                    <SelectValue placeholder="All Statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="New">New</SelectItem>
+                    <SelectItem value="Contacted">Contacted</SelectItem>
+                    <SelectItem value="Converted">Converted</SelectItem>
+                    <SelectItem value="Lost">Lost</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={sourceFilter} onValueChange={setSourceFilter}>
+                  <SelectTrigger className="w-full md:w-[180px]">
+                    <SelectValue placeholder="All Sources" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Sources</SelectItem>
+                    <SelectItem value="Social">Social</SelectItem>
+                    <SelectItem value="Advertisement">Advertisement</SelectItem>
+                    <SelectItem value="Walk-in">Walk-in</SelectItem>
+                    <SelectItem value="Referral">Referral</SelectItem>
+                    <SelectItem value="Website">Website</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </CardContent>
         </Card>
+
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">New Leads</CardTitle>
-            <UserPlus className="h-4 w-4 text-muted-foreground" />
+          <CardHeader>
+            <CardTitle>Lead Management ({filteredLeads.length})</CardTitle>
+            <CardDescription>
+              Track and manage potential patients through the conversion funnel
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{leads.filter(l => l.status === 'New').length}</div>
-            <p className="text-xs text-muted-foreground">This month</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Converted</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{leads.filter(l => l.status === 'Converted').length}</div>
-            <p className="text-xs text-muted-foreground">Conversion rate: 60%</p>
-          </CardContent>
-        </Card>
-         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Lost Leads</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{leads.filter(l => l.status === 'Lost').length}</div>
-            <p className="text-xs text-muted-foreground">2 this month</p>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Lead Details</TableHead>
+                  <TableHead>Contact Info</TableHead>
+                  <TableHead>Source</TableHead>
+                  <TableHead>Service Interest</TableHead>
+                  <TableHead>Assigned To</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredLeads.map((lead) => (
+                  <TableRow key={lead.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar>
+                          <AvatarFallback>{lead.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-medium">{lead.name}</p>
+                          <p className="text-xs text-muted-foreground">Lead #{lead.id.slice(-6)}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-xs">
+                        <p>{lead.email}</p>
+                        <p className="text-muted-foreground">{lead.phone}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{lead.source}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">{lead.serviceInterest}</Badge>
+                    </TableCell>
+                    <TableCell className="text-xs">{lead.assignedTo}</TableCell>
+                    <TableCell>
+                      <Badge className={getStatusBadgeVariant(lead.status)}>{lead.status}</Badge>
+                    </TableCell>
+                    <TableCell className="text-xs">{new Date(lead.createdDate).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 w-8 p-0">
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEditLead(lead)}>
+                            <Eye className="mr-2 h-4 w-4" /> View Details
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleEditLead(lead)}>
+                            <Edit className="mr-2 h-4 w-4" /> Edit Lead
+                          </DropdownMenuItem>
+                          {lead.status !== 'Lost' && (
+                            <DropdownMenuItem onClick={() => handleMarkAsLost(lead.id)}>
+                              <UserX className="mr-2 h-4 w-4" /> Mark as Lost
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem onClick={() => handleDeleteClick(lead)} className="text-destructive">
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete Lead
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+             {filteredLeads.length === 0 && (
+                <div className="text-center py-12 text-muted-foreground">
+                    <p>No leads found for the selected filters.</p>
+                </div>
+            )}
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>All Leads</CardTitle>
-          <CardDescription>
-            A list of all leads from various sources.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-            {leads.map((lead, index) => {
-                const { icon, className } = getStatusBadge(lead.status);
-                return (
-                    <div key={index} className="flex flex-col xs:flex-row xs:items-center justify-between p-3 bg-muted/50 rounded-lg space-y-2 xs:space-y-0">
-                        <div className="flex-1 min-w-0">
-                            <div className="flex items-center space-x-2">
-                            <p className="text-sm font-medium text-foreground truncate">
-                                {lead.name}
-                            </p>
-                            <Badge className={cn("text-xs capitalize", className)}>
-                                {icon}
-                                <span className="ml-1 hidden xs:inline">{lead.status}</span>
-                            </Badge>
-                            </div>
-                            <div className="flex flex-col xs:flex-row xs:items-center xs:space-x-4 mt-1 text-xs text-gray-500">
-                            <span className="flex items-center">
-                                <Phone className="h-3 w-3 mr-1" />
-                                {lead.phone}
-                            </span>
-                            <span className="flex items-center truncate">
-                                <Mail className="h-3 w-3 mr-1" />
-                                {lead.email}
-                            </span>
-                            </div>
-                        </div>
-                        <div className="flex items-center space-x-2 xs:ml-3">
-                            <Badge variant="outline" className="text-xs">
-                            {lead.source}
-                            </Badge>
-                        </div>
-                    </div>
-                )
-            })}
-        </CardContent>
-      </Card>
-    </div>
+      <LeadForm isOpen={isFormOpen} setIsOpen={setIsFormOpen} lead={selectedLead} onSave={handleSaveLead} />
+      <DeleteLeadAlert isOpen={isAlertOpen} onOpenChange={setIsAlertOpen} onConfirm={handleDeleteConfirm} leadName={selectedLead?.name} />
+    </>
   );
 }

@@ -1,5 +1,4 @@
 
-
 import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead, Medicine, InventoryStats } from "@/lib/types";
 import { getPlaceholderImage } from "./placeholder-images";
 
@@ -18,6 +17,8 @@ export const users: User[] = [
   { id: "user-6", name: "Dr. Ben Carter", email: "ben.carter@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-6", accessibleClinics: ["clinic-3"] },
   { id: "user-7", name: "John Doe", email: "john.doe@example.com", role: "Patient", avatarUrl: "https://i.pravatar.cc/150?u=patient-1", accessibleClinics: [] },
   { id: "user-8", name: "Dr. Reina Mueller", email: "reina.m@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-8", accessibleClinics: ["clinic-1"] },
+  { id: "user-9", name: "Joan Ruecker", email: "joan.r@clinic.com", role: "Receptionist", avatarUrl: "https://i.pravatar.cc/150?u=user-9", accessibleClinics: ["clinic-1"] },
+  { id: "user-10", name: "Jermaine Bogisich", email: "jermaine.b@clinic.com", role: "Receptionist", avatarUrl: "https://i.pravatar.cc/150?u=user-10", accessibleClinics: ["clinic-1", "clinic-2"]},
 ];
 
 export const patients: Patient[] = [
@@ -114,20 +115,13 @@ export const invoices: Invoice[] = [
 ];
 
 export const leads: Lead[] = [
-  // Clinic 1 Leads
-  { clinicId: "clinic-1", name: "Araceli Deckow", status: "Converted", source: "Social", phone: "887-657-9190 x5", email: "joe_dickinson11@gmail.com" },
-  { clinicId: "clinic-1", name: "Eladio Schuppe", status: "Contacted", source: "Advertisement", phone: "502.861.1103 x8", email: "louisa39@hotmail.com" },
-  { clinicId: "clinic-1", name: "Mabel Mills", status: "New", source: "Advertisement", phone: "(330) 596-1476", email: "gertrude_mosciski73@gmail.com" },
-  
-  // Clinic 2 Leads
-  { clinicId: "clinic-2", name: "Ryder Beahan", status: "Converted", source: "Walk-in", phone: "551-659-6723", email: "rowena44@hotmail.com" },
-  { clinicId: "clinic-2", name: "Ava Mohr", status: "Lost", source: "Advertisement", phone: "348-928-1310", email: "karli.murray@hotmail.com" },
-  { clinicId: "clinic-2", name: "Quinten Littel", status: "Converted", source: "Referral", phone: "1-391-505-3629", email: "N/A" },
-
-  // Clinic 3 Leads
-  { clinicId: "clinic-3", name: "Hermina Heller", status: "Converted", source: "Walk-in", phone: "(430) 619-8365", email: "bailey_marquardt@hotmail.com" },
-  { clinicId: "clinic-3", name: "Greyson Sawayn", status: "Converted", source: "Referral", phone: "(696) 342-2698", email: "giovanny.boehm76@gmail.com" },
-  { clinicId: "clinic-3", name: "Giovanny Herzog", status: "Lost", source: "Website", phone: "(240) 425-4125", email: "valentina_greenholt@hotmail.com" },
+    { id: "lead-1", clinicId: "clinic-1", name: "Araceli Deckow", email: "joe_dickinson11@gmail.com", phone: "887-657-9190 x5", status: "Converted", source: "Social", serviceInterest: "Lab tests", assignedTo: "Joan Ruecker", createdDate: "2025-11-11" },
+    { id: "lead-2", clinicId: "clinic-1", name: "Eladio Schuppe", email: "louisa39@hotmail.com", phone: "502.861.1103 x8", status: "Contacted", source: "Advertisement", serviceInterest: "Pediatrics", assignedTo: "Jermaine Bogisich", createdDate: "2025-11-11" },
+    { id: "lead-3", clinicId: "clinic-2", name: "Ryder Beahan", email: "rowena44@hotmail.com", phone: "551-659-6723", status: "Converted", source: "Walk-in", serviceInterest: "Cardiology", assignedTo: "Mrs. Gwendolyn Armstrong", createdDate: "2025-11-11" },
+    { id: "lead-4", clinicId: "clinic-3", name: "Hermina Heller", email: "bailey_marquardt@hotmail.com", phone: "(430) 619-8365", status: "Converted", source: "Walk-in", serviceInterest: "Lab tests", assignedTo: "Shelly Kris", createdDate: "2025-11-11" },
+    { id: "lead-5", clinicId: "clinic-1", name: "Mabel Mills", email: "gertrude_mosciski73@gmail.com", phone: "(330) 596-1476", status: "New", source: "Advertisement", serviceInterest: "General Checkup", assignedTo: "Joan Ruecker", createdDate: "2025-11-10" },
+    { id: "lead-6", clinicId: "clinic-2", name: "Ava Mohr", email: "karli.murray@hotmail.com", phone: "348-928-1310", status: "Lost", source: "Advertisement", serviceInterest: "Dermatology", assignedTo: "Jermaine Bogisich", createdDate: "2025-11-09" },
+    { id: "lead-7", clinicId: "clinic-1", name: "Quinten Littel", email: "quinten.littel@example.com", phone: "1-391-505-3629", status: "New", source: "Referral", serviceInterest: "Dental Cleaning", assignedTo: "Joan Ruecker", createdDate: "2025-11-12" },
 ];
 
 
