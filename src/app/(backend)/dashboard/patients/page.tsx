@@ -10,6 +10,7 @@ import {
   UserPlus,
   Smile,
   Users,
+  Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { patients as allPatients } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Select,
@@ -45,7 +45,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAppContext } from "@/hooks/use-app-context";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import type { Patient } from "@/lib/types";
@@ -57,12 +57,34 @@ export default function PatientsPage() {
   const { toast } = useToast();
   const canEdit = role === "Admin" || role === "Receptionist";
   
-  const [patients, setPatients] = useState<Patient[]>(allPatients);
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [genderFilter, setGenderFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [isAddPatientModalOpen, setIsAddPatientModalOpen] = useState(false);
   const patientsPerPage = 10;
+  
+  useEffect(() => {
+    fetchPatients();
+  }, []);
+
+  const fetchPatients = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/patients');
+      const result = await response.json();
+      if (result.success) {
+        setPatients(result.data);
+      } else {
+        toast({ title: "Error", description: "Failed to fetch patients.", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "An error occurred while fetching patients.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const filteredPatients = useMemo(() => {
     let filtered = patients;
@@ -106,20 +128,33 @@ export default function PatientsPage() {
     handleFilterChange();
   }
 
-  const handleSavePatient = (patientData: Omit<Patient, 'id'>) => {
-    const newPatient: Patient = {
-        ...patientData,
-        id: `patient-${Date.now()}`,
-    };
-    setPatients(prev => [newPatient, ...prev]);
-    toast({
-      title: "Patient Added",
-      description: `${newPatient.name} has been successfully added.`,
-    });
-    setIsAddPatientModalOpen(false);
+  const handleSavePatient = async (patientData: Omit<Patient, 'id'>) => {
+    try {
+        const response = await fetch('/api/patients', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patientData),
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            toast({
+                title: "Patient Added",
+                description: `${result.data.name} has been successfully added.`,
+            });
+            fetchPatients();
+            setIsAddPatientModalOpen(false);
+        } else {
+            toast({ title: "Error", description: `Failed to add patient: ${result.error}`, variant: "destructive" });
+        }
+    } catch (error) {
+        toast({ title: "Error", description: "An error occurred while adding the patient.", variant: "destructive" });
+    }
   };
 
   const getAge = (dob: string) => {
+    if (!dob) return 'N/A';
     return new Date().getFullYear() - new Date(dob).getFullYear();
   }
 
@@ -178,7 +213,7 @@ export default function PatientsPage() {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">10</div>
+              <div className="text-2xl font-bold">{patients.filter(p => p.status === 'active').length}</div>
               <p className="text-xs text-muted-foreground">
                 Currently in treatment
               </p>
@@ -234,6 +269,11 @@ export default function PatientsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {isLoading ? (
+                 <div className="flex justify-center items-center h-64">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -270,7 +310,7 @@ export default function PatientsPage() {
                     </TableCell>
                     <TableCell>{getAge(patient.dob)} years</TableCell>
                     <TableCell>{patient.bloodGroup || 'N/A'}</TableCell>
-                    <TableCell>{patient.treatmentNotes.length > 0 ? format(new Date(patient.treatmentNotes[patient.treatmentNotes.length - 1].date), "PPP") : 'Never'}</TableCell>
+                    <TableCell>{patient.treatmentNotes && patient.treatmentNotes.length > 0 ? format(new Date(patient.treatmentNotes[patient.treatmentNotes.length - 1].date), "PPP") : 'Never'}</TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -293,7 +333,8 @@ export default function PatientsPage() {
                 ))}
               </TableBody>
             </Table>
-            {totalPatients === 0 && (
+            )}
+            {totalPatients === 0 && !isLoading && (
                   <div className="text-center py-12 text-muted-foreground">
                       No patients found for the current filters.
                   </div>
