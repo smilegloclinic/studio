@@ -17,7 +17,7 @@ import { DentalConsultationForm } from "@/components/dashboard/patients/forms/de
 import { OrthodonticsConsultationForm } from "@/components/dashboard/patients/forms/orthodontics-consultation-form";
 import { HairConsultationForm } from "@/components/dashboard/patients/forms/hair-consultation-form";
 import { Button } from "@/components/ui/button";
-import { FilePlus, FileText } from "lucide-react";
+import { FilePlus, FileText, Pencil } from "lucide-react";
 import { format, differenceInYears } from "date-fns";
 import { SelectFormTypeDialog } from "@/components/dashboard/patients/select-form-type-dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -39,6 +39,7 @@ export default function PatientDetailPage() {
   const [isSelectFormOpen, setIsSelectFormOpen] = useState(false);
   const [activeForm, setActiveForm] = useState<FormType | null>(null);
   const [savedForms, setSavedForms] = useState<SavedForm[]>([]);
+  const [editingForm, setEditingForm] = useState<{form: SavedForm, index: number} | null>(null);
 
 
   if (!patient) {
@@ -54,44 +55,65 @@ export default function PatientDetailPage() {
     : 'Never';
 
   const handleFormSelect = (formType: FormType) => {
+    setEditingForm(null); // Ensure we're not in edit mode
     setActiveForm(formType);
     setIsSelectFormOpen(false);
   }
 
   const handleSaveForm = (formType: FormType, data: any) => {
-    setSavedForms(prev => [...prev, { formType, date: new Date(), data }]);
-    toast({
-      title: "Form Saved",
-      description: "The consultation form has been saved successfully.",
-    });
+    if (editingForm !== null) {
+      // We are editing an existing form
+      const updatedForms = [...savedForms];
+      updatedForms[editingForm.index] = { formType, date: new Date(), data };
+      setSavedForms(updatedForms);
+      toast({
+        title: "Form Updated",
+        description: "The consultation form has been updated successfully.",
+      });
+    } else {
+      // We are saving a new form
+      setSavedForms(prev => [...prev, { formType, date: new Date(), data }]);
+      toast({
+        title: "Form Saved",
+        description: "The consultation form has been saved successfully.",
+      });
+    }
+
     setActiveForm(null);
+    setEditingForm(null);
   };
   
   const handleViewForm = (form: SavedForm) => {
-    // Here you would typically load the form with 'form.data'
-    // For this prototype, we'll just show the correct form type.
+    setEditingForm(null); // Ensure we're in view mode, not edit mode
+    setActiveForm(form.formType);
+  }
+  
+  const handleEditForm = (form: SavedForm, index: number) => {
+    setEditingForm({form, index});
     setActiveForm(form.formType);
   }
 
+
   const handleCancel = () => {
     setActiveForm(null);
+    setEditingForm(null);
   };
 
   const renderActiveForm = () => {
     if (!patient || !activeForm) return null;
     
-    // In a real app, you'd pass the specific saved data to the form.
-    // For now, we just pass the patient object.
+    // If editing, pass the specific saved data, otherwise pass the patient object.
+    const formData = editingForm ? editingForm.form.data : patient;
     
     switch (activeForm) {
       case 'skin':
-        return <SkinConsultationForm patient={patient} onSave={(data) => handleSaveForm('skin', data)} onCancel={handleCancel} />;
+        return <SkinConsultationForm patient={formData} onSave={(data) => handleSaveForm('skin', data)} onCancel={handleCancel} />;
       case 'dental':
-        return <DentalConsultationForm patient={patient} onSave={(data) => handleSaveForm('dental', data)} onCancel={handleCancel} />;
+        return <DentalConsultationForm patient={formData} onSave={(data) => handleSaveForm('dental', data)} onCancel={handleCancel} />;
       case 'orthodontics':
-        return <OrthodonticsConsultationForm patient={patient} onSave={(data) => handleSaveForm('orthodontics', data)} onCancel={handleCancel} />;
+        return <OrthodonticsConsultationForm patient={formData} onSave={(data) => handleSaveForm('orthodontics', data)} onCancel={handleCancel} />;
       case 'hair':
-        return <HairConsultationForm patient={patient} onSave={(data) => handleSaveForm('hair', data)} onCancel={handleCancel} />;
+        return <HairConsultationForm patient={formData} onSave={(data) => handleSaveForm('hair', data)} onCancel={handleCancel} />;
       default:
         return null;
     }
@@ -204,7 +226,13 @@ export default function PatientDetailPage() {
                                 <p className="text-sm text-muted-foreground">Saved on {format(form.date, 'PPP p')}</p>
                             </div>
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => handleViewForm(form)}>View Form</Button>
+                        <div className="flex gap-2">
+                           <Button variant="outline" size="sm" onClick={() => handleViewForm(form)}>View Form</Button>
+                           <Button variant="outline" size="sm" onClick={() => handleEditForm(form, index)}>
+                             <Pencil className="mr-2 h-4 w-4" />
+                             Edit
+                           </Button>
+                        </div>
                     </div>
                   ))}
                 </div>
