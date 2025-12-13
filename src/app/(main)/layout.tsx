@@ -7,7 +7,7 @@ import { AppContextProvider } from '@/contexts/app-context';
 import { Footer } from '@/components/main/footer';
 
 export const metadata: Metadata = {
-  title: 'ClinicFlow',
+  title: 'Smile & Glo',
   description: 'The all-in-one management solution for modern clinics.',
 };
 
@@ -23,10 +23,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased">
+      <body>
         <AppContextProvider>
             <Header />
-            <main className="flex justify-center align-center">{children}</main>
+            {children}
             <Footer />
           <Toaster />
         </AppContextProvider>

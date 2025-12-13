@@ -15,7 +15,7 @@ export const users: User[] = [
   { id: "user-4", name: "David Lee", email: "david.lee@clinic.com", role: "Finance", avatarUrl: "https://i.pravatar.cc/150?u=user-4", accessibleClinics: ["clinic-1", "clinic-2", "clinic-3"] },
   { id: "user-5", name: "Samantha Green", email: "samantha.green@clinic.com", role: "Author", avatarUrl: "https://i.pravatar.cc/150?u=user-5", accessibleClinics: ["clinic-1", "clinic-2", "clinic-3"] },
   { id: "user-6", name: "Dr. Ben Carter", email: "ben.carter@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-6", accessibleClinics: ["clinic-3"] },
-  { id: "user-7", name: "John Doe", email: "john.doe@example.com", role: "Patient", avatarUrl: "https://i.pravatar.cc/150?u=patient-1", accessibleClinics: [] },
+  { id: "user-7", name: "Priya Sharma", email: "priya.sharma@example.com", role: "Patient", avatarUrl: "https://i.pravatar.cc/150?u=patient-1", accessibleClinics: [] },
   { id: "user-8", name: "Dr. Reina Mueller", email: "reina.m@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-8", accessibleClinics: ["clinic-1"] },
   { id: "user-9", name: "Joan Ruecker", email: "joan.r@clinic.com", role: "Receptionist", avatarUrl: "https://i.pravatar.cc/150?u=user-9", accessibleClinics: ["clinic-1"] },
   { id: "user-10", name: "Jermaine Bogisich", email: "jermaine.b@clinic.com", role: "Receptionist", avatarUrl: "https://i.pravatar.cc/150?u=user-10", accessibleClinics: ["clinic-1", "clinic-2"]},
@@ -23,48 +23,187 @@ export const users: User[] = [
 
 export const patients: Patient[] = [
   {
-    id: "patient-1", name: "John Doe", email: "john.doe@example.com", phone: "555-0101", dob: "1985-05-15", gender: "Male", insurance: "Blue Cross",
-    medicalHistory: ["Allergy to penicillin"], treatmentNotes: [{ date: "2023-10-26", note: "Annual check-up.", doctor: "Dr. Evelyn Reed" }],
-    address: "123 Main St, Anytown, USA", emergencyContact: { name: "Jane Doe", relationship: "Wife", phone: "555-0102" }, bloodGroup: "O+", status: "active"
-  },
-  {
-    id: "patient-2", name: "Jane Smith", email: "jane.smith@example.com", phone: "555-0102", dob: "1992-08-22", gender: "Female", insurance: "Aetna",
-    medicalHistory: ["Asthma"], treatmentNotes: [{ date: "2023-11-10", note: "Follow-up on skin rash. Prescribed hydrocortisone.", doctor: "Dr. Evelyn Reed" }],
-    address: "456 Oak Ave, Anytown, USA", emergencyContact: { name: "John Smith", relationship: "Husband", phone: "555-0101" }, bloodGroup: "A-", status: "active"
-  },
-  {
-    id: "patient-3", name: "Michael Johnson", email: "michael.j@example.com", phone: "555-0103", dob: "1978-12-01", gender: "Male", insurance: "Cigna",
-    medicalHistory: [], treatmentNotes: [],
-    address: "789 Pine Ln, Anytown, USA", emergencyContact: { name: "Susan Johnson", relationship: "Mother", phone: "555-0104" }, bloodGroup: "B+", status: "inactive"
-  },
-  {
-    id: "patient-4", name: "Emily Davis", email: "emily.d@example.com", phone: "555-0104", dob: "2001-03-30", gender: "Female", insurance: "UnitedHealthcare",
-    medicalHistory: [], treatmentNotes: [{ date: "2024-01-15", note: "Initial consultation for hair loss.", doctor: "Dr. Ben Carter" }],
-    address: "101 Maple Dr, Anytown, USA", emergencyContact: { name: "Robert Davis", relationship: "Father", phone: "555-0105" }, bloodGroup: "AB+", status: "active"
-  },
-    {
-    id: "patient-5",
-    name: "Autumn Bode",
-    email: "autumn.bode@hotmail.com",
-    phone: "(622) 217-8201",
-    dob: "2005-06-29",
+    id: "patient-1",
+    name: "Aarav Sharma",
+    email: "aarav.sharma@example.com",
+    phone: "9876543210",
+    dob: "1988-03-12",
     gender: "Male",
-    insurance: "Cigna",
-    medicalHistory: [],
-    treatmentNotes: [{ date: "2025-12-04", note: "Regular checkup", doctor: "Dr. Jana Mills" }],
-    address: "76688 Stewart Trafficway Apt. 711",
-    emergencyContact: {
-      name: "Raquel Jenkins",
-      relationship: "child",
-      phone: "(916) 420-9789"
-    },
-    status: 'active'
+    insurance: "Star Health",
+    medicalHistory: ["Hypertension"],
+    treatmentNotes: [{ date: "2023-12-10", note: "Routine dental check-up and cleaning.", doctor: "Dr. Evelyn Reed" }],
+    address: "A-123, Sector 15, Noida, UP",
+    emergencyContact: { name: "Anika Sharma", relationship: "Wife", phone: "9876543211" },
+    bloodGroup: "A+",
+    height: "175cm",
+    weight: "78kg",
+    allergies: ["Dust"],
+    status: "active"
   },
-  { id: "patient-9", name: "Sadie Schmitt", email: "sadie.s@example.com", phone: "555-0109", dob: "1995-02-18", gender: "Female", insurance: "Kaiser", medicalHistory: [], treatmentNotes: [], status: "active" },
-  { id: "patient-10", name: "Reina Mueller", email: "reina.m@example.com", phone: "555-0110", dob: "1988-11-05", gender: "Female", insurance: "Aetna", medicalHistory: [], treatmentNotes: [], status: "active" },
-  { id: "patient-11", name: "Andy Renner", email: "andy.r@example.com", phone: "555-0111", dob: "1990-07-21", gender: "Male", insurance: "Cigna", medicalHistory: [], treatmentNotes: [], status: "active" },
-
+  {
+    id: "patient-2",
+    name: "Diya Patel",
+    email: "diya.patel@example.com",
+    phone: "9988776655",
+    dob: "1995-07-21",
+    gender: "Female",
+    insurance: "HDFC Ergo",
+    medicalHistory: ["None"],
+    treatmentNotes: [{ date: "2024-01-05", note: "Consultation for acne treatment.", doctor: "Dr. Evelyn Reed" }],
+    address: "B-45, Rajajinagar, Bengaluru, KA",
+    emergencyContact: { name: "Rohan Patel", relationship: "Husband", phone: "9988776654" },
+    bloodGroup: "B+",
+    height: "162cm",
+    weight: "55kg",
+    allergies: ["None"],
+    status: "active"
+  },
+  {
+    id: "patient-3",
+    name: "Vihaan Singh",
+    email: "vihaan.singh@example.com",
+    phone: "9123456789",
+    dob: "1982-11-30",
+    gender: "Male",
+    insurance: "ICICI Lombard",
+    medicalHistory: ["Diabetes Type 2"],
+    treatmentNotes: [],
+    address: "12, Park Street, Kolkata, WB",
+    emergencyContact: { name: "Priya Singh", relationship: "Wife", phone: "9123456788" },
+    bloodGroup: "O+",
+    height: "180cm",
+    weight: "85kg",
+    allergies: ["Pollen"],
+    status: "inactive"
+  },
+  {
+    id: "patient-4",
+    name: "Ananya Gupta",
+    email: "ananya.gupta@example.com",
+    phone: "9898989898",
+    dob: "2002-01-15",
+    gender: "Female",
+    insurance: "Bajaj Allianz",
+    medicalHistory: ["None"],
+    treatmentNotes: [{ date: "2024-02-20", note: "Initial consultation for hair fall.", doctor: "Dr. Ben Carter" }],
+    address: "Flat 501, Sunshine Apartments, Powai, Mumbai, MH",
+    emergencyContact: { name: "Alok Gupta", relationship: "Father", phone: "9898989897" },
+    bloodGroup: "AB+",
+    height: "165cm",
+    weight: "58kg",
+    allergies: ["None"],
+    status: "active"
+  },
+  {
+    id: "patient-5",
+    name: "Kabir Khan",
+    email: "kabir.khan@example.com",
+    phone: "8887776665",
+    dob: "1975-09-05",
+    gender: "Male",
+    insurance: "Max Bupa",
+    medicalHistory: ["High Cholesterol"],
+    treatmentNotes: [{ date: "2023-11-25", note: "Root canal treatment.", doctor: "Dr. Reina Mueller" }],
+    address: "House 78, Jubilee Hills, Hyderabad, TS",
+    emergencyContact: { name: "Fatima Khan", relationship: "Wife", phone: "8887776664" },
+    bloodGroup: "B-",
+    height: "170cm",
+    weight: "75kg",
+    allergies: ["Sulfa drugs"],
+    status: "active"
+  },
+  {
+    id: "patient-6",
+    name: "Isha Reddy",
+    email: "isha.reddy@example.com",
+    phone: "7778889990",
+    dob: "1998-05-25",
+    gender: "Female",
+    insurance: "Apollo Munich",
+    medicalHistory: ["None"],
+    treatmentNotes: [{ date: "2024-03-01", note: "Laser hair removal session.", doctor: "Dr. Ben Carter" }],
+    address: "34, Anna Nagar, Chennai, TN",
+    emergencyContact: { name: "Arjun Reddy", relationship: "Brother", phone: "7778889991" },
+    bloodGroup: "O-",
+    height: "160cm",
+    weight: "52kg",
+    allergies: ["None"],
+    status: "active"
+  },
+  {
+    id: "patient-7",
+    name: "Rohan Mehra",
+    email: "rohan.mehra@example.com",
+    phone: "8765432109",
+    dob: "1990-08-19",
+    gender: "Male",
+    insurance: "LIC Health",
+    medicalHistory: ["None"],
+    treatmentNotes: [],
+    address: "C-9, Vasant Kunj, New Delhi, DL",
+    emergencyContact: { name: "Sunita Mehra", relationship: "Mother", phone: "8765432108" },
+    bloodGroup: "A+",
+    height: "178cm",
+    weight: "82kg",
+    allergies: ["Peanuts"],
+    status: "inactive"
+  },
+  {
+    id: "patient-8",
+    name: "Saanvi Iyer",
+    email: "saanvi.iyer@example.com",
+    phone: "9001002003",
+    dob: "2005-02-10",
+    gender: "Female",
+    insurance: "New India Assurance",
+    medicalHistory: ["None"],
+    treatmentNotes: [{ date: "2024-02-15", note: "Braces adjustment.", doctor: "Dr. Evelyn Reed" }],
+    address: "56, Indiranagar, Bengaluru, KA",
+    emergencyContact: { name: "Rajesh Iyer", relationship: "Father", phone: "9001002004" },
+    bloodGroup: "B+",
+    height: "158cm",
+    weight: "48kg",
+    allergies: ["None"],
+    status: "active"
+  },
+  {
+    id: "patient-9",
+    name: "Arjun Desai",
+    email: "arjun.desai@example.com",
+    phone: "9998887776",
+    dob: "1983-04-01",
+    gender: "Male",
+    insurance: "Reliance General",
+    medicalHistory: ["Migraine"],
+    treatmentNotes: [{ date: "2024-03-10", note: "Consultation for skin tag removal.", doctor: "Dr. Evelyn Reed" }],
+    address: "21, Satellite, Ahmedabad, GJ",
+    emergencyContact: { name: "Neha Desai", relationship: "Wife", phone: "9998887775" },
+    bloodGroup: "O+",
+    height: "182cm",
+    weight: "90kg",
+    allergies: ["Latex"],
+    status: "active"
+  },
+  {
+    id: "patient-10",
+    name: "Myra Chatterjee",
+    email: "myra.chatterjee@example.com",
+    phone: "8080808080",
+    dob: "1992-12-08",
+    gender: "Female",
+    insurance: "Tata AIG",
+    medicalHistory: ["Hypothyroidism"],
+    treatmentNotes: [],
+    address: "Flat 10B, Alipore, Kolkata, WB",
+    emergencyContact: { name: "Amit Chatterjee", relationship: "Husband", phone: "8080808081" },
+    bloodGroup: "A-",
+    height: "163cm",
+    weight: "60kg",
+    allergies: ["None"],
+    status: "active"
+  }
 ];
+
 
 const now = new Date();
 const year = now.getFullYear();
@@ -75,51 +214,51 @@ const getDate = (day: number) => `${year}-${currentMonthStr}-${day.toString().pa
 
 export const appointments: Appointment[] = [
   // Clinic 1 Appointments - Current Month
-  { id: "appt-1", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Cleaning", date: getDate(28), time: "10:00", status: "Scheduled" },
-  { id: "appt-4", patientId: "patient-3", patientName: "Michael Johnson", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Wisdom Tooth Extraction", date: getDate(25), time: "09:00", status: "Completed" },
-  { id: "appt-5", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Filling", date: getDate(24), time: "15:00", status: "Cancelled" },
-  { id: "appt-6", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Root Canal", date: getDate(28), time: "12:00", status: "Scheduled" },
-  { id: "appt-9", patientId: "patient-9", patientName: "Sadie Schmitt", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Consultation", date: getDate(3), time: "10:30", status: "Completed" },
-  { id: "appt-10", patientId: "patient-10", patientName: "Reina Mueller", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Follow-up", date: getDate(4), time: "11:00", status: "Scheduled" },
-  { id: "appt-11", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Check-up", date: getDate(4), time: "08:15", status: "Completed" },
-  { id: "appt-12", patientId: "patient-11", patientName: "Andy Renner", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental X-Ray", date: getDate(10), time: "14:00", status: "Completed" },
-  { id: "appt-13", patientId: "patient-5", patientName: "Autumn Bode", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Emergency", date: getDate(10), time: "11:00", status: "Cancelled" },
-  { id: "appt-14", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Consultation", date: getDate(8), time: "09:00", status: "Completed" },
-  { id: "appt-15", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Teeth Whitening", date: getDate(8), time: "11:00", status: "Completed" },
-  { id: "appt-16", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Braces Adjustment", date: getDate(8), time: "14:30", status: "Checked-in" },
-  { id: "appt-17", patientId: "patient-9", patientName: "Sadie Schmitt", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Check-up", date: getDate(11), time: "15:00", status: "Completed" },
-  { id: "appt-18", patientId: "patient-10", patientName: "Reina Mueller", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Crown", date: getDate(12), time: "10:00", status: "Scheduled" },
-  { id: "appt-19", patientId: "patient-11", patientName: "Andy Renner", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Follow-up", date: getDate(12), time: "12:00", status: "Completed" },
-  { id: "appt-20", patientId: "patient-1", patientName: "John Doe", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Emergency", date: getDate(15), time: "16:00", status: "Cancelled" },
+  { id: "appt-1", patientId: "patient-1", patientName: "Aarav Sharma", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Cleaning", date: getDate(28), time: "10:00", status: "Scheduled" },
+  { id: "appt-4", patientId: "patient-3", patientName: "Vihaan Singh", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Wisdom Tooth Extraction", date: getDate(25), time: "09:00", status: "Completed" },
+  { id: "appt-5", patientId: "patient-1", patientName: "Aarav Sharma", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Filling", date: getDate(24), time: "15:00", status: "Cancelled" },
+  { id: "appt-6", patientId: "patient-5", patientName: "Kabir Khan", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Root Canal", date: getDate(28), time: "12:00", status: "Scheduled" },
+  { id: "appt-9", patientId: "patient-9", patientName: "Arjun Desai", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Consultation", date: getDate(3), time: "10:30", status: "Completed" },
+  { id: "appt-10", patientId: "patient-10", patientName: "Myra Chatterjee", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Follow-up", date: getDate(4), time: "11:00", status: "Scheduled" },
+  { id: "appt-11", patientId: "patient-5", patientName: "Kabir Khan", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Check-up", date: getDate(4), time: "08:15", status: "Completed" },
+  { id: "appt-12", patientId: "patient-7", patientName: "Rohan Mehra", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental X-Ray", date: getDate(10), time: "14:00", status: "Completed" },
+  { id: "appt-13", patientId: "patient-5", patientName: "Kabir Khan", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Emergency", date: getDate(10), time: "11:00", status: "Cancelled" },
+  { id: "appt-14", patientId: "patient-1", patientName: "Aarav Sharma", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Consultation", date: getDate(8), time: "09:00", status: "Completed" },
+  { id: "appt-15", patientId: "patient-2", patientName: "Diya Patel", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Teeth Whitening", date: getDate(8), time: "11:00", status: "Completed" },
+  { id: "appt-16", patientId: "patient-4", patientName: "Ananya Gupta", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Braces Adjustment", date: getDate(8), time: "14:30", status: "Checked-in" },
+  { id: "appt-17", patientId: "patient-9", patientName: "Arjun Desai", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Check-up", date: getDate(11), time: "15:00", status: "Completed" },
+  { id: "appt-18", patientId: "patient-10", patientName: "Myra Chatterjee", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Dental Crown", date: getDate(12), time: "10:00", status: "Scheduled" },
+  { id: "appt-19", patientId: "patient-7", patientName: "Rohan Mehra", clinicId: "clinic-1", doctor: "Dr. Evelyn Reed", service: "Follow-up", date: getDate(12), time: "12:00", status: "Completed" },
+  { id: "appt-20", patientId: "patient-1", patientName: "Aarav Sharma", clinicId: "clinic-1", doctor: "Dr. Reina Mueller", service: "Emergency", date: getDate(15), time: "16:00", status: "Cancelled" },
 
   // Clinic 2 Appointments
-  { id: "appt-2", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Skin Consultation", date: getDate(28), time: "11:30", status: "Checked-in" },
-  { id: "appt-7", patientId: "patient-2", patientName: "Jane Smith", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Chemical Peel", date: `${year}-${(month+1).toString().padStart(2, '0')}-05`, time: "13:00", status: "Scheduled" },
+  { id: "appt-2", patientId: "patient-2", patientName: "Diya Patel", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Skin Consultation", date: getDate(28), time: "11:30", status: "Checked-in" },
+  { id: "appt-7", patientId: "patient-2", patientName: "Diya Patel", clinicId: "clinic-2", doctor: "Dr. Evelyn Reed", service: "Chemical Peel", date: `${year}-${(month+1).toString().padStart(2, '0')}-05`, time: "13:00", status: "Scheduled" },
 
   // Clinic 3 Appointments
-  { id: "appt-3", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Hair Treatment", date: getDate(29), time: "14:00", status: "Scheduled" },
-  { id: "appt-8", patientId: "patient-4", patientName: "Emily Davis", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Follow-up", date: `${year}-${(month+1).toString().padStart(2, '0')}-12`, time: "15:30", status: "Scheduled" },
+  { id: "appt-3", patientId: "patient-4", patientName: "Ananya Gupta", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Hair Treatment", date: getDate(29), time: "14:00", status: "Scheduled" },
+  { id: "appt-8", patientId: "patient-4", patientName: "Ananya Gupta", clinicId: "clinic-3", doctor: "Dr. Ben Carter", service: "Follow-up", date: `${year}-${(month+1).toString().padStart(2, '0')}-12`, time: "15:30", status: "Scheduled" },
 ];
 
 
 export const invoices: Invoice[] = [
   // Clinic 1 Invoices
-  { id: "inv-2", clinicId: "clinic-1", patientId: "patient-1", patientName: "John Doe", amount: 150.00, date: "2024-07-26", status: "Pending", items: [{ description: "Dental Cleaning & X-Ray", cost: 150.00 }] },
-  { id: "inv-4", clinicId: "clinic-1", patientId: "patient-3", patientName: "Michael Johnson", amount: 1200.00, date: "2024-07-25", status: "Paid", items: [{ description: "Wisdom Tooth Extraction", cost: 1200.00 }] },
+  { id: "inv-2", clinicId: "clinic-1", patientId: "patient-1", patientName: "Aarav Sharma", amount: 150.00, date: "2024-07-26", status: "Pending", items: [{ description: "Dental Cleaning & X-Ray", cost: 150.00 }] },
+  { id: "inv-4", clinicId: "clinic-1", patientId: "patient-3", patientName: "Vihaan Singh", amount: 1200.00, date: "2024-07-25", status: "Paid", items: [{ description: "Wisdom Tooth Extraction", cost: 1200.00 }] },
 
   // Clinic 2 Invoices
-  { id: "inv-3", clinicId: "clinic-2", patientId: "patient-2", patientName: "Jane Smith", amount: 200.00, date: "2024-06-15", status: "Overdue", items: [{ description: "Skin Consultation", cost: 200.00 }] },
+  { id: "inv-3", clinicId: "clinic-2", patientId: "patient-2", patientName: "Diya Patel", amount: 200.00, date: "2024-06-15", status: "Overdue", items: [{ description: "Skin Consultation", cost: 200.00 }] },
   
   // Clinic 3 Invoices
-  { id: "inv-1", clinicId: "clinic-3", patientId: "patient-4", patientName: "Emily Davis", amount: 350.00, date: "2024-07-25", status: "Paid", items: [{ description: "Hair Treatment Session", cost: 350.00 }] },
+  { id: "inv-1", clinicId: "clinic-3", patientId: "patient-4", patientName: "Ananya Gupta", amount: 350.00, date: "2024-07-25", status: "Paid", items: [{ description: "Hair Treatment Session", cost: 350.00 }] },
 ];
 
 export const payments: Payment[] = [
-  { id: "pay_1", patientId: "patient-1", patientName: "John Doe", invoiceId: "inv-001", amount: 500.00, date: "2024-07-20", method: "Credit Card", status: "Successful" },
-  { id: "pay_2", patientId: "patient-2", patientName: "Jane Smith", invoiceId: "inv-002", amount: 1200.00, date: "2024-07-19", method: "UPI", status: "Successful" },
-  { id: "pay_3", patientId: "patient-3", patientName: "Michael Johnson", invoiceId: "inv-003", amount: 300.00, date: "2024-07-18", method: "Bank Transfer", status: "Failed" },
-  { id: "pay_4", patientId: "patient-4", patientName: "Emily Davis", invoiceId: "inv-004", amount: 850.00, date: "2024-07-17", method: "Debit Card", status: "Successful" },
-  { id: "pay_5", patientId: "patient-1", patientName: "David Lee", invoiceId: "inv-005", amount: 250.00, date: "2024-07-16", method: "Cash", status: "Successful" },
+  { id: "pay_1", patientId: "patient-1", patientName: "Aarav Sharma", invoiceId: "inv-001", amount: 500.00, date: "2024-07-20", method: "Credit Card", status: "Successful" },
+  { id: "pay_2", patientId: "patient-2", patientName: "Diya Patel", invoiceId: "inv-002", amount: 1200.00, date: "2024-07-19", method: "UPI", status: "Successful" },
+  { id: "pay_3", patientId: "patient-3", patientName: "Vihaan Singh", invoiceId: "inv-003", amount: 300.00, date: "2024-07-18", method: "Bank Transfer", status: "Failed" },
+  { id: "pay_4", patientId: "patient-4", patientName: "Ananya Gupta", invoiceId: "inv-004", amount: 850.00, date: "2024-07-17", method: "Debit Card", status: "Successful" },
+  { id: "pay_5", patientId: "patient-1", patientName: "Aarav Sharma", invoiceId: "inv-005", amount: 250.00, date: "2024-07-16", method: "Cash", status: "Successful" },
 ];
 
 export const leads: Lead[] = [
@@ -170,9 +309,9 @@ export const inventoryStats: InventoryStats = {
 };
 
 export const prescriptions: Prescription[] = [
-  { id: 'RX-202407-001', patientId: 'patient-1', patientName: 'John Doe', doctor: 'Dr. Evelyn Reed', medication: 'Amoxicillin', dosage: '500mg, twice a day', quantity: 20, dateIssued: getDate(15), expiryDate: `${year}-08-15`, status: 'Filled' },
-  { id: 'RX-202407-002', patientId: 'patient-2', patientName: 'Jane Smith', doctor: 'Dr. Evelyn Reed', medication: 'Ibuprofen', dosage: '200mg, as needed for pain', quantity: 30, dateIssued: getDate(18), expiryDate: `${year}-09-18`, status: 'Pending' },
-  { id: 'RX-202407-003', patientId: 'patient-4', patientName: 'Emily Davis', doctor: 'Dr. Ben Carter', medication: 'Minoxidil 5%', dosage: 'Apply to scalp once daily', quantity: 1, dateIssued: getDate(20), expiryDate: `${year + 1}-07-20`, status: 'Filled' },
-  { id: 'RX-202406-001', patientId: 'patient-3', patientName: 'Michael Johnson', doctor: 'Dr. Evelyn Reed', medication: 'Paracetamol', dosage: '500mg, every 6 hours', quantity: 50, dateIssued: `${year}-06-10`, expiryDate: `${year}-07-10`, status: 'Expired' },
-  { id: 'RX-202407-004', patientId: 'patient-9', patientName: 'Sadie Schmitt', doctor: 'Dr. Reina Mueller', medication: 'Lisinopril', dosage: '10mg, once daily', quantity: 30, dateIssued: getDate(5), expiryDate: `${year}-08-05`, status: 'Cancelled' },
+  { id: 'RX-202407-001', patientId: 'patient-1', patientName: 'Aarav Sharma', doctor: 'Dr. Evelyn Reed', medication: 'Amoxicillin', dosage: '500mg, twice a day', quantity: 20, dateIssued: getDate(15), expiryDate: `${year}-08-15`, status: 'Filled' },
+  { id: 'RX-202407-002', patientId: 'patient-2', patientName: 'Diya Patel', doctor: 'Dr. Evelyn Reed', medication: 'Ibuprofen', dosage: '200mg, as needed for pain', quantity: 30, dateIssued: getDate(18), expiryDate: `${year}-09-18`, status: 'Pending' },
+  { id: 'RX-202407-003', patientId: 'patient-4', patientName: 'Ananya Gupta', doctor: 'Dr. Ben Carter', medication: 'Minoxidil 5%', dosage: 'Apply to scalp once daily', quantity: 1, dateIssued: getDate(20), expiryDate: `${year + 1}-07-20`, status: 'Filled' },
+  { id: 'RX-202406-001', patientId: 'patient-3', patientName: 'Vihaan Singh', doctor: 'Dr. Evelyn Reed', medication: 'Paracetamol', dosage: '500mg, every 6 hours', quantity: 50, dateIssued: `${year}-06-10`, expiryDate: `${year}-07-10`, status: 'Expired' },
+  { id: 'RX-202407-004', patientId: 'patient-9', patientName: 'Arjun Desai', doctor: 'Dr. Reina Mueller', medication: 'Lisinopril', dosage: '10mg, once daily', quantity: 30, dateIssued: getDate(5), expiryDate: `${year}-08-05`, status: 'Cancelled' },
 ];

@@ -7,16 +7,11 @@ import { FaqSection } from "@/components/main/faq-section";
 
 export default function Home() {
   return (
-    <div className="flex flex-col item-center min-h-screen bg-background">
-      <main className="flex-1">
-        <Hero />
-
-        <BeforeAfterSection />
-
-        <BlogSection />
-
-        <FaqSection />
-      </main>
-    </div>
+    <>      
+      <Hero />
+      <BeforeAfterSection />
+      <BlogSection />
+      <FaqSection />
+    </>
   );
 }
