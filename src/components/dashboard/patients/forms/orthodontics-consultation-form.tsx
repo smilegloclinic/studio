@@ -10,11 +10,12 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { Patient } from "@/lib/types";
+import { MultiSelectService } from "./multi-select-service";
+import { services } from "@/lib/services";
 
 interface OrthodonticsConsultationFormProps {
     patient: Patient;
@@ -23,7 +24,6 @@ interface OrthodonticsConsultationFormProps {
 }
 
 export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: OrthodonticsConsultationFormProps) {
-    const treatments = ["Metal Braces", "Invisible Braces", "Lingual Braces", "Invisalign", "Other"];
 
   return (
     <Card className="border-dashed">
@@ -67,20 +67,11 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
         </div>
         
         <div className="space-y-4">
-            <h3 className="font-semibold text-lg">Please Check The Following: Treatment Needed</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {treatments.map((treatment) => (
-                    <div key={treatment} className="flex items-center space-x-2">
-                        <Checkbox id={`ortho-treatment-${treatment}`} checked={treatment === 'Invisalign'} />
-                        <label
-                        htmlFor={`ortho-treatment-${treatment}`}
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                        {treatment}
-                        </label>
-                    </div>
-                ))}
-            </div>
+            <h3 className="font-semibold text-lg">Treatment Needed</h3>
+            <MultiSelectService
+              availableServices={services.filter(s => s.department === 'Orthodontics')}
+              initialSelectedServices={['dental-004']}
+            />
         </div>
 
          <div className="space-y-4">

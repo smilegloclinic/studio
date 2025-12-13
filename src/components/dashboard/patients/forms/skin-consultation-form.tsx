@@ -10,11 +10,12 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { Patient } from "@/lib/types";
+import { MultiSelectService } from "./multi-select-service";
+import { services } from "@/lib/services";
 
 interface SkinConsultationFormProps {
   patient: Patient;
@@ -23,13 +24,6 @@ interface SkinConsultationFormProps {
 }
 
 export function SkinConsultationForm({ patient, onSave, onCancel }: SkinConsultationFormProps) {
-  const treatments = [
-    "Hydra Facial", "Vampire Facial", "Acne/Acne Scar", "Pigmentation",
-    "Melasma", "Botox & Filler", "Body Whitening", "Chemical Peels",
-    "BB Glow", "Skin Rejuvenation", "Thread Lift", "Lip Blush",
-    "Lip Color", "Cosmetic Surgeries", "Body Fillers", "Tattoo Removal",
-    "Carbon Peel", "Photo Facial", "Laser Hair Removal"
-  ];
 
   return (
     <Card className="border-dashed">
@@ -73,20 +67,11 @@ export function SkinConsultationForm({ patient, onSave, onCancel }: SkinConsulta
         </div>
         
         <div className="space-y-4">
-            <h3 className="font-semibold text-lg">Please Check The Following: Treatment Needed</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {treatments.map((treatment) => (
-                    <div key={treatment} className="flex items-center space-x-2">
-                        <Checkbox id={`treatment-${treatment}`} checked={treatment === 'Acne/Acne Scar' || treatment === 'Chemical Peels'} />
-                        <label
-                        htmlFor={`treatment-${treatment}`}
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                        {treatment}
-                        </label>
-                    </div>
-                ))}
-            </div>
+          <h3 className="font-semibold text-lg">Treatment Needed</h3>
+           <MultiSelectService
+              availableServices={services.filter(s => s.category === 'Skin')}
+              initialSelectedServices={['skin-004', 'skin-001']}
+            />
         </div>
 
          <div className="space-y-4">

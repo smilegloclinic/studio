@@ -1,0 +1,165 @@
+
+"use client";
+
+import * as React from "react";
+import { Check, ChevronsUpDown, PlusCircle, Trash, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import type { Service } from "@/lib/types";
+
+interface MultiSelectServiceProps {
+  availableServices: Service[];
+  initialSelectedServices?: string[];
+  onChange?: (selected: { id: string; price: number }[]) => void;
+}
+
+export function MultiSelectService({
+  availableServices,
+  initialSelectedServices = [],
+  onChange,
+}: MultiSelectServiceProps) {
+  const [open, setOpen] = React.useState(false);
+  const [selectedServices, setSelectedServices] = React.useState<Map<string, { price: number; name: string }>>(
+    new Map()
+  );
+
+  React.useEffect(() => {
+    const initialMap = new Map();
+    initialSelectedServices.forEach(id => {
+      const service = availableServices.find(s => s.id === id);
+      if (service) {
+        initialMap.set(id, { price: service.price, name: service.name });
+      }
+    });
+    setSelectedServices(initialMap);
+  }, [initialSelectedServices, availableServices]);
+
+  const handleSelect = (service: Service) => {
+    const newMap = new Map(selectedServices);
+    if (newMap.has(service.id)) {
+      newMap.delete(service.id);
+    } else {
+      newMap.set(service.id, { price: service.price, name: service.name });
+    }
+    setSelectedServices(newMap);
+    setOpen(false);
+    
+    if (onChange) {
+      const output = Array.from(newMap.entries()).map(([id, { price }]) => ({ id, price }));
+      onChange(output);
+    }
+  };
+
+  const handlePriceChange = (id: string, newPrice: number) => {
+    const newMap = new Map(selectedServices);
+    const service = newMap.get(id);
+    if (service) {
+      newMap.set(id, { ...service, price: newPrice });
+      setSelectedServices(newMap);
+
+      if (onChange) {
+        const output = Array.from(newMap.entries()).map(([serviceId, { price }]) => ({ id: serviceId, price }));
+        onChange(output);
+      }
+    }
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
+  };
+  
+  const totalCost = React.useMemo(() => {
+    return Array.from(selectedServices.values()).reduce((total, { price }) => total + price, 0);
+  }, [selectedServices]);
+
+  return (
+    <div className="space-y-4">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            role="combobox"
+            aria-expanded={open}
+            className="w-full justify-between"
+          >
+            <div className="flex gap-1 items-center">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              {selectedServices.size > 0 
+                ? `${selectedServices.size} service(s) selected` 
+                : "Select services..."}
+            </div>
+            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+          <Command>
+            <CommandInput placeholder="Search services..." />
+            <CommandList>
+              <CommandEmpty>No service found.</CommandEmpty>
+              <CommandGroup>
+                {availableServices.map((service) => (
+                  <CommandItem
+                    key={service.id}
+                    value={service.name}
+                    onSelect={() => handleSelect(service)}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        selectedServices.has(service.id) ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                    <div className="flex-1">{service.name}</div>
+                    <div className="text-sm text-muted-foreground">{formatCurrency(service.price)}</div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+
+      {selectedServices.size > 0 && (
+        <div className="space-y-3 rounded-lg border p-4">
+            <h4 className="font-medium">Selected Treatments</h4>
+          {Array.from(selectedServices.entries()).map(([id, { name, price }]) => (
+            <div key={id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 p-2 rounded-md bg-muted/50">
+              <span className="text-sm font-medium">{name}</span>
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <Input
+                  type="number"
+                  value={price}
+                  onChange={(e) => handlePriceChange(id, parseFloat(e.target.value) || 0)}
+                  className="w-full sm:w-32 h-8"
+                  prefix="₹"
+                />
+                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleSelect(availableServices.find(s => s.id === id)!)}>
+                   <X className="h-4 w-4" />
+                 </Button>
+              </div>
+            </div>
+          ))}
+          <div className="flex justify-end items-center pt-3 mt-3 border-t">
+              <span className="text-sm font-medium">Total Cost:</span>
+              <span className="text-lg font-bold ml-2">{formatCurrency(totalCost)}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
