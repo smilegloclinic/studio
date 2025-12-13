@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,6 +33,8 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
+import type { Invoice } from "@/lib/types";
+import { InvoiceViewDialog } from "@/components/dashboard/billing/invoice-view-dialog";
 
 
 const chartData = [
@@ -52,6 +55,8 @@ const chartConfig = {
 
 export default function BillingPage() {
   const { role } = useAppContext();
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const [isInvoiceViewOpen, setIsInvoiceViewOpen] = useState(false);
 
   if (role !== "Admin" && role !== "Finance") {
     return (
@@ -62,6 +67,11 @@ export default function BillingPage() {
         </div>
       </div>
     );
+  }
+  
+  const handleViewInvoice = (invoice: Invoice) => {
+    setSelectedInvoice(invoice);
+    setIsInvoiceViewOpen(true);
   }
 
   const getStatusBadgeVariant = (status: string) => {
@@ -78,6 +88,7 @@ export default function BillingPage() {
   };
 
   return (
+    <>
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
         <div>
@@ -213,7 +224,7 @@ export default function BillingPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleViewInvoice(invoice)}>View/Download</DropdownMenuItem>
                         <DropdownMenuItem>Mark as Paid</DropdownMenuItem>
                         <DropdownMenuItem>Send Reminder</DropdownMenuItem>
                       </DropdownMenuContent>
@@ -226,5 +237,13 @@ export default function BillingPage() {
         </CardContent>
       </Card>
     </div>
+    {selectedInvoice && (
+        <InvoiceViewDialog 
+            isOpen={isInvoiceViewOpen}
+            setIsOpen={setIsInvoiceViewOpen}
+            invoice={selectedInvoice}
+        />
+    )}
+    </>
   );
 }

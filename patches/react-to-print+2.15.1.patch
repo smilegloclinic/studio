@@ -1,0 +1,128 @@
+diff --git a/node_modules/react-to-print/lib/index.d.ts b/node_modules/react-to-print/lib/index.d.ts
+index 72886c3..b9e0750 100644
+--- a/node_modules/react-to-print/lib/index.d.ts
++++ b/node_modules/react-to-print/lib/index.d.ts
+@@ -1,5 +1,5 @@
+ import * as React from 'react';
+-export declare const useReactToPrint: (props: IReactToPrintProps) => () => void;
++export declare const useReactToPrint: (props: IReactToPrintProps) => (() => void) | undefined;
+ export interface IReactToPrintProps {
+     /**
+      * A function that returns the component to print.
+diff --git a/node_modules/react-to-print/lib/index.es.js b/node_modules/react-to-print/lib/index.es.js
+index 929dd5c..b1cae48 100644
+--- a/node_modules/react-to-print/lib/index.es.js
++++ b/node_modules/react-to-print/lib/index.es.js
+@@ -1,4 +1,4 @@
+-import { useRef, useCallback, useEffect } from 'react';
++import { useRef, useCallback, useEffect, useState } from 'react';
+ import { render, unmountComponentAtNode } from 'react-dom';
+ 
+ /*! *****************************************************************************
+@@ -37,6 +37,7 @@
+     var onAfterPrint = props.onAfterPrint, onBeforeGetContent = props.onBeforeGetContent, onBeforePrint = props.onBeforePrint, onPrintError = props.onPrintError, removeAfterPrint = props.removeAfterPrint, pageStyle = props.pageStyle;
+     var linkTotal = useRef(0);
+     var linksLoaded = useRef([]);
++    var _a = useState(false), isPrinting = _a[0], setIsPrinting = _a[1];
+     var triggerRef = useRef(trigger);
+     triggerRef.current = trigger;
+     var contentRef = useRef(content);
+@@ -235,13 +236,13 @@
+     }, [handlePrint, trigger]);
+     // TODO: `on` and `off` are not corresponding to each other
+     useEffect(function () {
+-        if (isPrinting) {
++        if (isPrinting && document) {
+             var result = handlePrint();
+             if (result instanceof Promise) {
+                 result.then(handleAfterPrint);
+             }
+             else {
+-                handleAfterPrint();
++                handleAfterPrint(result);
+             }
+         }
+     }, [isPrinting]);
+diff --git a/node_modules/react-to-print/lib/index.js b/node_modules/react-to-print/lib/index.js
+index 72ef6f9..c3836d5 100644
+--- a/node_modules/react-to-print/lib/index.js
++++ b/node_modules/react-to-print/lib/index.js
+@@ -3,7 +3,7 @@
+ Object.defineProperty(exports, '__esModule', { value: true });
+ 
+ var React = require('react');
+-var reactDom = require('react-dom');
++var reactDom = require('react-dom/client');
+ 
+ /*! *****************************************************************************
+ Copyright (c) Microsoft Corporation.
+@@ -38,6 +38,7 @@
+     var onAfterPrint = props.onAfterPrint, onBeforeGetContent = props.onBeforeGetContent, onBeforePrint = props.onBeforePrint, onPrintError = props.onPrintError, removeAfterPrint = props.removeAfterPrint, pageStyle = props.pageStyle;
+     var linkTotal = React.useRef(0);
+     var linksLoaded = React.useRef([]);
++    var _a = React.useState(false), isPrinting = _a[0], setIsPrinting = _a[1];
+     var triggerRef = React.useRef(trigger);
+     triggerRef.current = trigger;
+     var contentRef = React.useRef(content);
+@@ -107,7 +108,12 @@
+     var startPrint = function (target) {
+         var _a;
+         var printPromise = new Promise(function (resolve, reject) {
+-            var timeoutId = setTimeout(function () {
++            var root = reactDom.createRoot(target);
++            root.render(contentRef.current);
++            setIsPrinting(true);
++            return resolve;
++            /*
++            const timeoutId = setTimeout(() => {
+                 reject(new Error("Printing failed because the `content` could not be loaded"));
+             }, 2000); // TODO: make this configurable
+             // Some browsers such as Safari don't always fire the `load` event for cached images
+@@ -131,7 +137,7 @@
+             // See: https://github.com/gregnb/react-to-print/pull/411
+             // eslint-disable-next-line @typescript-eslint/no-explicit-any
+             var domDoc = document.documentElement;
+-            reactDom.render(contentRef.current, target, function () {
++            reactDom.render(contentRef.current, target, () => {
+                 clearTimeout(timeoutId);
+                 resolve();
+             });
+@@ -141,6 +147,7 @@
+                 }
+                 return resolve();
+             });
++            */
+         });
+         return printPromise;
+     };
+@@ -237,13 +244,13 @@
+     }, [handlePrint, trigger]);
+     // TODO: `on` and `off` are not corresponding to each other
+     React.useEffect(function () {
+-        if (isPrinting) {
++        if (isPrinting && document) {
+             var result = handlePrint();
+             if (result instanceof Promise) {
+                 result.then(handleAfterPrint);
+             }
+             else {
+-                handleAfterPrint();
++                handleAfterPrint(result);
+             }
+         }
+     }, [isPrinting]);
+diff --git a/node_modules/react-to-print/package.json b/node_modules/react-to-print/package.json
+index fda5c27..0739c64 100644
+--- a/node_modules/react-to-print/package.json
++++ b/node_modules/react-to-print/package.json
+@@ -66,7 +66,7 @@
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0"
+   },
+   "peerDependencies": {
+-    "react": "^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0",
+-    "react-dom": "^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0"
++    "react": "^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
++    "react-dom": "^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
+   }
+ }
