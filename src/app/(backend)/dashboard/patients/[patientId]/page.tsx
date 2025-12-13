@@ -47,7 +47,7 @@ export default function PatientDetailPage() {
 
   const handleFormSelect = (formType: FormType) => {
     setActiveTab(formType);
-    setIsSelectFormOpen(false); // Ensure dialog closes
+    setIsSelectFormOpen(false);
   }
 
   return (
@@ -132,12 +132,8 @@ export default function PatientDetailPage() {
       
        <Card>
         <CardHeader>
-            <div className="flex justify-between items-center">
-                <div>
-                    <CardTitle>Consultation Forms & Notes</CardTitle>
-                    <CardDescription>Create and view consultation forms for this patient.</CardDescription>
-                </div>
-            </div>
+            <CardTitle>Consultation Forms & Notes</CardTitle>
+            <CardDescription>Create and view consultation forms for this patient.</CardDescription>
         </CardHeader>
         <CardContent>
              <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as FormType)}>
