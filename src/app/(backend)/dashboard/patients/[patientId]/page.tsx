@@ -13,7 +13,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SkinConsultationForm } from "@/components/dashboard/patients/forms/skin-consultation-form";
 import { DentalConsultationForm } from "@/components/dashboard/patients/forms/dental-consultation-form";
 import { OrthodonticsConsultationForm } from "@/components/dashboard/patients/forms/orthodontics-consultation-form";
@@ -31,7 +30,7 @@ export default function PatientDetailPage() {
   const patient = patients.find((p) => p.id === patientId);
 
   const [isSelectFormOpen, setIsSelectFormOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<FormType>("skin");
+  const [activeForm, setActiveForm] = useState<FormType | null>(null);
 
   if (!patient) {
     return <div>Patient not found.</div>;
@@ -46,8 +45,29 @@ export default function PatientDetailPage() {
     : 'Never';
 
   const handleFormSelect = (formType: FormType) => {
-    setActiveTab(formType);
+    setActiveForm(formType);
     setIsSelectFormOpen(false);
+  }
+
+  const renderActiveForm = () => {
+    if (!patient) return null;
+    
+    switch (activeForm) {
+      case 'skin':
+        return <SkinConsultationForm gender={patient.gender} />;
+      case 'dental':
+        return <DentalConsultationForm gender={patient.gender} />;
+      case 'orthodontics':
+        return <OrthodonticsConsultationForm gender={patient.gender} />;
+      case 'hair':
+        return <HairConsultationForm gender={patient.gender} />;
+      default:
+        return (
+          <div className="text-center py-16 text-muted-foreground">
+            <p>Select a form type to begin a new consultation.</p>
+          </div>
+        );
+    }
   }
 
   return (
@@ -136,26 +156,7 @@ export default function PatientDetailPage() {
             <CardDescription>Create and view consultation forms for this patient.</CardDescription>
         </CardHeader>
         <CardContent>
-             <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as FormType)}>
-                <TabsList>
-                    <TabsTrigger value="skin">Skin / Aesthetic</TabsTrigger>
-                    <TabsTrigger value="dental">General Dental</TabsTrigger>
-                    <TabsTrigger value="orthodontics">Orthodontics</TabsTrigger>
-                    <TabsTrigger value="hair">Hair</TabsTrigger>
-                </TabsList>
-                <TabsContent value="skin" className="pt-4">
-                    <SkinConsultationForm gender={patient.gender} />
-                </TabsContent>
-                <TabsContent value="dental" className="pt-4">
-                    <DentalConsultationForm gender={patient.gender} />
-                </TabsContent>
-                <TabsContent value="orthodontics" className="pt-4">
-                    <OrthodonticsConsultationForm gender={patient.gender} />
-                </TabsContent>
-                <TabsContent value="hair" className="pt-4">
-                    <HairConsultationForm gender={patient.gender} />
-                </TabsContent>
-            </Tabs>
+            {renderActiveForm()}
         </CardContent>
        </Card>
     </div>
