@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import { patients } from "@/lib/data";
 import { Patient } from "@/lib/types";
@@ -16,14 +17,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SkinConsultationForm } from "@/components/dashboard/patients/forms/skin-consultation-form";
 import { DentalConsultationForm } from "@/components/dashboard/patients/forms/dental-consultation-form";
 import { OrthodonticsConsultationForm } from "@/components/dashboard/patients/forms/orthodontics-consultation-form";
+import { HairConsultationForm } from "@/components/dashboard/patients/forms/hair-consultation-form";
 import { Button } from "@/components/ui/button";
 import { FilePlus } from "lucide-react";
 import { format, differenceInYears } from "date-fns";
+import { SelectFormTypeDialog } from "@/components/dashboard/patients/select-form-type-dialog";
+
+type FormType = "skin" | "dental" | "orthodontics" | "hair";
 
 export default function PatientDetailPage() {
   const params = useParams();
   const patientId = params.patientId as string;
   const patient = patients.find((p) => p.id === patientId);
+
+  const [isSelectFormOpen, setIsSelectFormOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<FormType>("skin");
 
   if (!patient) {
     return <div>Patient not found.</div>;
@@ -37,7 +45,12 @@ export default function PatientDetailPage() {
     ? format(new Date(patient.treatmentNotes[patient.treatmentNotes.length - 1].date), "MMMM d, yyyy")
     : 'Never';
 
+  const handleFormSelect = (formType: FormType) => {
+    setActiveTab(formType);
+  }
+
   return (
+    <>
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight font-headline">
@@ -120,15 +133,16 @@ export default function PatientDetailPage() {
                     <CardTitle>Consultation Forms & Notes</CardTitle>
                     <CardDescription>Create and view consultation forms for this patient.</CardDescription>
                 </div>
-                <Button><FilePlus className="mr-2 h-4 w-4" /> New Form</Button>
+                <Button onClick={() => setIsSelectFormOpen(true)}><FilePlus className="mr-2 h-4 w-4" /> New Form</Button>
             </div>
         </CardHeader>
         <CardContent>
-             <Tabs defaultValue="skin">
+             <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as FormType)}>
                 <TabsList>
                     <TabsTrigger value="skin">Skin / Aesthetic</TabsTrigger>
                     <TabsTrigger value="dental">General Dental</TabsTrigger>
                     <TabsTrigger value="orthodontics">Orthodontics</TabsTrigger>
+                    <TabsTrigger value="hair">Hair</TabsTrigger>
                 </TabsList>
                 <TabsContent value="skin" className="pt-4">
                     <SkinConsultationForm gender={patient.gender} />
@@ -139,10 +153,19 @@ export default function PatientDetailPage() {
                 <TabsContent value="orthodontics" className="pt-4">
                     <OrthodonticsConsultationForm gender={patient.gender} />
                 </TabsContent>
+                <TabsContent value="hair" className="pt-4">
+                    <HairConsultationForm gender={patient.gender} />
+                </TabsContent>
             </Tabs>
         </CardContent>
        </Card>
     </div>
+    <SelectFormTypeDialog
+        isOpen={isSelectFormOpen}
+        setIsOpen={setIsSelectFormOpen}
+        onFormSelect={handleFormSelect}
+    />
+    </>
   );
 }
 
