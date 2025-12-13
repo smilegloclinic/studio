@@ -54,11 +54,14 @@ export default function PatientDetailPage() {
     const totalPaid = paidInvoices.reduce((sum, inv) => sum + inv.amount, 0);
     const totalDue = pendingInvoices.reduce((sum, inv) => sum + inv.amount, 0);
     
-    const lastPayment = paidInvoices.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+    const lastPayment = allPayments
+      .filter(p => p.patientId === patientId && p.status === 'Successful')
+      .sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+      
     const lastPaymentDate = lastPayment ? format(new Date(lastPayment.date), "PPP") : "No payments yet";
 
     return { totalPaid, totalDue, lastPaymentDate };
-  }, [patientInvoices]);
+  }, [patientInvoices, patientId]);
 
   const patientPayments = useMemo(() => {
     return allPayments.filter(p => p.patientId === patientId);
@@ -266,7 +269,11 @@ export default function PatientDetailPage() {
                     <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
                         <Button className="flex-1"><CreditCard className="mr-2 h-4 w-4"/> Make a Payment</Button>
                         <Button variant="outline" className="flex-1"><Download className="mr-2 h-4 w-4"/> Download Invoice</Button>
-                        <Button variant="outline" className="flex-1" asChild><Link href="/dashboard/billing"><Receipt className="mr-2 h-4 w-4"/>View Invoices</Link></Button>
+                        <Button variant="outline" className="flex-1" asChild>
+                            <Link href={`/dashboard/financial-management/invoices?patientId=${patient.id}`}>
+                                <Receipt className="mr-2 h-4 w-4"/>View Invoices
+                            </Link>
+                        </Button>
                     </div>
                 </CardContent>
             </Card>
