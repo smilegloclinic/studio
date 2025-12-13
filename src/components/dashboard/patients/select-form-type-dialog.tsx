@@ -9,7 +9,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { FileText, SprayCan, Tooth, Bone, Wind } from "lucide-react";
+import { SprayCan, Smile, Bone, Wind } from "lucide-react";
 
 type FormType = "skin" | "dental" | "orthodontics" | "hair";
 
@@ -21,7 +21,7 @@ interface SelectFormTypeDialogProps {
 
 const formTypes: { id: FormType; label: string; icon: React.ElementType }[] = [
   { id: "skin", label: "Skin / Aesthetic", icon: SprayCan },
-  { id: "dental", label: "General Dental", icon: Tooth },
+  { id: "dental", label: "General Dental", icon: Smile },
   { id: "orthodontics", label: "Orthodontics", icon: Bone },
   { id: "hair", label: "Hair", icon: Wind },
 ];
