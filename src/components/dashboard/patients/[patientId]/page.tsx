@@ -1,0 +1,262 @@
+
+"use client";
+
+import { useState } from "react";
+import { useParams } from "next/navigation";
+import { patients } from "@/lib/data";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { SkinConsultationForm } from "@/components/dashboard/patients/forms/skin-consultation-form";
+import { DentalConsultationForm } from "@/components/dashboard/patients/forms/dental-consultation-form";
+import { OrthodonticsConsultationForm } from "@/components/dashboard/patients/forms/orthodontics-consultation-form";
+import { HairConsultationForm } from "@/components/dashboard/patients/forms/hair-consultation-form";
+import { Button } from "@/components/ui/button";
+import { FilePlus, FileText, Pencil } from "lucide-react";
+import { format, differenceInYears } from "date-fns";
+import { SelectFormTypeDialog } from "@/components/dashboard/patients/select-form-type-dialog";
+import { useToast } from "@/hooks/use-toast";
+
+type FormType = "skin" | "dental" | "orthodontics" | "hair";
+
+interface SavedForm {
+  formType: FormType;
+  date: Date;
+  data: any; // Store form data
+}
+
+export default function PatientDetailPage() {
+  const params = useParams();
+  const { toast } = useToast();
+  const patientId = params.patientId as string;
+  const patient = patients.find((p) => p.id === patientId);
+
+  const [isSelectFormOpen, setIsSelectFormOpen] = useState(false);
+  const [activeForm, setActiveForm] = useState<FormType | null>(null);
+  const [savedForms, setSavedForms] = useState<SavedForm[]>([]);
+  const [editingForm, setEditingForm] = useState<{form: SavedForm, index: number} | null>(null);
+
+
+  if (!patient) {
+    return <div>Patient not found.</div>;
+  }
+
+  const getAge = (dob: string) => {
+    return differenceInYears(new Date(), new Date(dob));
+  }
+
+  const lastVisit = patient.treatmentNotes.length > 0 
+    ? format(new Date(patient.treatmentNotes[patient.treatmentNotes.length - 1].date), "MMMM d, yyyy")
+    : 'Never';
+
+  const handleFormSelect = (formType: FormType) => {
+    setEditingForm(null); // Ensure we're not in edit mode
+    setActiveForm(formType);
+    setIsSelectFormOpen(false);
+  }
+
+  const handleSaveForm = (formType: FormType, data: any) => {
+    if (editingForm !== null) {
+      // We are editing an existing form
+      const updatedForms = [...savedForms];
+      updatedForms[editingForm.index] = { formType, date: new Date(), data };
+      setSavedForms(updatedForms);
+      toast({
+        title: "Form Updated",
+        description: "The consultation form has been updated successfully.",
+      });
+    } else {
+      // We are saving a new form
+      setSavedForms(prev => [...prev, { formType, date: new Date(), data }]);
+      toast({
+        title: "Form Saved",
+        description: "The consultation form has been saved successfully.",
+      });
+    }
+
+    setActiveForm(null);
+    setEditingForm(null);
+  };
+  
+  const handleViewForm = (form: SavedForm) => {
+    setEditingForm(null); // Ensure we're in view mode, not edit mode
+    setActiveForm(form.formType);
+  }
+  
+  const handleEditForm = (form: SavedForm, index: number) => {
+    setEditingForm({form, index});
+    setActiveForm(form.formType);
+  }
+
+
+  const handleCancel = () => {
+    setActiveForm(null);
+    setEditingForm(null);
+  };
+
+  const renderActiveForm = () => {
+    if (!patient || !activeForm) return null;
+    
+    // If editing, pass the specific saved data, otherwise pass the patient object.
+    const formData = editingForm ? editingForm.form.data : patient;
+    
+    switch (activeForm) {
+      case 'skin':
+        return <SkinConsultationForm patient={formData} onSave={(data) => handleSaveForm('skin', data)} onCancel={handleCancel} />;
+      case 'dental':
+        return <DentalConsultationForm patient={formData} onSave={(data) => handleSaveForm('dental', data)} onCancel={handleCancel} />;
+      case 'orthodontics':
+        return <OrthodonticsConsultationForm patient={formData} onSave={(data) => handleSaveForm('orthodontics', data)} onCancel={handleCancel} />;
+      case 'hair':
+        return <HairConsultationForm patient={formData} onSave={(data) => handleSaveForm('hair', data)} onCancel={handleCancel} />;
+      default:
+        return null;
+    }
+  }
+
+  const getFormDisplayName = (formType: FormType) => {
+    switch(formType) {
+        case 'skin': return 'Skin / Aesthetic Consultation';
+        case 'dental': return 'General Dental Consultation';
+        case 'orthodontics': return 'Orthodontics Consultation';
+        case 'hair': return 'Hair Consultation';
+    }
+  }
+
+  return (
+    <>
+    <div className="flex flex-col gap-8">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">
+          Patient Details
+        </h1>
+        <p className="text-muted-foreground">
+          Complete patient information and medical records for {patient.name}
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-1 flex flex-col gap-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Personal Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <InfoItem label="Full Name" value={patient.name} />
+                    <InfoItem label="Date of Birth" value={format(new Date(patient.dob), "MMMM d, yyyy")} />
+                    <InfoItem label="Age" value={`${getAge(patient.dob)} years`} />
+                    <InfoItem label="Gender" value={patient.gender} />
+                    <InfoItem label="Blood Group" value={patient.bloodGroup || "Not specified"} />
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Contact Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <InfoItem label="Phone" value={patient.phone} />
+                    <InfoItem label="Email" value={patient.email} />
+                    <InfoItem label="Address" value={patient.address || "Not specified"} />
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader>
+                    <CardTitle>Emergency Contact</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <InfoItem label="Name" value={patient.emergencyContact?.name || "Not specified"} />
+                    <InfoItem label="Relationship" value={patient.emergencyContact?.relationship || "Not specified"} />
+                    <InfoItem label="Phone" value={patient.emergencyContact?.phone || "Not specified"} />
+                </CardContent>
+            </Card>
+        </div>
+
+         <div className="lg:col-span-2 flex flex-col gap-6">
+             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 items-stretch">
+                <Card>
+                    <CardHeader><CardTitle className="text-sm">Total Visits</CardTitle></CardHeader>
+                    <CardContent><p className="text-2xl font-bold">{patient.treatmentNotes.length}</p></CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader><CardTitle className="text-sm">Last Visit</CardTitle></CardHeader>
+                    <CardContent><p className="text-xl font-bold">{lastVisit}</p></CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader><CardTitle className="text-sm">Status</CardTitle></CardHeader>
+                    <CardContent><Badge variant={patient.status === 'active' ? 'default' : 'secondary'}>{patient.status}</Badge></CardContent>
+                </Card>
+                <Button onClick={() => setIsSelectFormOpen(true)} className="h-full w-full text-lg">
+                    <FilePlus className="mr-2 h-6 w-6" /> New Form
+                </Button>
+            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Medical Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <InfoItem label="Height" value={patient.height || 'Not specified'} />
+                    <InfoItem label="Weight" value={patient.weight || 'Not specified'} />
+                    <InfoItem label="Allergies" value={patient.allergies?.join(', ') || 'None recorded'} />
+                    <InfoItem label="Medical History" value={patient.medicalHistory?.join(', ') || 'None recorded'} />
+                </CardContent>
+            </Card>
+         </div>
+      </div>
+      
+       <Card>
+        <CardHeader>
+            <CardTitle>Consultation Forms & Notes</CardTitle>
+            <CardDescription>Create and view consultation forms for this patient.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            {activeForm ? renderActiveForm() : (
+              savedForms.length > 0 ? (
+                <div className="space-y-4">
+                  {savedForms.map((form, index) => (
+                    <div key={index} className="flex items-center justify-between p-4 border rounded-lg bg-secondary/30">
+                        <div className="flex items-center gap-3">
+                            <FileText className="h-5 w-5 text-primary"/>
+                            <div>
+                                <p className="font-semibold">{getFormDisplayName(form.formType)}</p>
+                                <p className="text-sm text-muted-foreground">Saved on {format(form.date, 'PPP p')}</p>
+                            </div>
+                        </div>
+                        <div className="flex gap-2">
+                           <Button variant="outline" size="sm" onClick={() => handleViewForm(form)}>View Form</Button>
+                           <Button variant="outline" size="sm" onClick={() => handleEditForm(form, index)}>
+                             <Pencil className="mr-2 h-4 w-4" />
+                             Edit
+                           </Button>
+                        </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-16 text-muted-foreground">
+                  <p>No consultation forms saved yet. Select a form type to begin.</p>
+                </div>
+              )
+            )}
+        </CardContent>
+       </Card>
+    </div>
+    <SelectFormTypeDialog
+        isOpen={isSelectFormOpen}
+        setIsOpen={setIsSelectFormOpen}
+        onFormSelect={handleFormSelect}
+    />
+    </>
+  );
+}
+
+const InfoItem = ({ label, value }: { label: string; value: string | undefined }) => (
+    <div className="flex justify-between items-center">
+        <p className="text-sm font-medium text-muted-foreground">{label}</p>
+        <p className="text-sm text-right">{value}</p>
+    </div>
+);

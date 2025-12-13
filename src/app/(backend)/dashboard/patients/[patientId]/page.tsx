@@ -17,7 +17,7 @@ import { DentalConsultationForm } from "@/components/dashboard/patients/forms/de
 import { OrthodonticsConsultationForm } from "@/components/dashboard/patients/forms/orthodontics-consultation-form";
 import { HairConsultationForm } from "@/components/dashboard/patients/forms/hair-consultation-form";
 import { Button } from "@/components/ui/button";
-import { FilePlus, FileText, Pencil } from "lucide-react";
+import { FilePlus, FileText, Pencil, ScanEye } from "lucide-react";
 import { format, differenceInYears } from "date-fns";
 import { SelectFormTypeDialog } from "@/components/dashboard/patients/select-form-type-dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -98,6 +98,15 @@ export default function PatientDetailPage() {
     setActiveForm(null);
     setEditingForm(null);
   };
+  
+  const getFormDisplayName = (formType: FormType) => {
+    switch(formType) {
+        case 'skin': return 'Skin / Aesthetic Consultation';
+        case 'dental': return 'General Dental Consultation';
+        case 'orthodontics': return 'Orthodontics Consultation';
+        case 'hair': return 'Hair Consultation';
+    }
+  }
 
   const renderActiveForm = () => {
     if (!patient || !activeForm) return null;
@@ -119,14 +128,6 @@ export default function PatientDetailPage() {
     }
   }
 
-  const getFormDisplayName = (formType: FormType) => {
-    switch(formType) {
-        case 'skin': return 'Skin / Aesthetic Consultation';
-        case 'dental': return 'General Dental Consultation';
-        case 'orthodontics': return 'Orthodontics Consultation';
-        case 'hair': return 'Hair Consultation';
-    }
-  }
 
   return (
     <>
@@ -214,7 +215,17 @@ export default function PatientDetailPage() {
             <CardDescription>Create and view consultation forms for this patient.</CardDescription>
         </CardHeader>
         <CardContent>
-            {activeForm ? renderActiveForm() : (
+            {activeForm ? (
+              <>
+                <div className="mb-6 p-4 rounded-lg bg-muted/50 border">
+                    <h3 className="text-md font-semibold flex items-center gap-2">
+                        <ScanEye className="h-5 w-5 text-primary" />
+                        {editingForm ? 'Editing' : 'Creating New'}: {getFormDisplayName(activeForm)}
+                    </h3>
+                </div>
+                {renderActiveForm()}
+              </>
+            ) : (
               savedForms.length > 0 ? (
                 <div className="space-y-4">
                   {savedForms.map((form, index) => (
