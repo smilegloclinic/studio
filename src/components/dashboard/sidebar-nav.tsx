@@ -32,18 +32,16 @@ import {
   Building2,
   ShieldCheck,
   Warehouse,
-  CalendarCheck,
-  BookText,
-  FilePlus2,
-  LayoutGrid,
-  FolderKanban,
-  Tags,
-  Image as ImageIcon,
   Star,
   Shield,
   BrainCircuit,
   PenSquare,
   BarChartHorizontal,
+  LayoutGrid,
+  FilePlus2,
+  FolderKanban,
+  Tags,
+  ImageIcon,
 } from "lucide-react";
 
 import {
@@ -97,8 +95,8 @@ const testReportsSubItems = [
 ];
 
 const blogSubItems = [
-    { href: "/dashboard/blog", icon: LayoutGrid, label: "All Posts", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog/new", icon: FilePlus2, label: "Add New", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog/new", icon: FilePlus2, label: "Add New Post", roles: ["Admin", "Author"] },
+    { href: "/dashboard/content", icon: LayoutGrid, label: "All Posts", roles: ["Admin", "Author"] },
     { href: "/dashboard/blog/categories", icon: FolderKanban, label: "Categories", roles: ["Admin", "Author"] },
     { href: "/dashboard/blog/tags", icon: Tags, label: "Tags", roles: ["Admin", "Author"] },
     { href: "/dashboard/blog/media", icon: ImageIcon, label: "Media", roles: ["Admin", "Author"] },
@@ -133,7 +131,7 @@ export function SidebarNav() {
   const { role, user } = useAppContext();
 
   const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(pathname.startsWith('/dashboard/test-reports'));
-  const [isBlogOpen, setIsBlogOpen] = React.useState(pathname.startsWith('/dashboard/blog'));
+  const [isBlogOpen, setIsBlogOpen] = React.useState(pathname.startsWith('/dashboard/blog') || pathname.startsWith('/dashboard/content'));
   const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
   const [isFinancialManagementOpen, setIsFinancialManagementOpen] = React.useState(true);
   const [isAdministrationOpen, setIsAdministrationOpen] = React.useState(true);
@@ -151,15 +149,6 @@ export function SidebarNav() {
       setIsOpen: setIsPatientManagementOpen,
       subMenus: [
         {
-          title: "Blog",
-          icon: BookText,
-          path: "/dashboard/blog",
-          isOpen: isBlogOpen,
-          setIsOpen: setIsBlogOpen,
-          items: blogSubItems,
-          roles: ["Admin", "Author"]
-        },
-        {
           title: "Test Reports",
           icon: Book,
           path: "/dashboard/test-reports",
@@ -169,6 +158,23 @@ export function SidebarNav() {
           roles: ["Admin", "Doctor"]
         },
       ]
+    },
+    { 
+        title: "Content",
+        items: [],
+        isOpen: true,
+        setIsOpen: () => {},
+        subMenus: [
+            {
+                title: "Blog",
+                icon: FileText,
+                path: "/dashboard/blog",
+                isOpen: isBlogOpen,
+                setIsOpen: setIsBlogOpen,
+                items: blogSubItems,
+                roles: ["Admin", "Author"]
+            }
+        ]
     },
     { title: "Financial Management", items: financialManagementItems, isOpen: isFinancialManagementOpen, setIsOpen: setIsFinancialManagementOpen },
     { title: "Administration", items: administrationItems, isOpen: isAdministrationOpen, setIsOpen: setIsAdministrationOpen },
@@ -230,7 +236,7 @@ export function SidebarNav() {
                       <SidebarMenu>
                           {group.items.map(item => isNavItemVisible(item.roles) && (
                           <SidebarMenuItem key={item.href}>
-                              <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
+                              <SidebarMenuButton asChild isActive={pathname.startsWith(item.href) && item.href !== '/dashboard'} tooltip={item.label}>
                                 <Link href={item.href}>
                                     <item.icon />
                                     <span>{item.label}</span>
@@ -242,7 +248,7 @@ export function SidebarNav() {
                           {group.subMenus?.map(subMenu => isNavItemVisible(subMenu.roles) && (
                                <SidebarMenuItem key={subMenu.path}>
                                 <Collapsible open={subMenu.isOpen} onOpenChange={subMenu.setIsOpen}>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith(subMenu.path)} className="justify-between">
+                                <SidebarMenuButton asChild isActive={pathname.startsWith(subMenu.path) || (subMenu.path === '/dashboard/blog' && pathname === '/dashboard/content')} className="justify-between">
                                     <CollapsibleTrigger asChild>
                                         <div className="flex items-center gap-2 w-full">
                                             <subMenu.icon />
