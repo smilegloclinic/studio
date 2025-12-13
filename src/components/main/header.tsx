@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MessageCircle } from "lucide-react";
 import { useState, useEffect } from "react";
+import Image from "next/image";
+import { getPlaceholderImage } from "@/lib/placeholder-images";
 
 const navLinks = [
   { href: "/about", label: "About" },
@@ -15,6 +17,8 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
   { href: "/faq", label: "FAQ" },
 ];
+
+const logoImage = getPlaceholderImage('website-logo');
 
 export function Header() {
   const pathname = usePathname();
@@ -37,20 +41,14 @@ export function Header() {
         scrolled ? "bg-gray-800 text-white shadow-lg" : "bg-background shadow-sm"
     )}>
       <Link href="/" className="flex items-center justify-center">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={cn("h-6 w-6", scrolled ? "text-white" : "text-primary")}
-        >
-          <path d="M12 2L2 7l10 5 10-5-10-5z" />
-          <path d="M2 17l10 5 10-5" />
-          <path d="M2 12l10 5 10-5" />
-        </svg>
+        <Image
+          src={logoImage.imageUrl}
+          alt={logoImage.description}
+          width={40}
+          height={40}
+          data-ai-hint={logoImage.imageHint}
+          className="h-8 w-8 object-contain"
+        />
         <span className="ml-2 text-xl font-bold font-headline">ClinicFlow</span>
       </Link>
       <div className="flex-1 flex justify-center">

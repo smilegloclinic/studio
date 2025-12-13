@@ -4,6 +4,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowUp, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
+import Image from "next/image";
+import { getPlaceholderImage } from "@/lib/placeholder-images";
+
+const logoImage = getPlaceholderImage('website-logo');
+
 
 export function Footer() {
   const scrollToTop = () => {
@@ -17,20 +22,14 @@ export function Footer() {
           {/* Column 1: Logo and Description */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-7 w-7 text-primary"
-                >
-                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                    <path d="M2 17l10 5 10-5" />
-                    <path d="M2 12l10 5 10-5" />
-                </svg>
+                <Image
+                  src={logoImage.imageUrl}
+                  alt={logoImage.description}
+                  width={40}
+                  height={40}
+                  data-ai-hint={logoImage.imageHint}
+                  className="h-8 w-8 object-contain"
+                />
                 <span className="text-2xl font-bold font-headline">ClinicFlow</span>
             </Link>
             <p className="text-muted-foreground text-sm max-w-xs">

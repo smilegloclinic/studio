@@ -39,9 +39,8 @@ import {
   LayoutGrid,
   FolderKanban,
   Tags,
-  Image,
+  Image as ImageIcon,
   Star,
-  Heart,
   Shield,
   BrainCircuit,
   PenSquare,
@@ -70,6 +69,8 @@ import { cn } from "@/lib/utils";
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
+import Image from "next/image";
+import { getPlaceholderImage } from "@/lib/placeholder-images";
 
 const overviewItems = [
     { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", roles: ["Admin", "Doctor", "Receptionist", "Finance", "Author"] },
@@ -110,7 +111,7 @@ const blogItems = [
     { href: "/dashboard/blog", icon: LayoutGrid, label: "All Posts", roles: ["Admin", "Author"] },
     { href: "/dashboard/blog/categories", icon: FolderKanban, label: "Categories", roles: ["Admin", "Author"] },
     { href: "/dashboard/blog/tags", icon: Tags, label: "Tags", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog/media", icon: Image, label: "Media", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog/media", icon: ImageIcon, label: "Media", roles: ["Admin", "Author"] },
 ];
 
 const administrationItems = [
@@ -123,6 +124,8 @@ const administrationItems = [
     { href: "/dashboard/staff", icon: Users, label: "Staff", roles: ["Admin"] },
     { href: "/dashboard/lab-vendors", icon: Beaker, label: "Lab Vendors", roles: ["Admin"] },
 ];
+
+const logoImage = getPlaceholderImage('website-logo');
 
 
 export function SidebarNav() {
@@ -166,7 +169,14 @@ export function SidebarNav() {
     <>
       <SidebarHeader>
         <Link href="/" className="flex items-center gap-2">
-            <Heart className="h-6 w-6" />
+            <Image
+              src={logoImage.imageUrl}
+              alt={logoImage.description}
+              width={40}
+              height={40}
+              data-ai-hint={logoImage.imageHint}
+              className="h-8 w-8 object-contain"
+            />
             <span className="text-lg font-semibold font-headline">ClinicPro</span>
         </Link>
       </SidebarHeader>
