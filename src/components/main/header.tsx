@@ -49,7 +49,6 @@ export function Header() {
           data-ai-hint={logoImage.imageHint}
           className="h-10 w-auto object-contain"
         />
-        <span className="ml-2 text-xl font-bold font-headline">ClinicFlow</span>
       </Link>
       <div className="flex-1 flex justify-center">
         <nav className="hidden md:flex gap-4 sm:gap-6">

@@ -30,7 +30,6 @@ export function Footer() {
                   data-ai-hint={logoImage.imageHint}
                   className="h-10 w-auto object-contain"
                 />
-                <span className="text-2xl font-bold font-headline">ClinicFlow</span>
             </Link>
             <p className="text-muted-foreground text-sm max-w-xs">
               We're dedicated to providing high-quality, compassionate dental care for patients of all ages from preventive care.

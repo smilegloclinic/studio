@@ -177,7 +177,6 @@ export function SidebarNav() {
               data-ai-hint={logoImage.imageHint}
               className="h-10 w-auto object-contain"
             />
-            <span className="text-lg font-semibold font-headline">ClinicPro</span>
         </Link>
       </SidebarHeader>
       <SidebarSeparator />
@@ -192,12 +191,6 @@ export function SidebarNav() {
                     <p className="text-xs text-muted-foreground">{user.role}</p>
                 </div>
             </div>
-            { user.role === 'Admin' && (
-                <div className="p-2 flex items-center gap-3 rounded-lg bg-sidebar-accent text-sm font-medium">
-                    <Shield className="h-5 w-5" />
-                    <span>Full Tenant Access</span>
-                </div>
-            )}
         </div>
       <SidebarContent>
         <SidebarMenu>
