@@ -25,11 +25,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <AppContextProvider>
-          <div className="flex flex-col min-h-screen">
             <Header />
-            <main className="flex-1">{children}</main>
+            <main className="flex justify-center align-center">{children}</main>
             <Footer />
-          </div>
           <Toaster />
         </AppContextProvider>
       </body>

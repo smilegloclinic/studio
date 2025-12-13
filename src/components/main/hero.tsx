@@ -8,7 +8,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
 import { CalendarIcon, ChevronRight } from "lucide-react";
-
 import { getPlaceholderImage } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -90,6 +89,8 @@ export function Hero() {
                     height={600}
                     data-ai-hint={heroImage.imageHint}
                     className="mx-auto"
+                    priority
+                    sizes="(max-width: 768px) 100vw, 50vw"
                     />
                 </div>
             </div>
