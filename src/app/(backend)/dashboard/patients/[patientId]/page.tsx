@@ -21,11 +21,13 @@ import { Button } from "@/components/ui/button";
 import { FilePlus } from "lucide-react";
 import { format, differenceInYears } from "date-fns";
 import { SelectFormTypeDialog } from "@/components/dashboard/patients/select-form-type-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 type FormType = "skin" | "dental" | "orthodontics" | "hair";
 
 export default function PatientDetailPage() {
   const params = useParams();
+  const { toast } = useToast();
   const patientId = params.patientId as string;
   const patient = patients.find((p) => p.id === patientId);
 
@@ -49,18 +51,30 @@ export default function PatientDetailPage() {
     setIsSelectFormOpen(false);
   }
 
+  const handleSaveForm = () => {
+    toast({
+      title: "Form Saved",
+      description: "The consultation form has been saved successfully.",
+    });
+    setActiveForm(null);
+  };
+
+  const handleCancel = () => {
+    setActiveForm(null);
+  };
+
   const renderActiveForm = () => {
     if (!patient) return null;
     
     switch (activeForm) {
       case 'skin':
-        return <SkinConsultationForm patient={patient} />;
+        return <SkinConsultationForm patient={patient} onSave={handleSaveForm} onCancel={handleCancel} />;
       case 'dental':
-        return <DentalConsultationForm patient={patient} />;
+        return <DentalConsultationForm patient={patient} onSave={handleSaveForm} onCancel={handleCancel} />;
       case 'orthodontics':
-        return <OrthodonticsConsultationForm patient={patient} />;
+        return <OrthodonticsConsultationForm patient={patient} onSave={handleSaveForm} onCancel={handleCancel} />;
       case 'hair':
-        return <HairConsultationForm patient={patient} />;
+        return <HairConsultationForm patient={patient} onSave={handleSaveForm} onCancel={handleCancel} />;
       default:
         return (
           <div className="text-center py-16 text-muted-foreground">

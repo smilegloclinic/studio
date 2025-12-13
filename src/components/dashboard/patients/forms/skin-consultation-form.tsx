@@ -18,9 +18,11 @@ import type { Patient } from "@/lib/types";
 
 interface SkinConsultationFormProps {
   patient: Patient;
+  onSave: () => void;
+  onCancel: () => void;
 }
 
-export function SkinConsultationForm({ patient }: SkinConsultationFormProps) {
+export function SkinConsultationForm({ patient, onSave, onCancel }: SkinConsultationFormProps) {
   const treatments = [
     "Hydra Facial", "Vampire Facial", "Acne/Acne Scar", "Pigmentation",
     "Melasma", "Botox & Filler", "Body Whitening", "Chemical Peels",
@@ -112,8 +114,8 @@ export function SkinConsultationForm({ patient }: SkinConsultationFormProps) {
         </div>
         
         <div className="flex justify-end gap-4">
-          <Button variant="outline">Cancel</Button>
-          <Button>Save Form</Button>
+          <Button variant="outline" onClick={onCancel}>Cancel</Button>
+          <Button onClick={onSave}>Save Form</Button>
         </div>
       </CardContent>
     </Card>
