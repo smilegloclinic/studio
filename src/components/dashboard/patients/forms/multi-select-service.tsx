@@ -120,10 +120,11 @@ export function MultiSelectService({
                   <CommandItem
                     key={service.id}
                     value={service.name}
-                    onSelect={(currentValue) => {
-                      // This needs to be here to enable searching, but we handle selection with onClick
-                       handleSelect(service);
+                    onSelect={(e) => {
+                      e.preventDefault();
                     }}
+                    onClick={() => handleSelect(service)}
+                    className="cursor-pointer"
                   >
                     <Check
                       className={cn(
