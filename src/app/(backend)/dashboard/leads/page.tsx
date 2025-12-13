@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -22,7 +22,8 @@ import {
     Eye,
     Edit,
     UserX,
-    Trash2
+    Trash2,
+    Loader2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -49,7 +50,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAppContext } from "@/hooks/use-app-context";
-import { leads as allLeads } from "@/lib/data";
 import type { Lead } from "@/lib/types";
 import { LeadForm } from "@/components/dashboard/leads/lead-form";
 import { DeleteLeadAlert } from "@/components/dashboard/leads/delete-lead-alert";
@@ -59,7 +59,8 @@ export default function LeadsPage() {
   const { clinic } = useAppContext();
   const { toast } = useToast();
 
-  const [leads, setLeads] = useState<Lead[]>(allLeads.filter(l => l.clinicId === clinic?.id));
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
@@ -67,6 +68,32 @@ export default function LeadsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState<Lead | undefined>(undefined);
+  
+  const fetchLeads = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/leads');
+      const result = await response.json();
+      if (result.success) {
+        // Filter leads by current clinic on the client-side
+        const clinicLeads = result.data.filter((l: Lead) => l.clinicId === clinic?.id);
+        setLeads(clinicLeads);
+      } else {
+        toast({ title: "Error", description: "Failed to fetch leads.", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "An error occurred while fetching leads.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (clinic?.id) {
+        fetchLeads();
+    }
+  }, [clinic?.id]);
+
 
   const filteredLeads = useMemo(() => {
     return leads.filter((lead) => {
@@ -79,7 +106,7 @@ export default function LeadsPage() {
       const sourceMatch = sourceFilter === "all" || lead.source === sourceFilter;
       return searchMatch && statusMatch && sourceMatch;
     });
-  }, [leads, searchTerm, statusFilter, sourceFilter, clinic]);
+  }, [leads, searchTerm, statusFilter, sourceFilter]);
 
   const stats = useMemo(() => {
     const total = leads.length;
@@ -109,9 +136,23 @@ export default function LeadsPage() {
     setIsFormOpen(true);
   };
   
-  const handleMarkAsLost = (leadId: string) => {
-    setLeads(prev => prev.map(l => l.id === leadId ? {...l, status: "Lost"} : l));
-    toast({ title: "Lead Updated", description: "Lead has been marked as lost." });
+  const handleMarkAsLost = async (lead: Lead) => {
+     try {
+      const response = await fetch(`/api/leads/${lead.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...lead, status: 'Lost' }),
+      });
+      const result = await response.json();
+      if (result.success) {
+        toast({ title: "Lead Updated", description: "Lead has been marked as lost." });
+        fetchLeads();
+      } else {
+        toast({ title: "Error", description: `Failed to update lead: ${result.error}`, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "An error occurred while updating the lead.", variant: "destructive" });
+    }
   }
 
   const handleDeleteClick = (lead: Lead) => {
@@ -119,30 +160,55 @@ export default function LeadsPage() {
     setIsAlertOpen(true);
   };
   
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (selectedLead) {
-        setLeads(prev => prev.filter(l => l.id !== selectedLead.id));
-        toast({ title: "Lead Deleted", description: `${selectedLead.name} has been removed from the leads list.`});
+      try {
+        const response = await fetch(`/api/leads/${selectedLead.id}`, { method: 'DELETE' });
+        const result = await response.json();
+        if (result.success) {
+          toast({ title: "Lead Deleted", description: `${selectedLead.name} has been removed from the leads list.`});
+          fetchLeads();
+        } else {
+          toast({ title: "Error", description: `Failed to delete lead: ${result.error}`, variant: "destructive" });
+        }
+      } catch (error) {
+        toast({ title: "Error", description: "An error occurred while deleting the lead.", variant: "destructive" });
+      }
     }
     setIsAlertOpen(false);
     setSelectedLead(undefined);
   };
 
-  const handleSaveLead = (leadData: Omit<Lead, 'id' | 'clinicId' | 'createdDate'> & { id?: string }) => {
-    if (leadData.id) { // Editing existing lead
-        setLeads(prev => prev.map(l => l.id === leadData.id ? { ...l, ...leadData } : l));
-        toast({ title: "Lead Updated", description: "Lead information has been saved successfully."});
-    } else { // Adding new lead
-        const newLead: Lead = {
-            ...leadData,
-            id: `lead-${Date.now()}`,
-            clinicId: clinic!.id,
-            createdDate: new Date().toISOString().split('T')[0],
-        };
-        setLeads(prev => [newLead, ...prev]);
-        toast({ title: "Lead Added", description: "New lead has been created successfully."});
+  const handleSaveLead = async (leadData: Omit<Lead, 'id' | 'clinicId' | 'createdDate'> & { id?: string }) => {
+    const isEditing = !!leadData.id;
+    const endpoint = isEditing ? `/api/leads/${leadData.id}` : '/api/leads';
+    const method = isEditing ? 'PUT' : 'POST';
+
+    const payload = isEditing ? leadData : {
+      ...leadData,
+      clinicId: clinic!.id,
+      createdDate: new Date().toISOString(),
+    };
+
+    try {
+      const response = await fetch(endpoint, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+
+      if (result.success) {
+        toast({ title: isEditing ? "Lead Updated" : "Lead Added", description: `Lead information has been saved successfully.`});
+        fetchLeads();
+      } else {
+        toast({ title: "Error", description: `Failed to save lead: ${result.error}`, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "An error occurred while saving the lead.", variant: "destructive" });
+    } finally {
+        setIsFormOpen(false);
     }
-    setIsFormOpen(false);
   };
 
 
@@ -155,11 +221,11 @@ export default function LeadsPage() {
               Leads & CRM
             </h1>
             <p className="text-muted-foreground">
-              Manage potential patients and track conversions
+              Manage potential patients and track conversions for {clinic?.name}
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline"><RefreshCw className="mr-2 h-4 w-4" /> Refresh</Button>
+            <Button variant="outline" onClick={fetchLeads} disabled={isLoading}><RefreshCw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} /> Refresh</Button>
             <Button onClick={handleAddLead}><PlusCircle className="mr-2 h-4 w-4" /> Add Lead</Button>
           </div>
         </div>
@@ -258,6 +324,11 @@ export default function LeadsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {isLoading ? (
+                 <div className="flex justify-center items-center h-64">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -317,7 +388,7 @@ export default function LeadsPage() {
                             <Edit className="mr-2 h-4 w-4" /> Edit Lead
                           </DropdownMenuItem>
                           {lead.status !== 'Lost' && (
-                            <DropdownMenuItem onClick={() => handleMarkAsLost(lead.id)}>
+                            <DropdownMenuItem onClick={() => handleMarkAsLost(lead)}>
                               <UserX className="mr-2 h-4 w-4" /> Mark as Lost
                             </DropdownMenuItem>
                           )}
@@ -331,7 +402,8 @@ export default function LeadsPage() {
                 ))}
               </TableBody>
             </Table>
-             {filteredLeads.length === 0 && (
+            )}
+             {filteredLeads.length === 0 && !isLoading && (
                 <div className="text-center py-12 text-muted-foreground">
                     <p>No leads found for the selected filters.</p>
                 </div>
