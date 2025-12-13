@@ -54,6 +54,7 @@ import type { Lead } from "@/lib/types";
 import { LeadForm } from "@/components/dashboard/leads/lead-form";
 import { DeleteLeadAlert } from "@/components/dashboard/leads/delete-lead-alert";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function LeadsPage() {
   const { clinic } = useAppContext();
