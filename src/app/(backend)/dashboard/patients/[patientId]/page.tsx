@@ -98,7 +98,7 @@ export default function PatientDetailPage() {
         </div>
 
          <div className="lg:col-span-2 flex flex-col gap-6">
-             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 items-stretch">
                 <Card>
                     <CardHeader><CardTitle className="text-sm">Total Visits</CardTitle></CardHeader>
                     <CardContent><p className="text-2xl font-bold">{patient.treatmentNotes.length}</p></CardContent>
@@ -111,6 +111,9 @@ export default function PatientDetailPage() {
                     <CardHeader><CardTitle className="text-sm">Status</CardTitle></CardHeader>
                     <CardContent><Badge variant={patient.status === 'active' ? 'default' : 'secondary'}>{patient.status}</Badge></CardContent>
                 </Card>
+                <Button onClick={() => setIsSelectFormOpen(true)} className="h-full w-full text-lg">
+                    <FilePlus className="mr-2 h-6 w-6" /> New Form
+                </Button>
             </div>
             <Card>
                 <CardHeader>
@@ -133,7 +136,6 @@ export default function PatientDetailPage() {
                     <CardTitle>Consultation Forms & Notes</CardTitle>
                     <CardDescription>Create and view consultation forms for this patient.</CardDescription>
                 </div>
-                <Button onClick={() => setIsSelectFormOpen(true)}><FilePlus className="mr-2 h-4 w-4" /> New Form</Button>
             </div>
         </CardHeader>
         <CardContent>
