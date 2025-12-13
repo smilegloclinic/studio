@@ -97,6 +97,14 @@ const testReportsSubItems = [
     { href: "/dashboard/test-reports/category", icon: Tag, label: "Category", roles: ["Admin", "Doctor"] },
 ];
 
+const blogSubItems = [
+    { href: "/dashboard/blog", icon: LayoutGrid, label: "All Posts", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog/new", icon: FilePlus2, label: "Add New Post", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog/categories", icon: FolderKanban, label: "Categories", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog/tags", icon: Tags, label: "Tags", roles: ["Admin", "Author"] },
+    { href: "/dashboard/blog/media", icon: ImageIcon, label: "Media", roles: ["Admin", "Author"] },
+];
+
 const financialManagementItems = [
     { href: "/dashboard/billing", icon: Banknote, label: "Billing", roles: ["Admin", "Finance"] },
     { href: "/dashboard/financial-management/invoices", icon: Receipt, label: "Invoices", roles: ["Admin", "Finance"] },
@@ -104,14 +112,6 @@ const financialManagementItems = [
     { href: "/dashboard/financial-management/payroll", icon: Users2, label: "Payroll", roles: ["Admin", "Finance"] },
     { href: "/dashboard/financial-management/expenses", icon: Wallet, label: "Expenses", roles: ["Admin", "Finance"] },
     { href: "/dashboard/financial-management/performance", icon: TrendingUp, label: "Performance", roles: ["Admin", "Finance"] },
-];
-
-const blogItems = [
-    { href: "/dashboard/blog/new", icon: FilePlus2, label: "Add New Post", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog", icon: LayoutGrid, label: "All Posts", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog/categories", icon: FolderKanban, label: "Categories", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog/tags", icon: Tags, label: "Tags", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog/media", icon: ImageIcon, label: "Media", roles: ["Admin", "Author"] },
 ];
 
 const administrationItems = [
@@ -133,9 +133,9 @@ export function SidebarNav() {
   const { role, user } = useAppContext();
 
   const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(pathname.startsWith('/dashboard/test-reports'));
+  const [isBlogOpen, setIsBlogOpen] = React.useState(pathname.startsWith('/dashboard/blog'));
   const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
   const [isFinancialManagementOpen, setIsFinancialManagementOpen] = React.useState(true);
-  const [isBlogOpen, setIsBlogOpen] = React.useState(pathname.startsWith('/dashboard/blog'));
   const [isAdministrationOpen, setIsAdministrationOpen] = React.useState(true);
 
 
@@ -157,11 +157,18 @@ export function SidebarNav() {
           isOpen: isTestReportsOpen,
           setIsOpen: setIsTestReportsOpen,
           items: testReportsSubItems,
-        }
+        },
+        {
+          title: "Blog",
+          icon: BookText,
+          path: "/dashboard/blog",
+          isOpen: isBlogOpen,
+          setIsOpen: setIsBlogOpen,
+          items: blogSubItems,
+        },
       ]
     },
     { title: "Financial Management", items: financialManagementItems, isOpen: isFinancialManagementOpen, setIsOpen: setIsFinancialManagementOpen },
-    { title: "Blog", items: blogItems, isOpen: isBlogOpen, setIsOpen: setIsBlogOpen },
     { title: "Administration", items: administrationItems, isOpen: isAdministrationOpen, setIsOpen: setIsAdministrationOpen },
   ];
 
@@ -221,7 +228,7 @@ export function SidebarNav() {
                       <SidebarMenu>
                           {group.items.map(item => isNavItemVisible(item.roles) && (
                           <SidebarMenuItem key={item.href}>
-                              <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
+                              <SidebarMenuButton asChild isActive={pathname.startsWith(item.href) && !pathname.startsWith('/dashboard/blog')} tooltip={item.label}>
                                 <Link href={item.href}>
                                     <item.icon />
                                     <span>{item.label}</span>
