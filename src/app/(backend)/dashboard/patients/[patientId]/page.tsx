@@ -4,7 +4,6 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { patients } from "@/lib/data";
-import { Patient } from "@/lib/types";
 import {
   Card,
   CardContent,
@@ -18,12 +17,17 @@ import { DentalConsultationForm } from "@/components/dashboard/patients/forms/de
 import { OrthodonticsConsultationForm } from "@/components/dashboard/patients/forms/orthodontics-consultation-form";
 import { HairConsultationForm } from "@/components/dashboard/patients/forms/hair-consultation-form";
 import { Button } from "@/components/ui/button";
-import { FilePlus } from "lucide-react";
+import { FilePlus, FileText } from "lucide-react";
 import { format, differenceInYears } from "date-fns";
 import { SelectFormTypeDialog } from "@/components/dashboard/patients/select-form-type-dialog";
 import { useToast } from "@/hooks/use-toast";
 
 type FormType = "skin" | "dental" | "orthodontics" | "hair";
+
+interface SavedForm {
+  formType: FormType;
+  date: Date;
+}
 
 export default function PatientDetailPage() {
   const params = useParams();
@@ -33,6 +37,8 @@ export default function PatientDetailPage() {
 
   const [isSelectFormOpen, setIsSelectFormOpen] = useState(false);
   const [activeForm, setActiveForm] = useState<FormType | null>(null);
+  const [savedForms, setSavedForms] = useState<SavedForm[]>([]);
+
 
   if (!patient) {
     return <div>Patient not found.</div>;
@@ -51,7 +57,8 @@ export default function PatientDetailPage() {
     setIsSelectFormOpen(false);
   }
 
-  const handleSaveForm = () => {
+  const handleSaveForm = (formType: FormType, data: any) => {
+    setSavedForms(prev => [...prev, { formType, date: new Date() }]);
     toast({
       title: "Form Saved",
       description: "The consultation form has been saved successfully.",
@@ -64,23 +71,28 @@ export default function PatientDetailPage() {
   };
 
   const renderActiveForm = () => {
-    if (!patient) return null;
+    if (!patient || !activeForm) return null;
     
     switch (activeForm) {
       case 'skin':
-        return <SkinConsultationForm patient={patient} onSave={handleSaveForm} onCancel={handleCancel} />;
+        return <SkinConsultationForm patient={patient} onSave={(data) => handleSaveForm('skin', data)} onCancel={handleCancel} />;
       case 'dental':
-        return <DentalConsultationForm patient={patient} onSave={handleSaveForm} onCancel={handleCancel} />;
+        return <DentalConsultationForm patient={patient} onSave={(data) => handleSaveForm('dental', data)} onCancel={handleCancel} />;
       case 'orthodontics':
-        return <OrthodonticsConsultationForm patient={patient} onSave={handleSaveForm} onCancel={handleCancel} />;
+        return <OrthodonticsConsultationForm patient={patient} onSave={(data) => handleSaveForm('orthodontics', data)} onCancel={handleCancel} />;
       case 'hair':
-        return <HairConsultationForm patient={patient} onSave={handleSaveForm} onCancel={handleCancel} />;
+        return <HairConsultationForm patient={patient} onSave={(data) => handleSaveForm('hair', data)} onCancel={handleCancel} />;
       default:
-        return (
-          <div className="text-center py-16 text-muted-foreground">
-            <p>Select a form type to begin a new consultation.</p>
-          </div>
-        );
+        return null;
+    }
+  }
+
+  const getFormDisplayName = (formType: FormType) => {
+    switch(formType) {
+        case 'skin': return 'Skin / Aesthetic Consultation';
+        case 'dental': return 'General Dental Consultation';
+        case 'orthodontics': return 'Orthodontics Consultation';
+        case 'hair': return 'Hair Consultation';
     }
   }
 
@@ -170,7 +182,28 @@ export default function PatientDetailPage() {
             <CardDescription>Create and view consultation forms for this patient.</CardDescription>
         </CardHeader>
         <CardContent>
-            {renderActiveForm()}
+            {activeForm ? renderActiveForm() : (
+              savedForms.length > 0 ? (
+                <div className="space-y-4">
+                  {savedForms.map((form, index) => (
+                    <div key={index} className="flex items-center justify-between p-4 border rounded-lg bg-secondary/30">
+                        <div className="flex items-center gap-3">
+                            <FileText className="h-5 w-5 text-primary"/>
+                            <div>
+                                <p className="font-semibold">{getFormDisplayName(form.formType)}</p>
+                                <p className="text-sm text-muted-foreground">Saved on {format(form.date, 'PPP p')}</p>
+                            </div>
+                        </div>
+                        <Button variant="outline" size="sm">View Form</Button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-16 text-muted-foreground">
+                  <p>No consultation forms saved yet. Select a form type to begin.</p>
+                </div>
+              )
+            )}
         </CardContent>
        </Card>
     </div>
