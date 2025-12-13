@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronsUpDown, PlusCircle, Trash, X } from "lucide-react";
+import { Check, ChevronsUpDown, PlusCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +18,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import type { Service } from "@/lib/types";
 
@@ -57,13 +56,18 @@ export function MultiSelectService({
       newMap.set(service.id, { price: service.price, name: service.name });
     }
     setSelectedServices(newMap);
-    setOpen(false);
     
     if (onChange) {
       const output = Array.from(newMap.entries()).map(([id, { price }]) => ({ id, price }));
       onChange(output);
     }
   };
+  
+  const handleRemove = (id: string) => {
+    const newMap = new Map(selectedServices);
+    newMap.delete(id);
+    setSelectedServices(newMap);
+  }
 
   const handlePriceChange = (id: string, newPrice: number) => {
     const newMap = new Map(selectedServices);
@@ -148,7 +152,7 @@ export function MultiSelectService({
                   className="w-full sm:w-32 h-8"
                   prefix="₹"
                 />
-                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleSelect(availableServices.find(s => s.id === id)!)}>
+                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRemove(id)}>
                    <X className="h-4 w-4" />
                  </Button>
               </div>
