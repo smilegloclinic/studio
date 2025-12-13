@@ -1,5 +1,5 @@
 
-import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead, Medicine, InventoryStats } from "@/lib/types";
+import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead, Medicine, InventoryStats, Prescription } from "@/lib/types";
 import { getPlaceholderImage } from "./placeholder-images";
 
 export const clinics: Clinic[] = [
@@ -160,3 +160,11 @@ export const inventoryStats: InventoryStats = {
   outOfStockItems: inventory.filter(m => m.quantity === 0).length,
   totalValue: inventory.reduce((sum, m) => sum + m.quantity * m.unitPrice, 0),
 };
+
+export const prescriptions: Prescription[] = [
+  { id: 'RX-202407-001', patientId: 'patient-1', patientName: 'John Doe', doctor: 'Dr. Evelyn Reed', medication: 'Amoxicillin', dosage: '500mg, twice a day', quantity: 20, dateIssued: getDate(15), expiryDate: `${year}-08-15`, status: 'Filled' },
+  { id: 'RX-202407-002', patientId: 'patient-2', patientName: 'Jane Smith', doctor: 'Dr. Evelyn Reed', medication: 'Ibuprofen', dosage: '200mg, as needed for pain', quantity: 30, dateIssued: getDate(18), expiryDate: `${year}-09-18`, status: 'Pending' },
+  { id: 'RX-202407-003', patientId: 'patient-4', patientName: 'Emily Davis', doctor: 'Dr. Ben Carter', medication: 'Minoxidil 5%', dosage: 'Apply to scalp once daily', quantity: 1, dateIssued: getDate(20), expiryDate: `${year + 1}-07-20`, status: 'Filled' },
+  { id: 'RX-202406-001', patientId: 'patient-3', patientName: 'Michael Johnson', doctor: 'Dr. Evelyn Reed', medication: 'Paracetamol', dosage: '500mg, every 6 hours', quantity: 50, dateIssued: `${year}-06-10`, expiryDate: `${year}-07-10`, status: 'Expired' },
+  { id: 'RX-202407-004', patientId: 'patient-9', patientName: 'Sadie Schmitt', doctor: 'Dr. Reina Mueller', medication: 'Lisinopril', dosage: '10mg, once daily', quantity: 30, dateIssued: getDate(5), expiryDate: `${year}-08-05`, status: 'Cancelled' },
+];

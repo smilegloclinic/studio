@@ -79,7 +79,7 @@ export type Appointment = {
   service: string;
   date: string;
   time: string;
-  status: "Scheduled" | "Completed" | "Cancelled" | "Checked-in";
+  status: "Scheduled" | "Completed" | "Cancelled" | "Checked-in" | "No Show";
 };
 
 export type Invoice = {
@@ -152,4 +152,18 @@ export type Service = {
   price: number;
   isActive: boolean;
   maxBookingsPerDay: number;
+};
+
+export type Prescription = {
+    id: string;
+    patientId: string;
+    patientName: string;
+    doctor: string;
+    medication: string;
+    dosage: string;
+    quantity: number;
+    dateIssued: string;
+    expiryDate: string;
+    status: 'Filled' | 'Pending' | 'Expired' | 'Cancelled';
+    notes?: string;
 };
