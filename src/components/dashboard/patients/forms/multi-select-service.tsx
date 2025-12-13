@@ -111,7 +111,11 @@ export function MultiSelectService({
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-          <Command>
+          <Command onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setOpen(false);
+            }
+          }}>
             <CommandInput placeholder="Search services..." />
             <CommandList>
               <CommandEmpty>No service found.</CommandEmpty>
@@ -120,7 +124,10 @@ export function MultiSelectService({
                   <CommandItem
                     key={service.id}
                     value={service.name}
-                    onSelect={() => handleSelect(service)}
+                    onSelect={(currentValue) => {
+                        handleSelect(service)
+                    }}
+                    
                   >
                     <Check
                       className={cn(
