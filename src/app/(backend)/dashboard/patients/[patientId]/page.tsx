@@ -47,6 +47,7 @@ export default function PatientDetailPage() {
 
   const handleFormSelect = (formType: FormType) => {
     setActiveTab(formType);
+    setIsSelectFormOpen(false); // Ensure dialog closes
   }
 
   return (

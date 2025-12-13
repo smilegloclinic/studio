@@ -9,7 +9,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { SprayCan, Smile, Bone, Wind } from "lucide-react";
+import { Smile, SprayCan, Bone, Wind } from "lucide-react";
 
 type FormType = "skin" | "dental" | "orthodontics" | "hair";
 
