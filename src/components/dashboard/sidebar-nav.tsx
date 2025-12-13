@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -83,6 +82,7 @@ const patientManagementItems = [
     { href: "/dashboard/patients", icon: Users, label: "Patients", roles: ["Admin", "Doctor", "Receptionist", "Author"] },
     { href: "/dashboard/appointments", icon: Calendar, label: "Appointments", roles: ["Admin", "Doctor", "Receptionist"] },
     { href: "/dashboard/leads", icon: FolderOpen, label: "Leads", roles: ["Admin", "Receptionist"] },
+    { href: "/dashboard/blog", icon: BookText, label: "Blog", roles: ["Admin", "Author"] },
     { href: "/dashboard/prescriptions", icon: ClipboardList, label: "Prescriptions", roles: ["Admin", "Doctor"] },
     { href: "/dashboard/odontogram", icon: Stethoscope, label: "Odontogram", roles: ["Admin", "Doctor"], tag: "Dental" },
     { href: "/dashboard/before-after", icon: Star, label: "Before & After", roles: ["Admin", "Doctor", "Author"] },
@@ -95,14 +95,6 @@ const testReportsSubItems = [
     { href: "/dashboard/test-reports/turnaround-time", icon: Clock, label: "Turnaround Time", roles: ["Admin", "Doctor"] },
     { href: "/dashboard/test-reports/sample-type", icon: Droplets, label: "Sample Type", roles: ["Admin", "Doctor"] },
     { href: "/dashboard/test-reports/category", icon: Tag, label: "Category", roles: ["Admin", "Doctor"] },
-];
-
-const blogSubItems = [
-    { href: "/dashboard/blog", icon: LayoutGrid, label: "All Posts", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog/new", icon: FilePlus2, label: "Add New Post", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog/categories", icon: FolderKanban, label: "Categories", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog/tags", icon: Tags, label: "Tags", roles: ["Admin", "Author"] },
-    { href: "/dashboard/blog/media", icon: ImageIcon, label: "Media", roles: ["Admin", "Author"] },
 ];
 
 const financialManagementItems = [
@@ -133,7 +125,6 @@ export function SidebarNav() {
   const { role, user } = useAppContext();
 
   const [isTestReportsOpen, setIsTestReportsOpen] = React.useState(pathname.startsWith('/dashboard/test-reports'));
-  const [isBlogOpen, setIsBlogOpen] = React.useState(pathname.startsWith('/dashboard/blog'));
   const [isPatientManagementOpen, setIsPatientManagementOpen] = React.useState(true);
   const [isFinancialManagementOpen, setIsFinancialManagementOpen] = React.useState(true);
   const [isAdministrationOpen, setIsAdministrationOpen] = React.useState(true);
@@ -157,15 +148,7 @@ export function SidebarNav() {
           isOpen: isTestReportsOpen,
           setIsOpen: setIsTestReportsOpen,
           items: testReportsSubItems,
-        },
-        {
-          title: "Blog",
-          icon: BookText,
-          path: "/dashboard/blog",
-          isOpen: isBlogOpen,
-          setIsOpen: setIsBlogOpen,
-          items: blogSubItems,
-        },
+        }
       ]
     },
     { title: "Financial Management", items: financialManagementItems, isOpen: isFinancialManagementOpen, setIsOpen: setIsFinancialManagementOpen },
