@@ -14,12 +14,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import type { Patient } from "@/lib/types";
 
 interface OrthodonticsConsultationFormProps {
-    gender: "Male" | "Female" | "Other";
+    patient: Patient;
 }
 
-export function OrthodonticsConsultationForm({ gender }: OrthodonticsConsultationFormProps) {
+export function OrthodonticsConsultationForm({ patient }: OrthodonticsConsultationFormProps) {
     const treatments = ["Metal Braces", "Invisible Braces", "Lingual Braces", "Invisalign", "Other"];
 
   return (
@@ -35,30 +36,30 @@ export function OrthodonticsConsultationForm({ gender }: OrthodonticsConsultatio
             <h3 className="font-semibold text-lg">Medical History</h3>
             <div className="grid md:grid-cols-2 gap-4">
                 <FormRow label="Family Doctor">
-                    <Input placeholder="Doctor's name" />
+                    <Input placeholder="Doctor's name" defaultValue="Dr. Amy Pond" />
                 </FormRow>
                 <FormRow label="Doctor's Number">
-                    <Input placeholder="Doctor's contact number" />
+                    <Input placeholder="Doctor's contact number" defaultValue="555-111-2222" />
                 </FormRow>
             </div>
             <FormRow label="List of Allergies">
-                <Textarea placeholder="e.g., Penicillin, Aspirin..." />
+                <Textarea placeholder="e.g., Penicillin, Aspirin..." defaultValue={patient.allergies?.join(', ') || "None"} />
             </FormRow>
             <FormRow label="Any Current Medication">
-                <Textarea placeholder="e.g., medication for blood pressure" />
+                <Textarea placeholder="e.g., medication for blood pressure" defaultValue="Iron supplements" />
             </FormRow>
              <div className="grid md:grid-cols-3 gap-4">
                 <FormRow label="Accidents">
-                    <Input placeholder="Any major accidents" />
+                    <Input placeholder="Any major accidents" defaultValue="None" />
                 </FormRow>
                 <FormRow label="Illness">
-                    <Input placeholder="Any chronic illness" />
+                    <Input placeholder="Any chronic illness" defaultValue={patient.medicalHistory?.join(', ') || "None"} />
                 </FormRow>
                 <FormRow label="Operations">
-                    <Input placeholder="Any past surgeries" />
+                    <Input placeholder="Any past surgeries" defaultValue="Appendectomy (2015)" />
                 </FormRow>
             </div>
-            {gender === 'Female' && (
+            {patient.gender === 'Female' && (
                 <YesNoQuestion id="is-pregnant-ortho" label="If Female, Are You or Might You Be Pregnant?" />
             )}
         </div>
@@ -68,7 +69,7 @@ export function OrthodonticsConsultationForm({ gender }: OrthodonticsConsultatio
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {treatments.map((treatment) => (
                     <div key={treatment} className="flex items-center space-x-2">
-                        <Checkbox id={`ortho-treatment-${treatment}`} />
+                        <Checkbox id={`ortho-treatment-${treatment}`} checked={treatment === 'Invisalign'} />
                         <label
                         htmlFor={`ortho-treatment-${treatment}`}
                         className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
@@ -83,19 +84,19 @@ export function OrthodonticsConsultationForm({ gender }: OrthodonticsConsultatio
          <div className="space-y-4">
             <h3 className="font-semibold text-lg">Basic Information</h3>
              <FormRow label="What treatment do you need?">
-                <Textarea />
+                <Textarea defaultValue="I want to fix my crooked teeth, interested in Invisalign."/>
             </FormRow>
              <FormRow label="How did get to know about us?">
-                <Input />
+                <Input defaultValue="Instagram Ad" />
             </FormRow>
         </div>
 
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Treatment Finance</h3>
-            <YesNoQuestion id="emi-option-ortho" label="Do you want to take finance for your treatment?" />
+            <YesNoQuestion id="emi-option-ortho" label="Do you want to take finance for your treatment?" checked="yes" />
             <div className="rounded-lg border p-4">
                 <Label>Expectation For Treatment Price?</Label>
-                <RadioGroup defaultValue="30k-60k" className="flex flex-col sm:flex-row gap-4 mt-2">
+                <RadioGroup defaultValue="above-60k" className="flex flex-col sm:flex-row gap-4 mt-2">
                     <div className="flex items-center space-x-2">
                         <RadioGroupItem value="15k-20k" id="price-1" />
                         <Label htmlFor="price-1">15K - 20K</Label>
@@ -117,24 +118,24 @@ export function OrthodonticsConsultationForm({ gender }: OrthodonticsConsultatio
             <div className="space-y-4">
                 <h4 className="font-medium">Physical Status</h4>
                 <div className="grid md:grid-cols-4 gap-4">
-                    <FormRow label="Build"><Input /></FormRow>
-                    <FormRow label="Height"><Input /></FormRow>
-                    <FormRow label="Weight"><Input /></FormRow>
-                    <FormRow label="Body Type"><Input /></FormRow>
+                    <FormRow label="Build"><Input defaultValue="Average" /></FormRow>
+                    <FormRow label="Height"><Input defaultValue={patient.height || "175cm"} /></FormRow>
+                    <FormRow label="Weight"><Input defaultValue={patient.weight || "70kg"} /></FormRow>
+                    <FormRow label="Body Type"><Input defaultValue="Mesomorph" /></FormRow>
                 </div>
             </div>
              <div className="space-y-4">
                 <h4 className="font-medium">Extra Oral Examination</h4>
                 <div className="grid md:grid-cols-3 gap-4">
-                    <FormRow label="Shape of Head"><Input /></FormRow>
-                    <FormRow label="Facial Form"><Input /></FormRow>
-                    <FormRow label="Facial Profile"><Input /></FormRow>
-                    <FormRow label="Facial Symmetry"><Input /></FormRow>
-                    <FormRow label="Interlabial Gap"><Input /></FormRow>
-                    <FormRow label="Lip Posture & Tonicity"><Input /></FormRow>
-                    <FormRow label="Naso Labial Angle"><Input /></FormRow>
-                    <FormRow label="Mento Labial Sulcus"><Input /></FormRow>
-                    <FormRow label="Smile Arc"><Input /></FormRow>
+                    <FormRow label="Shape of Head"><Input defaultValue="Mesocephalic" /></FormRow>
+                    <FormRow label="Facial Form"><Input defaultValue="Ovoid" /></FormRow>
+                    <FormRow label="Facial Profile"><Input defaultValue="Slightly Convex" /></FormRow>
+                    <FormRow label="Facial Symmetry"><Input defaultValue="Symmetrical" /></FormRow>
+                    <FormRow label="Interlabial Gap"><Input defaultValue="2mm" /></FormRow>
+                    <FormRow label="Lip Posture & Tonicity"><Input defaultValue="Competent" /></FormRow>
+                    <FormRow label="Naso Labial Angle"><Input defaultValue="Normal" /></FormRow>
+                    <FormRow label="Mento Labial Sulcus"><Input defaultValue="Normal" /></FormRow>
+                    <FormRow label="Smile Arc"><Input defaultValue="Consonant" /></FormRow>
                 </div>
             </div>
         </div>
@@ -155,10 +156,10 @@ const FormRow = ({ label, children }: { label: string, children: React.ReactNode
     </div>
 );
 
-const YesNoQuestion = ({id, label}: {id: string, label: string}) => (
+const YesNoQuestion = ({id, label, checked = "no"}: {id: string, label: string, checked?: "yes" | "no"}) => (
     <div className="flex items-center justify-between rounded-lg border p-4">
         <Label htmlFor={id}>{label}</Label>
-        <RadioGroup defaultValue="no" className="flex gap-4" id={id}>
+        <RadioGroup defaultValue={checked} className="flex gap-4" id={id}>
             <div className="flex items-center space-x-2">
                 <RadioGroupItem value="yes" id={`${id}-yes`} />
                 <Label htmlFor={`${id}-yes`}>Yes</Label>

@@ -54,13 +54,13 @@ export default function PatientDetailPage() {
     
     switch (activeForm) {
       case 'skin':
-        return <SkinConsultationForm gender={patient.gender} />;
+        return <SkinConsultationForm patient={patient} />;
       case 'dental':
-        return <DentalConsultationForm gender={patient.gender} />;
+        return <DentalConsultationForm patient={patient} />;
       case 'orthodontics':
-        return <OrthodonticsConsultationForm gender={patient.gender} />;
+        return <OrthodonticsConsultationForm patient={patient} />;
       case 'hair':
-        return <HairConsultationForm gender={patient.gender} />;
+        return <HairConsultationForm patient={patient} />;
       default:
         return (
           <div className="text-center py-16 text-muted-foreground">

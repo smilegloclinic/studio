@@ -14,12 +14,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import type { Patient } from "@/lib/types";
 
 interface SkinConsultationFormProps {
-  gender: "Male" | "Female" | "Other";
+  patient: Patient;
 }
 
-export function SkinConsultationForm({ gender }: SkinConsultationFormProps) {
+export function SkinConsultationForm({ patient }: SkinConsultationFormProps) {
   const treatments = [
     "Hydra Facial", "Vampire Facial", "Acne/Acne Scar", "Pigmentation",
     "Melasma", "Botox & Filler", "Body Whitening", "Chemical Peels",
@@ -41,30 +42,30 @@ export function SkinConsultationForm({ gender }: SkinConsultationFormProps) {
             <h3 className="font-semibold text-lg">Medical History</h3>
             <div className="grid md:grid-cols-2 gap-4">
                 <FormRow label="Family Doctor">
-                    <Input placeholder="Doctor's name" />
+                    <Input placeholder="Doctor's name" defaultValue="Dr. Sarah Connor" />
                 </FormRow>
                 <FormRow label="Doctor's Number">
-                    <Input placeholder="Doctor's contact number" />
+                    <Input placeholder="Doctor's contact number" defaultValue="555-987-6543" />
                 </FormRow>
             </div>
             <FormRow label="List of Allergies">
-                <Textarea placeholder="e.g., Penicillin, Aspirin..." />
+                <Textarea placeholder="e.g., Penicillin, Aspirin..." defaultValue={patient.allergies?.join(', ') || "None"} />
             </FormRow>
             <FormRow label="Any Current Medication">
-                <Textarea placeholder="e.g., medication for blood pressure" />
+                <Textarea placeholder="e.g., medication for blood pressure" defaultValue="Multivitamins" />
             </FormRow>
              <div className="grid md:grid-cols-3 gap-4">
                 <FormRow label="Accidents">
-                    <Input placeholder="Any major accidents" />
+                    <Input placeholder="Any major accidents" defaultValue="None" />
                 </FormRow>
                 <FormRow label="Illness">
-                    <Input placeholder="Any chronic illness" />
+                    <Input placeholder="Any chronic illness" defaultValue={patient.medicalHistory?.join(', ') || "None"} />
                 </FormRow>
                 <FormRow label="Operations">
-                    <Input placeholder="Any past surgeries" />
+                    <Input placeholder="Any past surgeries" defaultValue="Tonsillectomy (2010)" />
                 </FormRow>
             </div>
-            {gender === "Female" && (
+            {patient.gender === "Female" && (
               <YesNoQuestion id="is-pregnant" label="If Female, Are You or Might You Be Pregnant?" />
             )}
         </div>
@@ -74,7 +75,7 @@ export function SkinConsultationForm({ gender }: SkinConsultationFormProps) {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {treatments.map((treatment) => (
                     <div key={treatment} className="flex items-center space-x-2">
-                        <Checkbox id={`treatment-${treatment}`} />
+                        <Checkbox id={`treatment-${treatment}`} checked={treatment === 'Acne/Acne Scar' || treatment === 'Chemical Peels'} />
                         <label
                         htmlFor={`treatment-${treatment}`}
                         className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
@@ -90,18 +91,18 @@ export function SkinConsultationForm({ gender }: SkinConsultationFormProps) {
             <h3 className="font-semibold text-lg">Skin History</h3>
             <YesNoQuestion id="face-injury" label="Have There Been Any Injuries to face, mouth or teeth?" />
             <YesNoQuestion id="jaw-pain" label="There ever been pain or clicking around your ears or jaw joint?" />
-            <YesNoQuestion id="dry-skin" label="Do you have Dry Skin?" />
-            <YesNoQuestion id="cosmetologist-consulted" label="Cosmetologist Been Consulted before?" />
+            <YesNoQuestion id="dry-skin" label="Do you have Dry Skin?" checked="yes" />
+            <YesNoQuestion id="cosmetologist-consulted" label="Cosmetologist Been Consulted before?" checked="yes" />
             <YesNoQuestion id="cosmetologist-treatment" label="Any type of Cosmetologist treatment?" />
             <YesNoQuestion id="face-scar" label="Informed of Any Facial Scar or Body Scar?" />
             <FormRow label="In Your words, what don’t you like about your skin?">
-                <Textarea />
+                <Textarea defaultValue="I have persistent acne on my cheeks and some scarring. My skin also feels very dry sometimes." />
             </FormRow>
              <FormRow label="What treatment do you need?">
-                <Textarea />
+                <Textarea defaultValue="Looking for a solution for my acne and the scars it leaves behind."/>
             </FormRow>
              <FormRow label="How did get to know about us?">
-                <Input />
+                <Input defaultValue="Online search / Google" />
             </FormRow>
         </div>
 
@@ -126,10 +127,10 @@ const FormRow = ({ label, children }: { label: string, children: React.ReactNode
     </div>
 );
 
-const YesNoQuestion = ({id, label}: {id: string, label: string}) => (
+const YesNoQuestion = ({id, label, checked = "no"}: {id: string, label: string, checked?: "yes" | "no" }) => (
     <div className="flex items-center justify-between rounded-lg border p-4">
         <Label htmlFor={id}>{label}</Label>
-        <RadioGroup defaultValue="no" className="flex gap-4" id={id}>
+        <RadioGroup defaultValue={checked} className="flex gap-4" id={id}>
             <div className="flex items-center space-x-2">
                 <RadioGroupItem value="yes" id={`${id}-yes`} />
                 <Label htmlFor={`${id}-yes`}>Yes</Label>
