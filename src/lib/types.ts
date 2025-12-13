@@ -93,6 +93,17 @@ export type Invoice = {
   items: { description: string; cost: number }[];
 };
 
+export type Payment = {
+    id: string;
+    patientId: string;
+    patientName: string;
+    invoiceId?: string;
+    amount: number;
+    date: string;
+    method: "Credit Card" | "Debit Card" | "Bank Transfer" | "UPI" | "Cash";
+    status: "Successful" | "Failed" | "Pending";
+};
+
 export type BlogPost = {
   id: string;
   title: string;

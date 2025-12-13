@@ -3,7 +3,7 @@
 
 import { useState, useMemo } from "react";
 import { useParams } from "next/navigation";
-import { patients, invoices as allInvoices } from "@/lib/data";
+import { patients, invoices as allInvoices, payments as allPayments } from "@/lib/data";
 import {
   Card,
   CardContent,
@@ -17,11 +17,12 @@ import { DentalConsultationForm } from "@/components/dashboard/patients/forms/de
 import { OrthodonticsConsultationForm } from "@/components/dashboard/patients/forms/orthodontics-consultation-form";
 import { HairConsultationForm } from "@/components/dashboard/patients/forms/hair-consultation-form";
 import { Button } from "@/components/ui/button";
-import { FilePlus, FileText, Pencil, ScanEye, Receipt, Download, CreditCard } from "lucide-react";
+import { FilePlus, FileText, Pencil, ScanEye, Receipt, Download, CreditCard, History, CheckCircle } from "lucide-react";
 import { format, differenceInYears } from "date-fns";
 import { SelectFormTypeDialog } from "@/components/dashboard/patients/select-form-type-dialog";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type FormType = "skin" | "dental" | "orthodontics" | "hair";
 
@@ -59,6 +60,10 @@ export default function PatientDetailPage() {
     return { totalPaid, totalDue, lastPaymentDate };
   }, [patientInvoices]);
 
+  const patientPayments = useMemo(() => {
+    return allPayments.filter(p => p.patientId === patientId);
+  }, [patientId]);
+
 
   if (!patient) {
     return <div>Patient not found.</div>;
@@ -79,7 +84,7 @@ export default function PatientDetailPage() {
   }
 
   const handleSaveForm = (formType: FormType, data: any) => {
-    if (editingForm !== null) {
+    if (editingForm !== null && editingForm.index !== -1) {
       // We are editing an existing form
       const updatedForms = [...savedForms];
       updatedForms[editingForm.index] = { formType, date: new Date(), data };
@@ -145,6 +150,19 @@ export default function PatientDetailPage() {
         return null;
     }
   }
+
+  const getStatusBadgeVariant = (status: string) => {
+    switch (status) {
+      case "Successful":
+        return "secondary";
+      case "Failed":
+        return "destructive";
+      case "Pending":
+        return "outline";
+      default:
+        return "default";
+    }
+  };
 
 
   return (
@@ -302,6 +320,50 @@ export default function PatientDetailPage() {
             )}
         </CardContent>
        </Card>
+
+       <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Payment History</CardTitle>
+            <CardDescription>A log of all payments made by this patient.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {patientPayments.length > 0 ? (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Payment ID</TableHead>
+                    <TableHead>Invoice ID</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Method</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {patientPayments.map((payment) => (
+                    <TableRow key={payment.id}>
+                      <TableCell className="font-medium font-mono text-xs">{payment.id.toUpperCase()}</TableCell>
+                      <TableCell className="font-mono text-xs">{payment.invoiceId?.toUpperCase()}</TableCell>
+                      <TableCell>₹{payment.amount.toFixed(2)}</TableCell>
+                      <TableCell>{format(new Date(payment.date), "PPP")}</TableCell>
+                      <TableCell>{payment.method}</TableCell>
+                      <TableCell>
+                        <Badge variant={getStatusBadgeVariant(payment.status)}>
+                          {payment.status}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
+                <div className="text-center py-12 text-muted-foreground">
+                    <CheckCircle className="h-8 w-8 mx-auto mb-2 text-green-500" />
+                    <p>No payment history found for this patient.</p>
+                </div>
+            )}
+          </CardContent>
+        </Card>
     </div>
     <SelectFormTypeDialog
         isOpen={isSelectFormOpen}

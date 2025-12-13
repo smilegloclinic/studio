@@ -1,5 +1,5 @@
 
-import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead, Medicine, InventoryStats, Prescription } from "@/lib/types";
+import { Clinic, User, Patient, Appointment, Invoice, BlogPost, Lead, Medicine, InventoryStats, Prescription, Payment } from "@/lib/types";
 import { getPlaceholderImage } from "./placeholder-images";
 
 export const clinics: Clinic[] = [
@@ -112,6 +112,14 @@ export const invoices: Invoice[] = [
   
   // Clinic 3 Invoices
   { id: "inv-1", clinicId: "clinic-3", patientId: "patient-4", patientName: "Emily Davis", amount: 350.00, date: "2024-07-25", status: "Paid", items: [{ description: "Hair Treatment Session", cost: 350.00 }] },
+];
+
+export const payments: Payment[] = [
+  { id: "pay_1", patientId: "patient-1", patientName: "John Doe", invoiceId: "inv-001", amount: 500.00, date: "2024-07-20", method: "Credit Card", status: "Successful" },
+  { id: "pay_2", patientId: "patient-2", patientName: "Jane Smith", invoiceId: "inv-002", amount: 1200.00, date: "2024-07-19", method: "UPI", status: "Successful" },
+  { id: "pay_3", patientId: "patient-3", patientName: "Michael Johnson", invoiceId: "inv-003", amount: 300.00, date: "2024-07-18", method: "Bank Transfer", status: "Failed" },
+  { id: "pay_4", patientId: "patient-4", patientName: "Emily Davis", invoiceId: "inv-004", amount: 850.00, date: "2024-07-17", method: "Debit Card", status: "Successful" },
+  { id: "pay_5", patientId: "patient-1", patientName: "David Lee", invoiceId: "inv-005", amount: 250.00, date: "2024-07-16", method: "Cash", status: "Successful" },
 ];
 
 export const leads: Lead[] = [
