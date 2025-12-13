@@ -38,7 +38,7 @@ export function Header() {
   return (
     <header className={cn(
         "sticky top-0 z-50 px-4 lg:px-6 h-16 flex items-center transition-colors duration-300",
-        scrolled ? "bg-gray-800 text-white shadow-lg" : "bg-background shadow-sm"
+        scrolled ? "bg-card shadow-lg" : "bg-background shadow-sm"
     )}>
       <Link href="/" className="flex items-center justify-center">
         <Image
@@ -47,7 +47,7 @@ export function Header() {
           width={40}
           height={40}
           data-ai-hint={logoImage.imageHint}
-          className="h-8 w-8 object-contain"
+          className="h-8 w-auto object-contain"
         />
         <span className="ml-2 text-xl font-bold font-headline">ClinicFlow</span>
       </Link>
@@ -59,7 +59,7 @@ export function Header() {
                 href={link.href}
                 className={cn(
                 "text-sm font-medium hover:underline underline-offset-4",
-                pathname.startsWith(link.href) ? (scrolled ? "text-white underline" : "text-primary") : (scrolled ? "text-gray-300 hover:text-white" : "text-foreground")
+                pathname.startsWith(link.href) ? "text-primary" : "text-foreground"
                 )}
             >
                 {link.label}
@@ -68,13 +68,13 @@ export function Header() {
         </nav>
       </div>
       <nav className="flex items-center gap-4 sm:gap-6">
-        <Button variant={scrolled ? 'outline' : 'outline'} asChild className={cn(scrolled && "text-white border-white hover:bg-white hover:text-gray-800")}>
+        <Button variant={'outline'} asChild>
           <a href="https://wa.me/1234567890" target="_blank" rel="noopener noreferrer">
             <MessageCircle className="mr-2 h-4 w-4" />
             Send WhatsApp
           </a>
         </Button>
-        <Button asChild variant={scrolled ? 'secondary' : 'default'}>
+        <Button asChild>
           <Link href="/login">Login</Link>
         </Button>
       </nav>
