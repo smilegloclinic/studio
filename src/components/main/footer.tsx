@@ -25,10 +25,10 @@ export function Footer() {
                 <Image
                   src={logoImage.imageUrl}
                   alt={logoImage.description}
-                  width={40}
+                  width={160}
                   height={40}
                   data-ai-hint={logoImage.imageHint}
-                  className="h-8 w-auto object-contain"
+                  className="h-10 w-auto object-contain"
                 />
                 <span className="text-2xl font-bold font-headline">ClinicFlow</span>
             </Link>

@@ -37,17 +37,17 @@ export function Header() {
 
   return (
     <header className={cn(
-        "sticky top-0 z-50 px-4 lg:px-6 h-16 flex items-center transition-colors duration-300",
+        "sticky top-0 z-50 px-4 lg:px-6 h-20 flex items-center transition-colors duration-300",
         scrolled ? "bg-card shadow-lg" : "bg-background shadow-sm"
     )}>
       <Link href="/" className="flex items-center justify-center">
         <Image
           src={logoImage.imageUrl}
           alt={logoImage.description}
-          width={40}
+          width={160}
           height={40}
           data-ai-hint={logoImage.imageHint}
-          className="h-8 w-auto object-contain"
+          className="h-10 w-auto object-contain"
         />
         <span className="ml-2 text-xl font-bold font-headline">ClinicFlow</span>
       </Link>
