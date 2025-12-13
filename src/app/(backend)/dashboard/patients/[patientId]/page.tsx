@@ -27,6 +27,7 @@ type FormType = "skin" | "dental" | "orthodontics" | "hair";
 interface SavedForm {
   formType: FormType;
   date: Date;
+  data: any; // Store form data
 }
 
 export default function PatientDetailPage() {
@@ -58,13 +59,19 @@ export default function PatientDetailPage() {
   }
 
   const handleSaveForm = (formType: FormType, data: any) => {
-    setSavedForms(prev => [...prev, { formType, date: new Date() }]);
+    setSavedForms(prev => [...prev, { formType, date: new Date(), data }]);
     toast({
       title: "Form Saved",
       description: "The consultation form has been saved successfully.",
     });
     setActiveForm(null);
   };
+  
+  const handleViewForm = (form: SavedForm) => {
+    // Here you would typically load the form with 'form.data'
+    // For this prototype, we'll just show the correct form type.
+    setActiveForm(form.formType);
+  }
 
   const handleCancel = () => {
     setActiveForm(null);
@@ -72,6 +79,9 @@ export default function PatientDetailPage() {
 
   const renderActiveForm = () => {
     if (!patient || !activeForm) return null;
+    
+    // In a real app, you'd pass the specific saved data to the form.
+    // For now, we just pass the patient object.
     
     switch (activeForm) {
       case 'skin':
@@ -194,7 +204,7 @@ export default function PatientDetailPage() {
                                 <p className="text-sm text-muted-foreground">Saved on {format(form.date, 'PPP p')}</p>
                             </div>
                         </div>
-                        <Button variant="outline" size="sm">View Form</Button>
+                        <Button variant="outline" size="sm" onClick={() => handleViewForm(form)}>View Form</Button>
                     </div>
                   ))}
                 </div>
