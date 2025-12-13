@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useMemo, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -13,6 +14,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { CalendarIcon, Wand2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { format, addDays } from "date-fns";
 import type { Patient } from "@/lib/types";
 import { MultiSelectService } from "./multi-select-service";
 import { services } from "@/lib/services";
@@ -23,7 +30,58 @@ interface OrthodonticsConsultationFormProps {
     onCancel: () => void;
 }
 
+interface EmiInstallment {
+  date: Date;
+  amount: number;
+  balance: number;
+}
+
 export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: OrthodonticsConsultationFormProps) {
+  const [totalCost, setTotalCost] = useState(0);
+  const [initialDeposit, setInitialDeposit] = useState(5000);
+  const [numberOfEmis, setNumberOfEmis] = useState(12);
+  const [nextSittingDate, setNextSittingDate] = useState<Date | undefined>(new Date());
+  const [emiSchedule, setEmiSchedule] = useState<EmiInstallment[]>([]);
+
+  const handleServiceChange = (selected: { id: string; price: number }[]) => {
+    const total = selected.reduce((sum, s) => sum + s.price, 0);
+    setTotalCost(total);
+  };
+  
+  useEffect(() => {
+    // Set initial total cost when component mounts
+    const initialServices = services.filter(s => ['dental-004'].includes(s.id));
+    const initialCost = initialServices.reduce((sum, s) => sum + s.price, 0);
+    setTotalCost(initialCost);
+  }, []);
+
+  const generateSchedule = () => {
+    if (!nextSittingDate || totalCost <= 0 || initialDeposit >= totalCost || numberOfEmis <= 0) {
+      setEmiSchedule([]);
+      return;
+    }
+
+    const remainingAmount = totalCost - initialDeposit;
+    const emiAmount = remainingAmount / numberOfEmis;
+    const schedule: EmiInstallment[] = [];
+    let currentDate = nextSittingDate;
+    let currentBalance = remainingAmount;
+
+    for (let i = 0; i < numberOfEmis; i++) {
+      currentBalance -= emiAmount;
+      schedule.push({
+        date: currentDate,
+        amount: emiAmount,
+        balance: currentBalance < 0.01 ? 0 : currentBalance, // Handle floating point inaccuracies
+      });
+      currentDate = addDays(currentDate, 20);
+    }
+    setEmiSchedule(schedule);
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
+  };
 
   return (
     <Card className="border-dashed">
@@ -71,6 +129,7 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
             <MultiSelectService
               availableServices={services.filter(s => s.department === 'Orthodontics')}
               initialSelectedServices={['dental-004']}
+              onChange={handleServiceChange}
             />
         </div>
 
@@ -84,25 +143,67 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
             </FormRow>
         </div>
 
-        <div className="space-y-4">
-            <h3 className="font-semibold text-lg">Treatment Finance</h3>
-            <YesNoQuestion id="emi-option-ortho" label="Do you want to take finance for your treatment?" checked="yes" />
-            <div className="rounded-lg border p-4">
-                <Label>Expectation For Treatment Price?</Label>
-                <RadioGroup defaultValue="above-60k" className="flex flex-col sm:flex-row gap-4 mt-2">
-                    <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="15k-20k" id="price-1" />
-                        <Label htmlFor="price-1">15K - 20K</Label>
+        <div className="space-y-6">
+            <h3 className="font-semibold text-lg">Treatment Finance & EMI Schedule</h3>
+            <div className="rounded-lg border p-4 space-y-4 bg-muted/20">
+                <YesNoQuestion id="emi-option-ortho" label="Do you want to take finance for your treatment?" checked="yes" />
+                <div className="grid md:grid-cols-3 gap-4">
+                    <FormRow label="Total Amount">
+                        <Input type="number" value={totalCost} readOnly className="font-bold" />
+                    </FormRow>
+                    <FormRow label="Initial Deposit">
+                        <Input type="number" value={initialDeposit} onChange={e => setInitialDeposit(parseFloat(e.target.value) || 0)} />
+                    </FormRow>
+                     <FormRow label="Number of EMIs">
+                        <Input type="number" value={numberOfEmis} onChange={e => setNumberOfEmis(parseInt(e.target.value) || 0)} />
+                    </FormRow>
+                </div>
+                 <div className="grid md:grid-cols-2 gap-4 items-end">
+                    <FormRow label="Next Sitting Date">
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant={"outline"}
+                                    className={cn("w-full justify-start text-left font-normal", !nextSittingDate && "text-muted-foreground")}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {nextSittingDate ? format(nextSittingDate, "PPP") : <span>Pick a date</span>}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                                <Calendar mode="single" selected={nextSittingDate} onSelect={setNextSittingDate} initialFocus />
+                            </PopoverContent>
+                        </Popover>
+                    </FormRow>
+                    <Button onClick={generateSchedule}><Wand2 className="mr-2 h-4 w-4" /> Generate EMI Schedule</Button>
+                </div>
+                {emiSchedule.length > 0 && (
+                    <div className="pt-4">
+                        <h4 className="font-medium mb-2">Generated EMI & Appointment Schedule</h4>
+                        <div className="border rounded-lg overflow-auto max-h-64">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Sitting</TableHead>
+                                        <TableHead>Date</TableHead>
+                                        <TableHead>EMI Amount</TableHead>
+                                        <TableHead>Balance Due</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {emiSchedule.map((installment, index) => (
+                                        <TableRow key={index}>
+                                            <TableCell className="font-medium">{index + 1}</TableCell>
+                                            <TableCell>{format(installment.date, "PPP")}</TableCell>
+                                            <TableCell>{formatCurrency(installment.amount)}</TableCell>
+                                            <TableCell>{formatCurrency(installment.balance)}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="30k-60k" id="price-2" />
-                        <Label htmlFor="price-2">30K - 60K</Label>
-                    </div>
-                     <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="above-60k" id="price-3" />
-                        <Label htmlFor="price-3">Above 60K</Label>
-                    </div>
-                </RadioGroup>
+                )}
             </div>
         </div>
         
