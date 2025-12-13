@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useParams } from "next/navigation";
-import { patients } from "@/lib/data";
+import { patients, invoices as allInvoices } from "@/lib/data";
 import {
   Card,
   CardContent,
@@ -17,10 +17,11 @@ import { DentalConsultationForm } from "@/components/dashboard/patients/forms/de
 import { OrthodonticsConsultationForm } from "@/components/dashboard/patients/forms/orthodontics-consultation-form";
 import { HairConsultationForm } from "@/components/dashboard/patients/forms/hair-consultation-form";
 import { Button } from "@/components/ui/button";
-import { FilePlus, FileText, Pencil, ScanEye } from "lucide-react";
+import { FilePlus, FileText, Pencil, ScanEye, Receipt, Download, CreditCard } from "lucide-react";
 import { format, differenceInYears } from "date-fns";
 import { SelectFormTypeDialog } from "@/components/dashboard/patients/select-form-type-dialog";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 type FormType = "skin" | "dental" | "orthodontics" | "hair";
 
@@ -40,6 +41,23 @@ export default function PatientDetailPage() {
   const [activeForm, setActiveForm] = useState<FormType | null>(null);
   const [savedForms, setSavedForms] = useState<SavedForm[]>([]);
   const [editingForm, setEditingForm] = useState<{form: SavedForm, index: number} | null>(null);
+
+  const patientInvoices = useMemo(() => {
+    return allInvoices.filter(i => i.patientId === patientId);
+  }, [patientId]);
+  
+  const paymentStats = useMemo(() => {
+    const paidInvoices = patientInvoices.filter(i => i.status === "Paid");
+    const pendingInvoices = patientInvoices.filter(i => i.status !== "Paid");
+
+    const totalPaid = paidInvoices.reduce((sum, inv) => sum + inv.amount, 0);
+    const totalDue = pendingInvoices.reduce((sum, inv) => sum + inv.amount, 0);
+    
+    const lastPayment = paidInvoices.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+    const lastPaymentDate = lastPayment ? format(new Date(lastPayment.date), "PPP") : "No payments yet";
+
+    return { totalPaid, totalDue, lastPaymentDate };
+  }, [patientInvoices]);
 
 
   if (!patient) {
@@ -84,7 +102,7 @@ export default function PatientDetailPage() {
   };
   
   const handleViewForm = (form: SavedForm) => {
-    setEditingForm(null); // Ensure we're in view mode, not edit mode
+    setEditingForm({form, index: -1}); // Using index -1 to signify view-only mode
     setActiveForm(form.formType);
   }
   
@@ -111,7 +129,7 @@ export default function PatientDetailPage() {
   const renderActiveForm = () => {
     if (!patient || !activeForm) return null;
     
-    // If editing, pass the specific saved data, otherwise pass the patient object.
+    const isReadOnly = editingForm?.index === -1;
     const formData = editingForm ? editingForm.form.data : patient;
     
     switch (activeForm) {
@@ -206,12 +224,41 @@ export default function PatientDetailPage() {
                     <InfoItem label="Medical History" value={patient.medicalHistory?.join(', ') || 'None recorded'} />
                 </CardContent>
             </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Payment Details</CardTitle>
+                    <CardDescription>An overview of the patient's billing status.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <p className="text-sm text-muted-foreground">Total Paid</p>
+                            <p className="text-xl font-bold text-green-600">₹{paymentStats.totalPaid.toFixed(2)}</p>
+                        </div>
+                        <div>
+                            <p className="text-sm text-muted-foreground">Total Due</p>
+                            <p className="text-xl font-bold text-red-600">₹{paymentStats.totalDue.toFixed(2)}</p>
+                        </div>
+                        <div>
+                            <p className="text-sm text-muted-foreground">Last Payment</p>
+                            <p className="text-md font-semibold">{paymentStats.lastPaymentDate}</p>
+                        </div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
+                        <Button className="flex-1"><CreditCard className="mr-2 h-4 w-4"/> Make a Payment</Button>
+                        <Button variant="outline" className="flex-1"><Download className="mr-2 h-4 w-4"/> Download Invoice</Button>
+                        <Button variant="outline" className="flex-1" asChild><Link href="/dashboard/billing"><Receipt className="mr-2 h-4 w-4"/>View Invoices</Link></Button>
+                    </div>
+                </CardContent>
+            </Card>
+
          </div>
       </div>
       
        <Card>
         <CardHeader>
-            <CardTitle>Consultation Forms & Notes</CardTitle>
+            <CardTitle>Consultation Forms &amp; Notes</CardTitle>
             <CardDescription>Create and view consultation forms for this patient.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -220,7 +267,7 @@ export default function PatientDetailPage() {
                 <div className="mb-6 p-4 rounded-lg bg-muted/50 border">
                     <h3 className="text-md font-semibold flex items-center gap-2">
                         <ScanEye className="h-5 w-5 text-primary" />
-                        {editingForm ? 'Editing' : 'Creating New'}: {getFormDisplayName(activeForm)}
+                        {editingForm?.index === -1 ? 'Now Viewing' : (editingForm ? 'Editing' : 'Creating New')}: {getFormDisplayName(activeForm)}
                     </h3>
                 </div>
                 {renderActiveForm()}
