@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
-import { useParams } from "next/navigation";
-import { patients, invoices as allInvoices, payments as allPayments } from "@/lib/data";
+import { useState, useMemo, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { patients as initialPatients, invoices as allInvoices, payments as allPayments } from "@/lib/data";
 import {
   Card,
   CardContent,
@@ -17,12 +17,14 @@ import { DentalConsultationForm } from "@/components/dashboard/patients/forms/de
 import { OrthodonticsConsultationForm } from "@/components/dashboard/patients/forms/orthodontics-consultation-form";
 import { HairConsultationForm } from "@/components/dashboard/patients/forms/hair-consultation-form";
 import { Button } from "@/components/ui/button";
-import { FilePlus, FileText, Pencil, ScanEye, Receipt, Download, CreditCard, History, CheckCircle } from "lucide-react";
+import { FilePlus, FileText, Pencil, ScanEye, Receipt, Download, CreditCard, History, CheckCircle, Loader2 } from "lucide-react";
 import { format, differenceInYears } from "date-fns";
 import { SelectFormTypeDialog } from "@/components/dashboard/patients/select-form-type-dialog";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { AddPatientForm } from "@/components/dashboard/patients/add-patient-form";
+import type { Patient } from "@/lib/types";
 
 type FormType = "skin" | "dental" | "orthodontics" | "hair";
 
@@ -34,14 +36,41 @@ interface SavedForm {
 
 export default function PatientDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const { toast } = useToast();
   const patientId = params.patientId as string;
-  const patient = patients.find((p) => p.id === patientId);
+
+  const [patient, setPatient] = useState<Patient | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [isSelectFormOpen, setIsSelectFormOpen] = useState(false);
   const [activeForm, setActiveForm] = useState<FormType | null>(null);
   const [savedForms, setSavedForms] = useState<SavedForm[]>([]);
   const [editingForm, setEditingForm] = useState<{form: SavedForm, index: number} | null>(null);
+  const [isEditPatientModalOpen, setIsEditPatientModalOpen] = useState(false);
+
+  const fetchPatient = async () => {
+    if (!patientId) return;
+    setIsLoading(true);
+    try {
+      const response = await fetch(`/api/patients/${patientId}`);
+      const result = await response.json();
+      if (result.success) {
+        setPatient(result.data);
+      } else {
+        toast({ title: "Error", description: "Failed to fetch patient data.", variant: "destructive" });
+        setPatient(null);
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "An error occurred while fetching patient data.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPatient();
+  }, [patientId]);
 
   const patientInvoices = useMemo(() => {
     return allInvoices.filter(i => i.patientId === patientId);
@@ -67,9 +96,22 @@ export default function PatientDetailPage() {
     return allPayments.filter(p => p.patientId === patientId);
   }, [patientId]);
 
+  if (isLoading) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
 
   if (!patient) {
-    return <div>Patient not found.</div>;
+    return (
+      <div className="text-center">
+        <h2 className="text-2xl font-bold">Patient not found.</h2>
+        <p className="text-muted-foreground">The requested patient could not be loaded.</p>
+        <Button onClick={() => router.push('/dashboard/patients')} className="mt-4">Go to Patients List</Button>
+      </div>
+    );
   }
 
   const getAge = (dob: string) => {
@@ -85,6 +127,26 @@ export default function PatientDetailPage() {
     setActiveForm(formType);
     setIsSelectFormOpen(false);
   }
+
+  const handleSavePatient = async (patientData: Partial<Patient>) => {
+    try {
+      const response = await fetch(`/api/patients/${patientId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patientData),
+      });
+      const result = await response.json();
+      if (result.success) {
+        toast({ title: "Patient Updated", description: "Patient information has been saved successfully." });
+        fetchPatient(); // Refetch data to show updates
+        setIsEditPatientModalOpen(false);
+      } else {
+        toast({ title: "Error", description: `Failed to update patient: ${result.error}`, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "An error occurred while updating the patient.", variant: "destructive" });
+    }
+  };
 
   const handleSaveForm = (formType: FormType, data: any) => {
     if (editingForm !== null && editingForm.index !== -1) {
@@ -171,13 +233,19 @@ export default function PatientDetailPage() {
   return (
     <>
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">
-          Patient Details
-        </h1>
-        <p className="text-muted-foreground">
-          Complete patient information and medical records for {patient.name}
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+            <h1 className="text-3xl font-bold tracking-tight font-headline">
+            Patient Details
+            </h1>
+            <p className="text-muted-foreground">
+            Complete patient information and medical records for {patient.name}
+            </p>
+        </div>
+        <Button onClick={() => setIsEditPatientModalOpen(true)}>
+            <Pencil className="mr-2 h-4 w-4" />
+            Edit Patient
+        </Button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -377,6 +445,12 @@ export default function PatientDetailPage() {
         setIsOpen={setIsSelectFormOpen}
         onFormSelect={handleFormSelect}
     />
+    <AddPatientForm 
+        isOpen={isEditPatientModalOpen} 
+        setIsOpen={setIsEditPatientModalOpen}
+        onSave={handleSavePatient}
+        patient={patient}
+      />
     </>
   );
 }

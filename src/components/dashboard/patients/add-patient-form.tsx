@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/select";
 import type { Patient } from "@/lib/types";
 import { useEffect } from "react";
+import { format, parse } from "date-fns";
 
 const patientSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -42,8 +43,8 @@ const patientSchema = z.object({
   insurance: z.string().min(1, "Insurance provider is required"),
   bloodGroup: z.string().optional(),
   status: z.enum(['active', 'inactive']).default('active'),
-  medicalHistory: z.array(z.string()).default([]),
-  treatmentNotes: z.array(z.object({ date: z.string(), note: z.string(), doctor: z.string() })).default([]),
+  medicalHistory: z.array(z.string()).optional(),
+  treatmentNotes: z.array(z.object({ date: z.string(), note: z.string(), doctor: z.string() })).optional(),
 });
 
 type PatientFormValues = z.infer<typeof patientSchema>;
@@ -51,45 +52,62 @@ type PatientFormValues = z.infer<typeof patientSchema>;
 interface AddPatientFormProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  onSave: (data: PatientFormValues) => void;
-  patient?: Patient;
+  onSave: (data: Partial<PatientFormValues>) => void;
+  patient?: Patient | null;
 }
 
 export function AddPatientForm({ isOpen, setIsOpen, onSave, patient }: AddPatientFormProps) {
   const isEditMode = !!patient;
 
+  const getFormattedDob = (dob: string | undefined) => {
+    if (!dob) return "";
+    try {
+      // Handles both 'yyyy-MM-dd' and full ISO strings
+      return format(new Date(dob), "yyyy-MM-dd");
+    } catch {
+      return "";
+    }
+  };
+
   const form = useForm<PatientFormValues>({
     resolver: zodResolver(patientSchema),
-    defaultValues: isEditMode ? patient : {
-        name: "",
-        email: "",
-        phone: "",
-        dob: "",
-        gender: "Male",
-        address: "",
-        insurance: "",
-        bloodGroup: "",
-        status: "active",
-        medicalHistory: [],
-        treatmentNotes: [],
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      dob: "",
+      gender: "Male",
+      address: "",
+      insurance: "",
+      bloodGroup: "",
+      status: "active",
     }
   });
 
   useEffect(() => {
     if (isOpen) {
-      form.reset(isEditMode ? patient : {
-        name: "",
-        email: "",
-        phone: "",
-        dob: "",
-        gender: "Male",
-        address: "",
-        insurance: "",
-        bloodGroup: "",
-        status: "active",
-        medicalHistory: [],
-        treatmentNotes: [],
-      });
+      if (isEditMode && patient) {
+        form.reset({
+          ...patient,
+          dob: getFormattedDob(patient.dob),
+          medicalHistory: patient.medicalHistory || [],
+          treatmentNotes: patient.treatmentNotes || [],
+        });
+      } else {
+        form.reset({
+            name: "",
+            email: "",
+            phone: "",
+            dob: "",
+            gender: "Male",
+            address: "",
+            insurance: "",
+            bloodGroup: "",
+            status: "active",
+            medicalHistory: [],
+            treatmentNotes: [],
+        });
+      }
     }
   }, [isOpen, isEditMode, patient, form]);
 
