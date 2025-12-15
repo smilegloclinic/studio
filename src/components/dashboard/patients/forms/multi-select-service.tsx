@@ -14,12 +14,10 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import type { Service } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
@@ -37,7 +35,6 @@ export function MultiSelectService({
 }: MultiSelectServiceProps) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
-  const [search, setSearch] = React.useState("");
   const [allServices, setAllServices] = React.useState<Service[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [selectedServices, setSelectedServices] = React.useState<Map<string, { price: number; name: string }>>(
@@ -45,10 +42,8 @@ export function MultiSelectService({
   );
   
   const availableServices = React.useMemo(() => {
-    return allServices
-      .filter(s => s.category === category)
-      .filter(s => s.name.toLowerCase().includes(search.toLowerCase()));
-  }, [allServices, category, search]);
+    return allServices.filter(s => s.category === category);
+  }, [allServices, category]);
 
   React.useEffect(() => {
     const fetchServices = async () => {
@@ -72,7 +67,7 @@ export function MultiSelectService({
   
 
   React.useEffect(() => {
-    if (allServices.length > 0) {
+    if (allServices.length > 0 && initialSelectedServices.length > 0) {
         const initialMap = new Map();
         initialSelectedServices.forEach(id => {
         const service = allServices.find(s => s.id === id);
@@ -132,8 +127,8 @@ export function MultiSelectService({
 
   return (
     <div className="space-y-4">
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
           <Button
             variant="outline"
             role="combobox"
@@ -151,21 +146,17 @@ export function MultiSelectService({
             </div>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
-        </DialogTrigger>
-        <DialogContent className="p-0">
-          <Command shouldFilter={false}>
-            <CommandInput 
-              placeholder="Search services..." 
-              value={search}
-              onValueChange={setSearch}
-            />
+        </PopoverTrigger>
+        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+          <Command>
+            <CommandInput placeholder="Search services..." />
             <CommandList>
               <CommandEmpty>No service found.</CommandEmpty>
               <CommandGroup>
                 {availableServices.map((service) => (
                   <CommandItem
                     key={service.id}
-                    value={service.id} 
+                    value={service.name} 
                     onSelect={() => handleSelect(service.id)}
                   >
                     <Check
@@ -181,8 +172,8 @@ export function MultiSelectService({
               </CommandGroup>
             </CommandList>
           </Command>
-        </DialogContent>
-      </Dialog>
+        </PopoverContent>
+      </Popover>
 
       {selectedServices.size > 0 && (
         <div className="space-y-3 rounded-lg border p-4">
@@ -213,4 +204,3 @@ export function MultiSelectService({
     </div>
   );
 }
-
