@@ -35,7 +35,7 @@ export function MultiSelectService({
 }: MultiSelectServiceProps) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = React.useState("");
   const [allServices, setAllServices] = React.useState<Service[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [selectedServices, setSelectedServices] = React.useState<Map<string, { price: number; name: string }>>(
@@ -86,8 +86,6 @@ export function MultiSelectService({
     const service = allServices.find(s => s.id === serviceId);
     if (!service) return;
 
-    setOpen(false);
-    setSearch('');
     const newMap = new Map(selectedServices);
     if (newMap.has(service.id)) {
       newMap.delete(service.id);
@@ -100,6 +98,8 @@ export function MultiSelectService({
       const output = Array.from(newMap.entries()).map(([id, { price }]) => ({ id, price }));
       onChange(output);
     }
+    // Do not close popover on select to allow multiple selections
+    setSearch(""); // Reset search after selection
   };
   
   const handleRemove = (id: string) => {
@@ -165,7 +165,7 @@ export function MultiSelectService({
                 {availableServices.map((service) => (
                   <CommandItem
                     key={service.id}
-                    value={service.name}
+                    value={service.id} // Use unique ID for value
                     onSelect={() => handleSelect(service.id)}
                   >
                     <Check
