@@ -10,8 +10,13 @@ export async function GET() {
   try {
     const count = await Patient.countDocuments();
     if (count === 0) {
-      // Seed the database if it's empty
-      await Patient.insertMany(initialPatients);
+      // Seed the database only if it's empty
+      await Patient.insertMany(initialPatients).catch(error => {
+        // Ignore duplicate key errors during seeding, in case of a race condition.
+        if (error.code !== 11000) {
+          throw error;
+        }
+      });
     }
     const patients = await Patient.find({});
     return NextResponse.json({ success: true, data: patients });
