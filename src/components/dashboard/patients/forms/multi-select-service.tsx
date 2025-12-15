@@ -14,10 +14,12 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { Service } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
@@ -98,7 +100,6 @@ export function MultiSelectService({
       const output = Array.from(newMap.entries()).map(([id, { price }]) => ({ id, price }));
       onChange(output);
     }
-    setSearch(""); // Reset search after selection
   };
   
   const handleRemove = (id: string) => {
@@ -131,8 +132,8 @@ export function MultiSelectService({
 
   return (
     <div className="space-y-4">
-      <Popover open={open} onOpenChange={setOpen} modal={true}>
-        <PopoverTrigger asChild>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
           <Button
             variant="outline"
             role="combobox"
@@ -150,8 +151,8 @@ export function MultiSelectService({
             </div>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+        </DialogTrigger>
+        <DialogContent className="p-0">
           <Command shouldFilter={false}>
             <CommandInput 
               placeholder="Search services..." 
@@ -180,8 +181,8 @@ export function MultiSelectService({
               </CommandGroup>
             </CommandList>
           </Command>
-        </PopoverContent>
-      </Popover>
+        </DialogContent>
+      </Dialog>
 
       {selectedServices.size > 0 && (
         <div className="space-y-3 rounded-lg border p-4">
@@ -212,3 +213,4 @@ export function MultiSelectService({
     </div>
   );
 }
+
