@@ -54,7 +54,7 @@ const PatientSchema: Schema<IPatient> = new Schema({
   allergies: { type: [String] },
   status: { type: String, enum: ['active', 'inactive'] },
 }, {
-  collection: 'patients'
+  collection: 'patients_v2' // Changed collection name to bypass stale index
 });
 
 const Patient: Model<IPatient> = models.Patient || mongoose.model<IPatient>('Patient', PatientSchema);
