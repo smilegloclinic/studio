@@ -17,7 +17,7 @@ export const users: User[] = [
   { id: "user-6", name: "Dr. Ben Carter", email: "ben.carter@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-6", accessibleClinics: ["clinic-3"] },
   { id: "user-7", name: "Priya Sharma", email: "priya.sharma@example.com", role: "Patient", avatarUrl: "https://i.pravatar.cc/150?u=patient-1", accessibleClinics: [] },
   { id: "user-8", name: "Dr. Reina Mueller", email: "reina.m@clinic.com", role: "Doctor", avatarUrl: "https://i.pravatar.cc/150?u=user-8", accessibleClinics: ["clinic-1"] },
-  { id: "user-9", name: "Joan Ruecker", email: "joan.r@clinic.com", role: "Receptionist", avatarUrl: "https://i.pravatar.cc/150?u=user-9", accessibleClinics: ["clinic-1"] },
+  { id: "user-9", name: "Joan Ruecker", email: "joan.r@clinic.com", role: "Receptionist", avatarUrl: "https://i.pravatar.cc/150?u=user-9", accessibleClinics: ["clinic-1", "clinic-2"] },
   { id: "user-10", name: "Jermaine Bogisich", email: "jermaine.b@clinic.com", role: "Receptionist", avatarUrl: "https://i.pravatar.cc/150?u=user-10", accessibleClinics: ["clinic-1", "clinic-2"]},
 ];
 
@@ -254,11 +254,11 @@ export const invoices: Invoice[] = [
 ];
 
 export const payments: Payment[] = [
-  { id: "pay_1", patientId: "patient-1", patientName: "Aarav Sharma", invoiceId: "inv-001", amount: 500.00, date: "2024-07-20", method: "Credit Card", status: "Successful" },
-  { id: "pay_2", patientId: "patient-2", patientName: "Diya Patel", invoiceId: "inv-002", amount: 1200.00, date: "2024-07-19", method: "UPI", status: "Successful" },
-  { id: "pay_3", patientId: "patient-3", patientName: "Vihaan Singh", invoiceId: "inv-003", amount: 300.00, date: "2024-07-18", method: "Bank Transfer", status: "Failed" },
-  { id: "pay_4", patientId: "patient-4", patientName: "Ananya Gupta", invoiceId: "inv-004", amount: 850.00, date: "2024-07-17", method: "Debit Card", status: "Successful" },
-  { id: "pay_5", patientId: "patient-1", patientName: "Aarav Sharma", invoiceId: "inv-005", amount: 250.00, date: "2024-07-16", method: "Cash", status: "Successful" },
+  { id: "pay_1", clinicId: "clinic-1", patientId: "patient-1", patientName: "Aarav Sharma", invoiceId: "inv-001", amount: 500.00, date: "2024-07-20", method: "Credit Card", status: "Successful" },
+  { id: "pay_2", clinicId: "clinic-2", patientId: "patient-2", patientName: "Diya Patel", invoiceId: "inv-002", amount: 1200.00, date: "2024-07-19", method: "UPI", status: "Successful" },
+  { id: "pay_3", clinicId: "clinic-1", patientId: "patient-3", patientName: "Vihaan Singh", invoiceId: "inv-003", amount: 300.00, date: "2024-07-18", method: "Bank Transfer", status: "Failed" },
+  { id: "pay_4", clinicId: "clinic-3", patientId: "patient-4", patientName: "Ananya Gupta", invoiceId: "inv-004", amount: 850.00, date: "2024-07-17", method: "Debit Card", status: "Successful" },
+  { id: "pay_5", clinicId: "clinic-1", patientId: "patient-1", patientName: "Aarav Sharma", invoiceId: "inv-005", amount: 250.00, date: "2024-07-16", method: "Cash", status: "Successful" },
 ];
 
 export const leads: Lead[] = [
@@ -292,13 +292,13 @@ export const blogPosts: BlogPost[] = [
 ];
 
 export const inventory: Medicine[] = [
-  { id: 'item-1', name: 'Paracetamol 500mg', category: 'Analgesics', manufacturer: 'Pharma Co', batchNumber: 'PC500-001', expiryDate: new Date('2025-12-31'), quantity: 150, unitPrice: 0.5, supplier: 'MedSupply Inc.', lowStockAlert: 50 },
-  { id: 'item-2', name: 'Amoxicillin 250mg', category: 'Antibiotics', manufacturer: 'HealthWell', batchNumber: 'AMX250-002', expiryDate: new Date('2026-06-30'), quantity: 40, unitPrice: 1.2, supplier: 'Global Pharma', lowStockAlert: 20 },
-  { id: 'item-3', name: 'Ibuprofen 200mg', category: 'Analgesics', manufacturer: 'Pharma Co', batchNumber: 'IBU200-003', expiryDate: new Date('2024-10-31'), quantity: 80, unitPrice: 0.8, supplier: 'MedSupply Inc.', lowStockAlert: 30 },
-  { id: 'item-4', name: 'Saline Solution 1L', category: 'IV Fluids', manufacturer: 'HealthWell', batchNumber: 'SAL1L-004', expiryDate: new Date('2027-01-31'), quantity: 120, unitPrice: 2.5, supplier: 'Global Pharma', lowStockAlert: 25 },
-  { id: 'item-5', name: 'Gauze Pads (Sterile)', category: 'Disposables', manufacturer: 'MediCare', batchNumber: 'GPAD-005', expiryDate: new Date('2028-01-01'), quantity: 500, unitPrice: 0.1, supplier: 'FirstAid Supplies', lowStockAlert: 100 },
-  { id: 'item-6', name: 'Disposable Syringes 5ml', category: 'Disposables', manufacturer: 'MediCare', batchNumber: 'SYR5ML-006', expiryDate: new Date('2028-05-31'), quantity: 8, unitPrice: 0.2, supplier: 'FirstAid Supplies', lowStockAlert: 10 },
-  { id: 'item-7', name: 'Ciprofloxacin 500mg', category: 'Antibiotics', manufacturer: 'HealthWell', batchNumber: 'CIP500-007', expiryDate: new Date('2025-08-31'), quantity: 0, unitPrice: 1.5, supplier: 'Global Pharma', lowStockAlert: 15 },
+  { id: 'item-1', clinicId: "clinic-1", name: 'Paracetamol 500mg', category: 'Analgesics', manufacturer: 'Pharma Co', batchNumber: 'PC500-001', expiryDate: new Date('2025-12-31'), quantity: 150, unitPrice: 0.5, supplier: 'MedSupply Inc.', lowStockAlert: 50 },
+  { id: 'item-2', clinicId: "clinic-1", name: 'Amoxicillin 250mg', category: 'Antibiotics', manufacturer: 'HealthWell', batchNumber: 'AMX250-002', expiryDate: new Date('2026-06-30'), quantity: 40, unitPrice: 1.2, supplier: 'Global Pharma', lowStockAlert: 20 },
+  { id: 'item-3', clinicId: "clinic-2", name: 'Ibuprofen 200mg', category: 'Analgesics', manufacturer: 'Pharma Co', batchNumber: 'IBU200-003', expiryDate: new Date('2024-10-31'), quantity: 80, unitPrice: 0.8, supplier: 'MedSupply Inc.', lowStockAlert: 30 },
+  { id: 'item-4', clinicId: "clinic-2", name: 'Saline Solution 1L', category: 'IV Fluids', manufacturer: 'HealthWell', batchNumber: 'SAL1L-004', expiryDate: new Date('2027-01-31'), quantity: 120, unitPrice: 2.5, supplier: 'Global Pharma', lowStockAlert: 25 },
+  { id: 'item-5', clinicId: "clinic-1", name: 'Gauze Pads (Sterile)', category: 'Disposables', manufacturer: 'MediCare', batchNumber: 'GPAD-005', expiryDate: new Date('2028-01-01'), quantity: 500, unitPrice: 0.1, supplier: 'FirstAid Supplies', lowStockAlert: 100 },
+  { id: 'item-6', clinicId: "clinic-3", name: 'Disposable Syringes 5ml', category: 'Disposables', manufacturer: 'MediCare', batchNumber: 'SYR5ML-006', expiryDate: new Date('2028-05-31'), quantity: 8, unitPrice: 0.2, supplier: 'FirstAid Supplies', lowStockAlert: 10 },
+  { id: 'item-7', clinicId: "clinic-3", name: 'Ciprofloxacin 500mg', category: 'Antibiotics', manufacturer: 'HealthWell', batchNumber: 'CIP500-007', expiryDate: new Date('2025-08-31'), quantity: 0, unitPrice: 1.5, supplier: 'Global Pharma', lowStockAlert: 15 },
 ];
 
 export const inventoryStats: InventoryStats = {
@@ -309,9 +309,9 @@ export const inventoryStats: InventoryStats = {
 };
 
 export const prescriptions: Prescription[] = [
-  { id: 'RX-202407-001', patientId: 'patient-1', patientName: 'Aarav Sharma', doctor: 'Dr. Evelyn Reed', medication: 'Amoxicillin', dosage: '500mg, twice a day', quantity: 20, dateIssued: getDate(15), expiryDate: `${year}-08-15`, status: 'Filled' },
-  { id: 'RX-202407-002', patientId: 'patient-2', patientName: 'Diya Patel', doctor: 'Dr. Evelyn Reed', medication: 'Ibuprofen', dosage: '200mg, as needed for pain', quantity: 30, dateIssued: getDate(18), expiryDate: `${year}-09-18`, status: 'Pending' },
-  { id: 'RX-202407-003', patientId: 'patient-4', patientName: 'Ananya Gupta', doctor: 'Dr. Ben Carter', medication: 'Minoxidil 5%', dosage: 'Apply to scalp once daily', quantity: 1, dateIssued: getDate(20), expiryDate: `${year + 1}-07-20`, status: 'Filled' },
-  { id: 'RX-202406-001', patientId: 'patient-3', patientName: 'Vihaan Singh', doctor: 'Dr. Evelyn Reed', medication: 'Paracetamol', dosage: '500mg, every 6 hours', quantity: 50, dateIssued: `${year}-06-10`, expiryDate: `${year}-07-10`, status: 'Expired' },
-  { id: 'RX-202407-004', patientId: 'patient-9', patientName: 'Arjun Desai', doctor: 'Dr. Reina Mueller', medication: 'Lisinopril', dosage: '10mg, once daily', quantity: 30, dateIssued: getDate(5), expiryDate: `${year}-08-05`, status: 'Cancelled' },
+  { id: 'RX-202407-001', clinicId: "clinic-1", patientId: 'patient-1', patientName: 'Aarav Sharma', doctor: 'Dr. Evelyn Reed', medication: 'Amoxicillin', dosage: '500mg, twice a day', quantity: 20, dateIssued: getDate(15), expiryDate: `${year}-08-15`, status: 'Filled' },
+  { id: 'RX-202407-002', clinicId: "clinic-2", patientId: 'patient-2', patientName: 'Diya Patel', doctor: 'Dr. Evelyn Reed', medication: 'Ibuprofen', dosage: '200mg, as needed for pain', quantity: 30, dateIssued: getDate(18), expiryDate: `${year}-09-18`, status: 'Pending' },
+  { id: 'RX-202407-003', clinicId: "clinic-3", patientId: 'patient-4', patientName: 'Ananya Gupta', doctor: 'Dr. Ben Carter', medication: 'Minoxidil 5%', dosage: 'Apply to scalp once daily', quantity: 1, dateIssued: getDate(20), expiryDate: `${year + 1}-07-20`, status: 'Filled' },
+  { id: 'RX-202406-001', clinicId: "clinic-1", patientId: 'patient-3', patientName: 'Vihaan Singh', doctor: 'Dr. Evelyn Reed', medication: 'Paracetamol', dosage: '500mg, every 6 hours', quantity: 50, dateIssued: `${year}-06-10`, expiryDate: `${year}-07-10`, status: 'Expired' },
+  { id: 'RX-202407-004', clinicId: "clinic-2", patientId: 'patient-9', patientName: 'Arjun Desai', doctor: 'Dr. Reina Mueller', medication: 'Lisinopril', dosage: '10mg, once daily', quantity: 30, dateIssued: getDate(5), expiryDate: `${year}-08-05`, status: 'Cancelled' },
 ];

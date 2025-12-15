@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -43,11 +43,13 @@ import {
   Plus,
   MoreHorizontal,
 } from "lucide-react";
+import { useAppContext } from "@/hooks/use-app-context";
 
 // Mock data based on the image
 const expensesData = [
   {
     id: "exp_1",
+    clinicId: "clinic-1",
     title: "Office Supplies",
     category: "Office",
     amount: 350.50,
@@ -58,6 +60,7 @@ const expensesData = [
   },
   {
     id: "exp_2",
+    clinicId: "clinic-1",
     title: "Dental Drills",
     category: "Medical Supplies",
     amount: 2500.00,
@@ -68,6 +71,7 @@ const expensesData = [
   },
   {
     id: "exp_3",
+    clinicId: "clinic-2",
     title: "Internet Bill",
     category: "Utilities",
     amount: 1200.00,
@@ -78,6 +82,7 @@ const expensesData = [
   },
   {
     id: "exp_4",
+    clinicId: "clinic-1",
     title: "Janitorial Services",
     category: "Services",
     amount: 908.79,
@@ -86,8 +91,9 @@ const expensesData = [
     date: "2024-07-30",
     vendor: "CleanCo",
   },
-    {
+  {
     id: "exp_5",
+    clinicId: "clinic-2",
     title: "Facebook Ads",
     category: "Marketing",
     amount: 5116.29,
@@ -99,7 +105,12 @@ const expensesData = [
 ];
 
 export default function ExpensesPage() {
+  const { clinic } = useAppContext();
   const [searchTerm, setSearchTerm] = useState("");
+
+  const clinicExpenses = useMemo(() => {
+    return expensesData.filter(exp => exp.clinicId === clinic?.id);
+  }, [clinic]);
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -113,6 +124,14 @@ export default function ExpensesPage() {
         return "default";
     }
   };
+  
+  const stats = useMemo(() => {
+      const total = clinicExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+      const paid = clinicExpenses.filter(e => e.status === 'Paid').reduce((sum, exp) => sum + exp.amount, 0);
+      const pending = total - paid;
+      return { total, paid, pending, count: clinicExpenses.length, paidCount: clinicExpenses.filter(e => e.status === 'Paid').length, pendingCount: clinicExpenses.filter(e => e.status !== 'Paid').length };
+  }, [clinicExpenses]);
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -122,7 +141,7 @@ export default function ExpensesPage() {
             Expenses
           </h1>
           <p className="text-muted-foreground">
-            Manage and track clinic expenses and costs
+            Manage and track expenses for {clinic?.name}
           </p>
         </div>
         <div className="flex gap-2">
@@ -144,8 +163,8 @@ export default function ExpensesPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹10861.21</div>
-            <p className="text-xs text-muted-foreground">11 expenses recorded</p>
+            <div className="text-2xl font-bold">₹{stats.total.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">{stats.count} expenses recorded</p>
           </CardContent>
         </Card>
         <Card>
@@ -164,8 +183,8 @@ export default function ExpensesPage() {
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹2108.79</div>
-            <p className="text-xs text-muted-foreground">3 pending expenses</p>
+            <div className="text-2xl font-bold">₹{stats.pending.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">{stats.pendingCount} pending expenses</p>
           </CardContent>
         </Card>
         <Card>
@@ -174,8 +193,8 @@ export default function ExpensesPage() {
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹7926.79</div>
-            <p className="text-xs text-muted-foreground">7 paid expenses</p>
+            <div className="text-2xl font-bold">₹{stats.paid.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">{stats.paidCount} paid expenses</p>
           </CardContent>
         </Card>
       </div>
@@ -237,7 +256,6 @@ export default function ExpensesPage() {
               Clear Filters
             </Button>
           </div>
-           <p className="text-xs text-muted-foreground mt-4">Showing 5 of 11 expenses</p>
         </CardContent>
       </Card>
 
@@ -261,7 +279,7 @@ export default function ExpensesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {expensesData.map((expense) => (
+              {clinicExpenses.map((expense) => (
                 <TableRow key={expense.id}>
                   <TableCell className="font-medium">{expense.title}</TableCell>
                   <TableCell>
@@ -297,6 +315,11 @@ export default function ExpensesPage() {
               ))}
             </TableBody>
           </Table>
+           {clinicExpenses.length === 0 && (
+              <div className="text-center text-muted-foreground py-12">
+                  No expenses found for this clinic.
+              </div>
+            )}
         </CardContent>
       </Card>
     </div>

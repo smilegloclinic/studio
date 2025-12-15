@@ -94,6 +94,7 @@ export type Invoice = {
 
 export type Payment = {
     id: string;
+    clinicId: string;
     patientId: string;
     patientName: string;
     invoiceId?: string;
@@ -134,6 +135,7 @@ export type BeforeAfter = {
 
 export type Medicine = {
   id: string;
+  clinicId: string;
   name: string;
   category: string;
   manufacturer: string;
@@ -166,6 +168,7 @@ export type Service = {
 
 export type Prescription = {
     id: string;
+    clinicId: string;
     patientId: string;
     patientName: string;
     doctor: string;

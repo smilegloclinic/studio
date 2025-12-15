@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -44,58 +44,16 @@ import {
   MoreHorizontal,
 } from "lucide-react";
 import { RecordPaymentForm } from "@/components/dashboard/payments/record-payment-form";
-
-// Mock data, to be replaced with actual data
-const paymentsData = [
-  {
-    id: "pay_1",
-    patientName: "John Doe",
-    invoiceId: "inv-001",
-    amount: "₹500.00",
-    date: "2024-07-20",
-    method: "Credit Card",
-    status: "Successful",
-  },
-  {
-    id: "pay_2",
-    patientName: "Jane Smith",
-    invoiceId: "inv-002",
-    amount: "₹1200.00",
-    date: "2024-07-19",
-    method: "UPI",
-    status: "Successful",
-  },
-  {
-    id: "pay_3",
-    patientName: "Michael Johnson",
-    invoiceId: "inv-003",
-    amount: "₹300.00",
-    date: "2024-07-18",
-    method: "Bank Transfer",
-    status: "Failed",
-  },
-  {
-    id: "pay_4",
-    patientName: "Emily Davis",
-    invoiceId: "inv-004",
-    amount: "₹850.00",
-    date: "2024-07-17",
-    method: "Debit Card",
-    status: "Successful",
-  },
-   {
-    id: "pay_5",
-    patientName: "David Lee",
-    invoiceId: "inv-005",
-    amount: "₹250.00",
-    date: "2024-07-16",
-    method: "Cash",
-    status: "Successful",
-  },
-];
+import { useAppContext } from "@/hooks/use-app-context";
+import { payments as allPayments } from "@/lib/data";
 
 export default function PaymentsPage() {
+  const { clinic } = useAppContext();
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
+
+  const clinicPayments = useMemo(() => {
+    return allPayments.filter(p => p.clinicId === clinic?.id);
+  }, [clinic]);
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -110,6 +68,14 @@ export default function PaymentsPage() {
     }
   };
 
+  const stats = useMemo(() => {
+    const total = clinicPayments.length;
+    const successful = clinicPayments.filter(p => p.status === 'Successful').length;
+    const failed = clinicPayments.filter(p => p.status === 'Failed').length;
+    const totalRevenue = clinicPayments.filter(p => p.status === 'Successful').reduce((sum, p) => sum + p.amount, 0);
+    return { total, successful, failed, totalRevenue };
+  }, [clinicPayments]);
+
   return (
     <>
       <div className="flex flex-col gap-8">
@@ -119,7 +85,7 @@ export default function PaymentsPage() {
               Payment Management
             </h1>
             <p className="text-muted-foreground">
-              Track and manage all patient payments and transactions
+              Track and manage all payments for {clinic?.name}
             </p>
           </div>
           <div className="flex gap-2">
@@ -141,16 +107,16 @@ export default function PaymentsPage() {
               <CreditCard className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">9</div>
+              <div className="text-2xl font-bold">{stats.total}</div>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Revenue (All Time)</CardTitle>
+              <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">₹3488.47</div>
+              <div className="text-2xl font-bold text-green-600">₹{stats.totalRevenue.toFixed(2)}</div>
             </CardContent>
           </Card>
           <Card>
@@ -168,7 +134,7 @@ export default function PaymentsPage() {
               <CheckCircle className="h-4 w-4 text-green-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">6</div>
+              <div className="text-2xl font-bold text-green-600">{stats.successful}</div>
             </CardContent>
           </Card>
           <Card>
@@ -177,7 +143,7 @@ export default function PaymentsPage() {
               <AlertCircle className="h-4 w-4 text-red-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-600">1</div>
+              <div className="text-2xl font-bold text-red-600">{stats.failed}</div>
             </CardContent>
           </Card>
         </div>
@@ -246,12 +212,12 @@ export default function PaymentsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {paymentsData.map((payment) => (
+                {clinicPayments.map((payment) => (
                   <TableRow key={payment.id}>
                     <TableCell className="font-medium">{payment.id.toUpperCase()}</TableCell>
                     <TableCell>{payment.patientName}</TableCell>
-                    <TableCell>{payment.invoiceId.toUpperCase()}</TableCell>
-                    <TableCell>{payment.amount}</TableCell>
+                    <TableCell>{payment.invoiceId?.toUpperCase()}</TableCell>
+                    <TableCell>₹{payment.amount.toFixed(2)}</TableCell>
                     <TableCell>{payment.date}</TableCell>
                     <TableCell>{payment.method}</TableCell>
                     <TableCell>
@@ -280,6 +246,11 @@ export default function PaymentsPage() {
                 ))}
               </TableBody>
             </Table>
+            {clinicPayments.length === 0 && (
+                <div className="text-center text-muted-foreground py-12">
+                    No payments found for this clinic.
+                </div>
+            )}
           </CardContent>
         </Card>
       </div>

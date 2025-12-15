@@ -51,8 +51,10 @@ import {
 import type { Service } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useAppContext } from "@/hooks/use-app-context";
 
 export default function ServicesPage() {
+  const { clinic } = useAppContext();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedDepartment, setSelectedDepartment] = useState("all");
@@ -84,18 +86,27 @@ export default function ServicesPage() {
   const filteredServices = useMemo(() => {
     return services.filter(service => {
         const term = searchTerm.toLowerCase();
+        // Filter by clinic type
+        const clinicTypeMatch = clinic ? service.category === clinic.type : true;
         const categoryMatch = selectedCategory === 'all' || service.category === selectedCategory;
         const departmentMatch = selectedDepartment === 'all' || service.department === selectedDepartment;
         const searchMatch = 
             service.name.toLowerCase().includes(term) ||
             (service.description && service.description.toLowerCase().includes(term)) ||
             service.department.toLowerCase().includes(term);
-        return categoryMatch && departmentMatch && searchMatch;
+        return clinicTypeMatch && categoryMatch && departmentMatch && searchMatch;
     });
-  }, [searchTerm, selectedCategory, selectedDepartment, services]);
+  }, [searchTerm, selectedCategory, selectedDepartment, services, clinic]);
 
-  const categories = useMemo(() => ["all", ...Array.from(new Set(services.map(s => s.category)))], [services]);
-  const departments = useMemo(() => ["all", ...Array.from(new Set(services.map(s => s.department)))], [services]);
+  const categories = useMemo(() => {
+    if (!clinic) return [];
+    return ["all", ...Array.from(new Set(services.filter(s => s.category === clinic.type).map(s => s.category)))];
+  }, [services, clinic]);
+  
+  const departments = useMemo(() => {
+    if (!clinic) return [];
+    return ["all", ...Array.from(new Set(services.filter(s => s.category === clinic.type).map(s => s.department)))];
+  }, [services, clinic]);
 
   const totalServices = filteredServices.length;
   const activeServices = filteredServices.filter(s => s.isActive).length;
@@ -129,7 +140,7 @@ export default function ServicesPage() {
             Services
           </h1>
           <p className="text-muted-foreground mt-1">
-            Manage medical services and pricing for your clinic
+            Manage medical services and pricing for {clinic?.name}
           </p>
         </div>
         <div className="flex-shrink-0 flex items-center space-x-2">
@@ -316,7 +327,7 @@ export default function ServicesPage() {
                 <div className="text-center py-12">
                     <Stethoscope className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-gray-900 mb-2">No services found</h3>
-                    <p className="text-gray-500 mb-4">Your search or filter criteria did not match any services.</p>
+                    <p className="text-gray-500 mb-4">No services match the criteria for {clinic?.name}.</p>
                     <Button variant="outline" onClick={() => { setSearchTerm(""); setSelectedCategory("all"); setSelectedDepartment("all") }}>Clear Filters</Button>
                 </div>
             )}

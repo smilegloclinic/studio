@@ -51,12 +51,25 @@ import {
 } from 'lucide-react';
 import type { Medicine, InventoryStats } from '@/lib/types';
 import { inventory as allInventory, inventoryStats as initialStats } from '@/lib/data';
+import { useAppContext } from '@/hooks/use-app-context';
 
 export default function InventoryPage() {
+  const { clinic } = useAppContext();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [medicines, setMedicines] = useState<Medicine[]>(allInventory);
-  const [stats, setStats] = useState<InventoryStats>(initialStats);
+
+  const medicines = useMemo(() => {
+    return allInventory.filter(item => item.clinicId === clinic?.id);
+  }, [clinic]);
+
+  const stats = useMemo(() => {
+    return {
+      totalItems: medicines.length,
+      lowStockItems: medicines.filter(m => m.quantity > 0 && m.quantity <= m.lowStockAlert).length,
+      outOfStockItems: medicines.filter(m => m.quantity === 0).length,
+      totalValue: medicines.reduce((sum, m) => sum + m.quantity * m.unitPrice, 0),
+    };
+  }, [medicines]);
 
   const filteredMedicines = useMemo(() => {
     return medicines.filter(medicine => {
@@ -70,7 +83,9 @@ export default function InventoryPage() {
     });
   }, [searchTerm, selectedCategory, medicines]);
 
-  const categories = ["all", ...Array.from(new Set(allInventory.map(m => m.category)))];
+  const categories = useMemo(() => {
+    return ["all", ...Array.from(new Set(medicines.map(m => m.category)))];
+  }, [medicines]);
 
   const getStockLevel = (quantity: number, lowStockAlert: number) => {
     if (lowStockAlert === 0) return 100;
@@ -113,7 +128,7 @@ export default function InventoryPage() {
             Inventory Management
           </h1>
           <p className="text-muted-foreground mt-1">
-            Track medical supplies and medication stock
+            Track medical supplies and medication stock for {clinic?.name}
           </p>
         </div>
         <div className="flex items-center space-x-3 mt-4 sm:mt-0">
@@ -357,8 +372,7 @@ export default function InventoryPage() {
             <div className="text-center py-12">
               <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">No inventory items found</h3>
-              <p className="text-gray-500 mb-4">Your search or filter criteria did not match any items.</p>
-              <Button variant="outline" onClick={() => { setSearchTerm(""); setSelectedCategory("all"); }}>Clear Filters</Button>
+              <p className="text-gray-500 mb-4">No items found for {clinic?.name}.</p>
             </div>
           )}
         </CardContent>

@@ -51,13 +51,19 @@ import {
 import { prescriptions as allPrescriptions } from '@/lib/data';
 import type { Prescription } from '@/lib/types';
 import { format } from 'date-fns';
+import { useAppContext } from '@/hooks/use-app-context';
 
 export default function PrescriptionsPage() {
+  const { clinic } = useAppContext();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
+  const clinicPrescriptions = useMemo(() => {
+    return allPrescriptions.filter(p => p.clinicId === clinic?.id);
+  }, [clinic]);
+
   const filteredPrescriptions = useMemo(() => {
-    return allPrescriptions.filter(p => {
+    return clinicPrescriptions.filter(p => {
       const term = searchTerm.toLowerCase();
       const statusMatch = statusFilter === 'all' || p.status.toLowerCase() === statusFilter;
       const searchMatch = 
@@ -66,14 +72,14 @@ export default function PrescriptionsPage() {
         p.medication.toLowerCase().includes(term);
       return statusMatch && searchMatch;
     });
-  }, [searchTerm, statusFilter]);
+  }, [searchTerm, statusFilter, clinicPrescriptions]);
 
   const stats = useMemo(() => ({
-    total: allPrescriptions.length,
-    filled: allPrescriptions.filter(p => p.status === 'Filled').length,
-    pending: allPrescriptions.filter(p => p.status === 'Pending').length,
-    expired: allPrescriptions.filter(p => new Date(p.expiryDate) < new Date()).length,
-  }), []);
+    total: clinicPrescriptions.length,
+    filled: clinicPrescriptions.filter(p => p.status === 'Filled').length,
+    pending: clinicPrescriptions.filter(p => p.status === 'Pending').length,
+    expired: clinicPrescriptions.filter(p => new Date(p.expiryDate) < new Date()).length,
+  }), [clinicPrescriptions]);
   
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -94,7 +100,7 @@ export default function PrescriptionsPage() {
             Prescriptions
           </h1>
           <p className="text-muted-foreground">
-            Manage and track all patient prescriptions
+            Manage and track all patient prescriptions for {clinic?.name}
           </p>
         </div>
         <div className="flex gap-2">
@@ -233,7 +239,7 @@ export default function PrescriptionsPage() {
           </Table>
            {filteredPrescriptions.length === 0 && (
               <div className="text-center py-12 text-muted-foreground">
-                  <p>No prescriptions found for the selected filters.</p>
+                  <p>No prescriptions found for this clinic.</p>
               </div>
           )}
         </CardContent>
