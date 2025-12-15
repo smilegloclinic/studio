@@ -23,6 +23,8 @@ export interface IBlogPost extends Document {
   date: string;
   content: string;
   image: IImagePlaceholder;
+  category?: string;
+  tags?: string[];
 }
 
 const BlogPostSchema: Schema<IBlogPost> = new Schema({
@@ -32,6 +34,8 @@ const BlogPostSchema: Schema<IBlogPost> = new Schema({
   date: { type: String, required: true },
   content: { type: String, required: true },
   image: { type: ImagePlaceholderSchema, required: true },
+  category: { type: String },
+  tags: { type: [String] },
 }, {
   collection: 'blogposts',
   timestamps: true,

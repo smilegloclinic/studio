@@ -43,6 +43,8 @@ const blogPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
   content: z.string().min(1, "Content is required"),
   author: z.string().min(1, "Author is required"),
+  category: z.string().optional(),
+  tags: z.string().optional(),
 });
 
 type BlogPostFormValues = z.infer<typeof blogPostSchema>;
@@ -64,12 +66,15 @@ export function BlogPostEditor({ post, onSave, isSaving }: BlogPostEditorProps) 
       title: post?.title || "",
       content: post?.content || "",
       author: post?.author || authors[0]?.name || "",
+      category: post?.category || "",
+      tags: post?.tags?.join(", ") || "",
     },
   });
 
   const onSubmit = (data: BlogPostFormValues) => {
     onSave({
       ...data,
+      tags: data.tags ? data.tags.split(",").map(tag => tag.trim()) : [],
       date: new Date().toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' }),
       // This is a placeholder. In a real app, you'd get this from the file upload.
       image: post?.image || getPlaceholderImage('blog-post-1'), 
@@ -174,6 +179,35 @@ export function BlogPostEditor({ post, onSave, isSaving }: BlogPostEditorProps) 
                         <Label>Status</Label>
                         <p className="text-sm text-muted-foreground p-2 bg-muted rounded-md">Published</p>
                     </div>
+                     <FormField
+                        control={form.control}
+                        name="category"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Category</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g., Dental Health" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="tags"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Tags</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g., whitening, cosmetic" {...field} />
+                            </FormControl>
+                            <FormDescription className="text-xs">
+                                Separate tags with commas.
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
                 </CardContent>
             </Card>
 
