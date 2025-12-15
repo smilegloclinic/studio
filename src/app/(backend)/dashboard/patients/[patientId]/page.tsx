@@ -174,7 +174,8 @@ export default function PatientDetailPage() {
                 title: editingForm ? "Form Updated" : "Form Saved",
                 description: "The consultation form has been saved to the patient's record.",
             });
-            fetchPatient(); // Reload patient data
+            setSavedForms(updatedForms);
+            fetchPatient(); // Reload patient data in background
             setActiveForm(null);
             setEditingForm(null);
         } else {
