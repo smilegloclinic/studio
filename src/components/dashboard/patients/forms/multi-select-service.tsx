@@ -35,6 +35,7 @@ export function MultiSelectService({
 }: MultiSelectServiceProps) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState('');
   const [allServices, setAllServices] = React.useState<Service[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [selectedServices, setSelectedServices] = React.useState<Map<string, { price: number; name: string }>>(
@@ -42,8 +43,10 @@ export function MultiSelectService({
   );
   
   const availableServices = React.useMemo(() => {
-    return allServices.filter(s => s.category === category);
-  }, [allServices, category]);
+    return allServices
+      .filter(s => s.category === category)
+      .filter(s => s.name.toLowerCase().includes(search.toLowerCase()));
+  }, [allServices, category, search]);
 
   React.useEffect(() => {
     const fetchServices = async () => {
@@ -79,11 +82,12 @@ export function MultiSelectService({
     }
   }, [initialSelectedServices, allServices]);
 
-  const handleSelect = (currentValue: string) => {
-    const service = allServices.find(s => s.id === currentValue);
+  const handleSelect = (serviceId: string) => {
+    const service = allServices.find(s => s.id === serviceId);
     if (!service) return;
 
     setOpen(false);
+    setSearch('');
     const newMap = new Map(selectedServices);
     if (newMap.has(service.id)) {
       newMap.delete(service.id);
@@ -149,16 +153,20 @@ export function MultiSelectService({
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-          <Command>
-            <CommandInput placeholder="Search services..." />
+          <Command shouldFilter={false}>
+            <CommandInput 
+              placeholder="Search services..." 
+              value={search}
+              onValueChange={setSearch}
+            />
             <CommandList>
               <CommandEmpty>No service found.</CommandEmpty>
               <CommandGroup>
                 {availableServices.map((service) => (
                   <CommandItem
                     key={service.id}
-                    value={service.id}
-                    onSelect={handleSelect}
+                    value={service.name}
+                    onSelect={() => handleSelect(service.id)}
                   >
                     <Check
                       className={cn(
