@@ -48,12 +48,13 @@ import { useAppContext } from "@/hooks/use-app-context";
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
-import type { Patient } from "@/lib/types";
+import type { Patient, Appointment } from "@/lib/types";
 import { AddPatientForm } from "@/components/dashboard/patients/add-patient-form";
 import { useToast } from "@/hooks/use-toast";
+import { appointments } from "@/lib/data";
 
 export default function PatientsPage() {
-  const { role } = useAppContext();
+  const { role, clinic } = useAppContext();
   const { toast } = useToast();
   const canEdit = role === "Admin" || role === "Receptionist";
   
@@ -65,10 +66,6 @@ export default function PatientsPage() {
   const [isAddPatientModalOpen, setIsAddPatientModalOpen] = useState(false);
   const patientsPerPage = 10;
   
-  useEffect(() => {
-    fetchPatients();
-  }, []);
-
   const fetchPatients = async () => {
     setIsLoading(true);
     try {
@@ -85,25 +82,39 @@ export default function PatientsPage() {
       setIsLoading(false);
     }
   };
+  
+  useEffect(() => {
+    fetchPatients();
+  }, []);
+
+  const clinicPatientIds = useMemo(() => {
+    const ids = new Set<string>();
+    appointments.forEach(appt => {
+      if (appt.clinicId === clinic?.id) {
+        ids.add(appt.patientId);
+      }
+    });
+    return ids;
+  }, [clinic]);
 
   const filteredPatients = useMemo(() => {
-    let filtered = patients;
+    let clinicPatients = patients.filter(p => clinicPatientIds.has(p.id));
 
     if (genderFilter !== "all") {
-      filtered = filtered.filter(p => p.gender === genderFilter);
+      clinicPatients = clinicPatients.filter(p => p.gender === genderFilter);
     }
 
     if (searchTerm) {
       const lowercasedSearch = searchTerm.toLowerCase();
-      filtered = filtered.filter(p => 
+      clinicPatients = clinicPatients.filter(p => 
         p.name.toLowerCase().includes(lowercasedSearch) ||
         p.email.toLowerCase().includes(lowercasedSearch) ||
         p.phone.toLowerCase().includes(lowercasedSearch)
       );
     }
 
-    return filtered;
-  }, [patients, searchTerm, genderFilter]);
+    return clinicPatients;
+  }, [patients, searchTerm, genderFilter, clinicPatientIds]);
   
   const totalPatients = filteredPatients.length;
   const totalPages = Math.ceil(totalPatients / patientsPerPage);
@@ -167,7 +178,7 @@ export default function PatientsPage() {
               Patients
             </h1>
             <p className="text-muted-foreground">
-              Manage patient records and information
+              Manage patient records and information for {clinic?.name}
             </p>
           </div>
           {canEdit && (
@@ -187,10 +198,10 @@ export default function PatientsPage() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{patients.length}</div>
+              <div className="text-2xl font-bold">{totalPatients}</div>
               <p className="text-xs text-muted-foreground flex items-center">
                 <ArrowUp className="h-3 w-3 mr-1 text-green-500" />
-                +12% vs last month
+                in this clinic
               </p>
             </CardContent>
           </Card>
@@ -213,7 +224,7 @@ export default function PatientsPage() {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{patients.filter(p => p.status === 'active').length}</div>
+              <div className="text-2xl font-bold">{filteredPatients.filter(p => p.status === 'active').length}</div>
               <p className="text-xs text-muted-foreground">
                 Currently in treatment
               </p>

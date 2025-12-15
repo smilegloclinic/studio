@@ -13,14 +13,30 @@ import { PlusCircle, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ContentClient } from "@/components/dashboard/content/content-client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { BlogPost } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
+import { useAppContext } from "@/hooks/use-app-context";
+import { blogPosts } from "@/lib/data";
 
 export default function ContentPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const { clinic } = useAppContext();
+
+  const clinicPosts = useMemo(() => {
+    if (!clinic) return posts;
+    // This is a dummy logic. In a real app, posts would have a category or tag related to the clinic type.
+    if (clinic.type === "Dental") {
+      return blogPosts.filter(p => p.id.includes("blog-1"));
+    }
+    if (clinic.type === "Skin") {
+        return blogPosts.filter(p => p.id.includes("blog-2"));
+    }
+    return posts;
+  }, [clinic, posts]);
+
 
   useEffect(() => {
     async function fetchPosts() {
@@ -58,7 +74,7 @@ export default function ContentPage() {
             Content Management
           </h1>
           <p className="text-muted-foreground">
-            Create and manage blogs and announcements.
+            Create and manage blogs for {clinic?.name}.
           </p>
         </div>
         <Button asChild>
@@ -75,7 +91,7 @@ export default function ContentPage() {
         <CardHeader>
           <CardTitle>Published Posts</CardTitle>
           <CardDescription>
-            A list of all published blog posts.
+            A list of all published blog posts for this clinic type.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-8">
@@ -83,8 +99,8 @@ export default function ContentPage() {
             <div className="flex justify-center items-center h-48">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
-          ) : posts.length > 0 ? (
-            posts.map((post) => (
+          ) : clinicPosts.length > 0 ? (
+            clinicPosts.map((post) => (
               <div key={post.id} className="flex flex-col sm:flex-row items-start gap-6 p-4 border rounded-lg">
                 <Image
                   src={post.image.imageUrl}
@@ -112,7 +128,7 @@ export default function ContentPage() {
               </div>
             ))
           ) : (
-            <p className="text-center text-muted-foreground py-12">No posts found.</p>
+            <p className="text-center text-muted-foreground py-12">No posts found for this clinic type.</p>
           )}
         </CardContent>
       </Card>

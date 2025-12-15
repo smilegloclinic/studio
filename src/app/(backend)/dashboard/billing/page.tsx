@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -54,9 +54,13 @@ const chartConfig = {
 };
 
 export default function BillingPage() {
-  const { role } = useAppContext();
+  const { role, clinic } = useAppContext();
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [isInvoiceViewOpen, setIsInvoiceViewOpen] = useState(false);
+
+  const clinicInvoices = useMemo(() => {
+    return allInvoices.filter(inv => inv.clinicId === clinic?.id);
+  }, [clinic]);
 
   if (role !== "Admin" && role !== "Finance") {
     return (
@@ -86,6 +90,20 @@ export default function BillingPage() {
         return "default";
     }
   };
+  
+  const billingStats = useMemo(() => {
+    const totalRevenue = clinicInvoices.filter(i => i.status === 'Paid').reduce((sum, inv) => sum + inv.amount, 0);
+    const pendingAmount = clinicInvoices.filter(i => i.status === 'Pending').reduce((sum, inv) => sum + inv.amount, 0);
+    const overdueAmount = clinicInvoices.filter(i => i.status === 'Overdue').reduce((sum, inv) => sum + inv.amount, 0);
+    return {
+      totalRevenue,
+      totalInvoices: clinicInvoices.length,
+      pendingAmount,
+      pendingCount: clinicInvoices.filter(i => i.status === 'Pending').length,
+      overdueAmount,
+      overdueCount: clinicInvoices.filter(i => i.status === 'Overdue').length,
+    }
+  }, [clinicInvoices]);
 
   return (
     <>
@@ -96,7 +114,7 @@ export default function BillingPage() {
             Billing
           </h1>
           <p className="text-muted-foreground">
-            Manage invoices and financial reports.
+            Manage invoices and financial reports for {clinic?.name}.
           </p>
         </div>
         <div className="flex gap-2">
@@ -118,7 +136,7 @@ export default function BillingPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">₹146,382.00</p>
+            <p className="text-2xl font-bold">₹{billingStats.totalRevenue.toFixed(2)}</p>
             <p className="text-xs text-muted-foreground">+15.2% from last month</p>
           </CardContent>
         </Card>
@@ -128,7 +146,7 @@ export default function BillingPage() {
             <Receipt className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">4</p>
+            <p className="text-2xl font-bold">{billingStats.totalInvoices}</p>
             <p className="text-xs text-muted-foreground">Total invoices this month</p>
           </CardContent>
         </Card>
@@ -138,8 +156,8 @@ export default function BillingPage() {
             <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">₹150.00</p>
-            <p className="text-xs text-muted-foreground">1 invoice</p>
+            <p className="text-2xl font-bold">₹{billingStats.pendingAmount.toFixed(2)}</p>
+            <p className="text-xs text-muted-foreground">{billingStats.pendingCount} invoice(s)</p>
           </CardContent>
         </Card>
         <Card>
@@ -148,8 +166,8 @@ export default function BillingPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">₹200.00</p>
-            <p className="text-xs text-muted-foreground">1 invoice</p>
+            <p className="text-2xl font-bold">₹{billingStats.overdueAmount.toFixed(2)}</p>
+            <p className="text-xs text-muted-foreground">{billingStats.overdueCount} invoice(s)</p>
           </CardContent>
         </Card>
       </div>
@@ -188,7 +206,7 @@ export default function BillingPage() {
         <CardHeader>
           <CardTitle>All Invoices</CardTitle>
           <CardDescription>
-            A list of all recent invoices.
+            A list of all recent invoices for {clinic?.name}.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -204,7 +222,7 @@ export default function BillingPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {allInvoices.map((invoice) => (
+              {clinicInvoices.map((invoice) => (
                 <TableRow key={invoice.id}>
                   <TableCell className="font-medium">{invoice.id.toUpperCase()}</TableCell>
                   <TableCell>{invoice.patientName}</TableCell>
@@ -234,6 +252,11 @@ export default function BillingPage() {
               ))}
             </TableBody>
           </Table>
+          {clinicInvoices.length === 0 && (
+            <div className="text-center py-12 text-muted-foreground">
+              No invoices found for this clinic.
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

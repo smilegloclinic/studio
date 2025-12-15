@@ -16,7 +16,7 @@ import {
   UserPlus,
   ArrowUp,
 } from "lucide-react";
-import { appointments, invoices, leads } from "@/lib/data";
+import { appointments, invoices, leads, patients } from "@/lib/data";
 import {
   Bar,
   BarChart,
@@ -86,14 +86,35 @@ export function AdminDashboard() {
   const clinicInvoices = useMemo(() => invoices.filter(i => i.clinicId === clinic?.id), [clinic]);
   const clinicLeads = useMemo(() => leads.filter(l => l.clinicId === clinic?.id), [clinic]);
 
-  const todaysAppointments = clinicAppointments.filter((a) => a.date === today).length;
+  const todaysAppointmentsCount = clinicAppointments.filter((a) => a.date === today).length;
+  
   const totalPatients = useMemo(() => {
     const patientIds = new Set(clinicAppointments.map(a => a.patientId));
     return patientIds.size;
   }, [clinicAppointments]);
   
-  const monthlyRevenue = useMemo(() => clinicInvoices.reduce((sum, inv) => sum + inv.amount, 0) / 6, [clinicInvoices]); // Dummy average
-  const newPatients = 2; // Mock data
+  const monthlyRevenue = useMemo(() => {
+    const month = new Date().getMonth();
+    const year = new Date().getFullYear();
+    return clinicInvoices.filter(i => {
+        const invDate = new Date(i.date);
+        return invDate.getMonth() === month && invDate.getFullYear() === year;
+    }).reduce((sum, inv) => sum + inv.amount, 0);
+  }, [clinicInvoices]);
+  
+  const newPatients = useMemo(() => {
+    const patientIdsInClinic = new Set(clinicAppointments.map(a => a.patientId));
+    const clinicPatients = patients.filter(p => patientIdsInClinic.has(p.id));
+    const month = new Date().getMonth();
+    const year = new Date().getFullYear();
+    
+    return clinicPatients.filter(p => {
+        const firstVisit = p.treatmentNotes?.[0]?.date;
+        if (!firstVisit) return false;
+        const firstVisitDate = new Date(firstVisit);
+        return firstVisitDate.getMonth() === month && firstVisitDate.getFullYear() === year;
+    }).length;
+  }, [clinicAppointments]);
 
   const recentLeads = clinicLeads.slice(0, 10);
   const recentInvoices = clinicInvoices.slice(0, 5);
@@ -133,7 +154,7 @@ export function AdminDashboard() {
             <CalendarCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{todaysAppointments}</div>
+            <div className="text-2xl font-bold">{todaysAppointmentsCount}</div>
             <p className="text-xs text-muted-foreground">2 upcoming</p>
           </CardContent>
         </Card>
@@ -146,14 +167,14 @@ export function AdminDashboard() {
             <div className="text-2xl font-bold">{totalPatients}</div>
             <p className="text-xs text-muted-foreground flex items-center">
               <ArrowUp className="h-3 w-3 mr-1 text-green-500" />
-              +12% vs last month
+              in this clinic
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Monthly Revenue
+              This Month's Revenue
             </CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
@@ -171,7 +192,7 @@ export function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">+{newPatients}</div>
-            <p className="text-xs text-muted-foreground">+2 this month</p>
+            <p className="text-xs text-muted-foreground">in this month</p>
           </CardContent>
         </Card>
       </div>
@@ -276,6 +297,7 @@ export function AdminDashboard() {
                     </div>
                 </div>
             ))}
+             {recentLeads.length === 0 && <p className="text-muted-foreground text-center py-12">No leads found for this clinic.</p>}
           </CardContent>
         </Card>
       </div>
@@ -326,6 +348,7 @@ export function AdminDashboard() {
                 ))}
               </TableBody>
             </Table>
+            {recentInvoices.length === 0 && <p className="text-muted-foreground text-center py-12">No invoices found for this clinic.</p>}
           </CardContent>
         </Card>
       </div>
