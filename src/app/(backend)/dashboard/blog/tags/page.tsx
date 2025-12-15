@@ -27,15 +27,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Loader2, PlusCircle, MoreHorizontal, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { ITag } from "@/models/Tag";
 import { format } from "date-fns";
-
-// Mock interface, will be replaced by a model later
-interface ITag {
-  _id: string;
-  name: string;
-  slug: string;
-  createdAt: string;
-}
 
 export default function TagsPage() {
   const [tags, setTags] = useState<ITag[]>([]);
@@ -44,26 +37,21 @@ export default function TagsPage() {
   const [isAdding, setIsAdding] = useState(false);
   const { toast } = useToast();
 
-  const generateSlug = (name: string) => {
-    return name
-        .toLowerCase()
-        .replace(/ /g, '-')
-        .replace(/[^\w-]+/g, '');
-  };
-
-  // Mock fetching function
   const fetchTags = async () => {
     setIsLoading(true);
-    // In a real app, this would be an API call
-    setTimeout(() => {
-       if (tags.length === 0) {
-         setTags([
-            { _id: "1", name: "Teeth Whitening", slug: "teeth-whitening", createdAt: new Date().toISOString() },
-            { _id: "2", name: "Cosmetic Dentistry", slug: "cosmetic-dentistry", createdAt: new Date().toISOString() },
-         ]);
-       }
-       setIsLoading(false);
-    }, 1000);
+    try {
+      const response = await fetch("/api/blog/tags");
+      const result = await response.json();
+      if (result.success) {
+        setTags(result.data);
+      } else {
+        toast({ title: "Error", description: result.error, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to fetch tags.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -77,20 +65,43 @@ export default function TagsPage() {
       return;
     }
     setIsAdding(true);
-    // Mock adding a tag
-    setTimeout(() => {
-        const newTag: ITag = {
-            _id: Date.now().toString(),
-            name: newTagName,
-            slug: generateSlug(newTagName),
-            createdAt: new Date().toISOString()
-        };
-        setTags(prev => [newTag, ...prev]);
+    try {
+      const response = await fetch("/api/blog/tags", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newTagName }),
+      });
+      const result = await response.json();
+      if (result.success) {
         toast({ title: "Success", description: "Tag added successfully." });
         setNewTagName("");
-        setIsAdding(false);
-    }, 500);
+        fetchTags(); // Refresh the list
+      } else {
+        toast({ title: "Error", description: result.error, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to add tag.", variant: "destructive" });
+    } finally {
+      setIsAdding(false);
+    }
   };
+  
+  const handleDeleteTag = async (tagId: string) => {
+    try {
+      const response = await fetch(`/api/blog/tags/${tagId}`, {
+        method: 'DELETE',
+      });
+      const result = await response.json();
+      if (result.success) {
+        toast({ title: "Success", description: "Tag deleted successfully." });
+        fetchTags(); // Refresh the list
+      } else {
+        toast({ title: "Error", description: result.error, variant: "destructive" });
+      }
+    } catch (error) {
+       toast({ title: "Error", description: "Failed to delete tag.", variant: "destructive" });
+    }
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-3">
@@ -105,7 +116,7 @@ export default function TagsPage() {
               <div className="space-y-2">
                 <Input
                   id="tag-name"
-                  placeholder="e.g., Dental Health"
+                  placeholder="e.g., Teeth Whitening"
                   value={newTagName}
                   onChange={(e) => setNewTagName(e.target.value)}
                   disabled={isAdding}
@@ -158,7 +169,7 @@ export default function TagsPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem className="text-destructive">
+                              <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteTag(tag._id)}>
                                 <Trash2 className="mr-2 h-4 w-4" /> Delete
                               </DropdownMenuItem>
                             </DropdownMenuContent>
