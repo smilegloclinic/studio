@@ -38,6 +38,9 @@ export async function POST(request: Request) {
     const patient = await Patient.create(body);
     return NextResponse.json({ success: true, data: patient }, { status: 201 });
   } catch (error: any) {
+    if (error.code === 11000 && error.keyPattern?.email) {
+      return NextResponse.json({ success: false, error: `A patient with the email '${error.keyValue.email}' already exists.` }, { status: 409 });
+    }
     return NextResponse.json({ success: false, error: error.message }, { status: 400 });
   }
 }
