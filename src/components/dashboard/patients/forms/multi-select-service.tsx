@@ -26,12 +26,14 @@ interface MultiSelectServiceProps {
   category: "Dental" | "Skin" | "Hair" | "General";
   initialSelectedServices?: string[];
   onChange?: (selected: { id: string; price: number }[]) => void;
+  isReadOnly?: boolean;
 }
 
 export function MultiSelectService({
   category,
   initialSelectedServices = [],
   onChange,
+  isReadOnly = false,
 }: MultiSelectServiceProps) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
@@ -90,6 +92,7 @@ export function MultiSelectService({
       newMap.set(service.id, { price: service.price, name: service.name });
     }
     setSelectedServices(newMap);
+    setOpen(false); // Close popover on selection
     
     if (onChange) {
       const output = Array.from(newMap.entries()).map(([id, { price }]) => ({ id, price }));
@@ -98,12 +101,14 @@ export function MultiSelectService({
   };
   
   const handleRemove = (id: string) => {
+    if (isReadOnly) return;
     const newMap = new Map(selectedServices);
     newMap.delete(id);
     setSelectedServices(newMap);
   }
 
   const handlePriceChange = (id: string, newPrice: number) => {
+    if (isReadOnly) return;
     const newMap = new Map(selectedServices);
     const service = newMap.get(id);
     if (service) {
@@ -134,7 +139,7 @@ export function MultiSelectService({
             role="combobox"
             aria-expanded={open}
             className="w-full justify-between"
-            disabled={isLoading}
+            disabled={isLoading || isReadOnly}
           >
             <div className="flex gap-1 items-center">
               <PlusCircle className="mr-2 h-4 w-4" />
@@ -147,7 +152,7 @@ export function MultiSelectService({
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+        <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
           <Command>
             <CommandInput placeholder="Search services..." />
             <CommandList>
@@ -188,8 +193,9 @@ export function MultiSelectService({
                   onChange={(e) => handlePriceChange(id, parseFloat(e.target.value) || 0)}
                   className="w-full sm:w-32 h-8"
                   prefix="₹"
+                  disabled={isReadOnly}
                 />
-                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRemove(id)}>
+                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRemove(id)} disabled={isReadOnly}>
                    <X className="h-4 w-4" />
                  </Button>
               </div>

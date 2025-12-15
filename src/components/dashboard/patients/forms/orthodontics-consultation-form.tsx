@@ -17,7 +17,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CalendarIcon, Wand2 } from "lucide-react";
+import { CalendarIcon, Wand2, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format, addDays } from "date-fns";
 import type { Patient } from "@/lib/types";
@@ -28,6 +28,8 @@ interface OrthodonticsConsultationFormProps {
     patient: Patient;
     onSave: (data: any) => void;
     onCancel: () => void;
+    isSaving?: boolean;
+    isReadOnly?: boolean;
 }
 
 interface EmiInstallment {
@@ -36,7 +38,7 @@ interface EmiInstallment {
   balance: number;
 }
 
-export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: OrthodonticsConsultationFormProps) {
+export function OrthodonticsConsultationForm({ patient, onSave, onCancel, isSaving, isReadOnly }: OrthodonticsConsultationFormProps) {
   const [totalCost, setTotalCost] = useState(0);
   const [initialDeposit, setInitialDeposit] = useState(5000);
   const [numberOfEmis, setNumberOfEmis] = useState(12);
@@ -96,31 +98,31 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
             <h3 className="font-semibold text-lg">Medical History</h3>
             <div className="grid md:grid-cols-2 gap-4">
                 <FormRow label="Family Doctor">
-                    <Input placeholder="Doctor's name" defaultValue="Dr. Amy Pond" />
+                    <Input placeholder="Doctor's name" defaultValue="Dr. Amy Pond" disabled={isReadOnly} />
                 </FormRow>
                 <FormRow label="Doctor's Number">
-                    <Input placeholder="Doctor's contact number" defaultValue="555-111-2222" />
+                    <Input placeholder="Doctor's contact number" defaultValue="555-111-2222" disabled={isReadOnly} />
                 </FormRow>
             </div>
             <FormRow label="List of Allergies">
-                <Textarea placeholder="e.g., Penicillin, Aspirin..." defaultValue={patient.allergies?.join(', ') || "None"} />
+                <Textarea placeholder="e.g., Penicillin, Aspirin..." defaultValue={patient.allergies?.join(', ') || "None"} disabled={isReadOnly} />
             </FormRow>
             <FormRow label="Any Current Medication">
-                <Textarea placeholder="e.g., medication for blood pressure" defaultValue="Iron supplements" />
+                <Textarea placeholder="e.g., medication for blood pressure" defaultValue="Iron supplements" disabled={isReadOnly} />
             </FormRow>
              <div className="grid md:grid-cols-3 gap-4">
                 <FormRow label="Accidents">
-                    <Input placeholder="Any major accidents" defaultValue="None" />
+                    <Input placeholder="Any major accidents" defaultValue="None" disabled={isReadOnly} />
                 </FormRow>
                 <FormRow label="Illness">
-                    <Input placeholder="Any chronic illness" defaultValue={patient.medicalHistory?.join(', ') || "None"} />
+                    <Input placeholder="Any chronic illness" defaultValue={patient.medicalHistory?.join(', ') || "None"} disabled={isReadOnly} />
                 </FormRow>
                 <FormRow label="Operations">
-                    <Input placeholder="Any past surgeries" defaultValue="Appendectomy (2015)" />
+                    <Input placeholder="Any past surgeries" defaultValue="Appendectomy (2015)" disabled={isReadOnly} />
                 </FormRow>
             </div>
             {patient.gender === 'Female' && (
-                <YesNoQuestion id="is-pregnant-ortho" label="If Female, Are You or Might You Be Pregnant?" />
+                <YesNoQuestion id="is-pregnant-ortho" label="If Female, Are You or Might You Be Pregnant?" isReadOnly={isReadOnly} />
             )}
         </div>
         
@@ -130,32 +132,33 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
               category="Dental"
               initialSelectedServices={['dental-004']}
               onChange={handleServiceChange}
+              isReadOnly={isReadOnly}
             />
         </div>
 
          <div className="space-y-4">
             <h3 className="font-semibold text-lg">Basic Information</h3>
              <FormRow label="What treatment do you need?">
-                <Textarea defaultValue="I want to fix my crooked teeth, interested in Invisalign."/>
+                <Textarea defaultValue="I want to fix my crooked teeth, interested in Invisalign." disabled={isReadOnly} />
             </FormRow>
              <FormRow label="How did get to know about us?">
-                <Input defaultValue="Instagram Ad" />
+                <Input defaultValue="Instagram Ad" disabled={isReadOnly} />
             </FormRow>
         </div>
 
         <div className="space-y-6">
             <h3 className="font-semibold text-lg">Treatment Finance & EMI Schedule</h3>
             <div className="rounded-lg border p-4 space-y-4 bg-muted/20">
-                <YesNoQuestion id="emi-option-ortho" label="Do you want to take finance for your treatment?" checked="yes" />
+                <YesNoQuestion id="emi-option-ortho" label="Do you want to take finance for your treatment?" checked="yes" isReadOnly={isReadOnly} />
                 <div className="grid md:grid-cols-3 gap-4">
                     <FormRow label="Total Amount">
-                        <Input type="number" value={totalCost} readOnly className="font-bold" />
+                        <Input type="number" value={totalCost} readOnly className="font-bold" disabled={isReadOnly} />
                     </FormRow>
                     <FormRow label="Initial Deposit">
-                        <Input type="number" value={initialDeposit} onChange={e => setInitialDeposit(parseFloat(e.target.value) || 0)} />
+                        <Input type="number" value={initialDeposit} onChange={e => setInitialDeposit(parseFloat(e.target.value) || 0)} disabled={isReadOnly} />
                     </FormRow>
                      <FormRow label="Number of EMIs">
-                        <Input type="number" value={numberOfEmis} onChange={e => setNumberOfEmis(parseInt(e.target.value) || 0)} />
+                        <Input type="number" value={numberOfEmis} onChange={e => setNumberOfEmis(parseInt(e.target.value) || 0)} disabled={isReadOnly} />
                     </FormRow>
                 </div>
                  <div className="grid md:grid-cols-2 gap-4 items-end">
@@ -165,6 +168,7 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
                                 <Button
                                     variant={"outline"}
                                     className={cn("w-full justify-start text-left font-normal", !nextSittingDate && "text-muted-foreground")}
+                                    disabled={isReadOnly}
                                 >
                                     <CalendarIcon className="mr-2 h-4 w-4" />
                                     {nextSittingDate ? format(nextSittingDate, "PPP") : <span>Pick a date</span>}
@@ -175,7 +179,7 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
                             </PopoverContent>
                         </Popover>
                     </FormRow>
-                    <Button onClick={generateSchedule}><Wand2 className="mr-2 h-4 w-4" /> Generate EMI Schedule</Button>
+                    <Button onClick={generateSchedule} disabled={isReadOnly}><Wand2 className="mr-2 h-4 w-4" /> Generate EMI Schedule</Button>
                 </div>
                 {emiSchedule.length > 0 && (
                     <div className="pt-4">
@@ -212,31 +216,38 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
             <div className="space-y-4">
                 <h4 className="font-medium">Physical Status</h4>
                 <div className="grid md:grid-cols-4 gap-4">
-                    <FormRow label="Build"><Input defaultValue="Average" /></FormRow>
-                    <FormRow label="Height"><Input defaultValue={patient.height || "175cm"} /></FormRow>
-                    <FormRow label="Weight"><Input defaultValue={patient.weight || "70kg"} /></FormRow>
-                    <FormRow label="Body Type"><Input defaultValue="Mesomorph" /></FormRow>
+                    <FormRow label="Build"><Input defaultValue="Average" disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Height"><Input defaultValue={patient.height || "175cm"} disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Weight"><Input defaultValue={patient.weight || "70kg"} disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Body Type"><Input defaultValue="Mesomorph" disabled={isReadOnly} /></FormRow>
                 </div>
             </div>
              <div className="space-y-4">
                 <h4 className="font-medium">Extra Oral Examination</h4>
                 <div className="grid md:grid-cols-3 gap-4">
-                    <FormRow label="Shape of Head"><Input defaultValue="Mesocephalic" /></FormRow>
-                    <FormRow label="Facial Form"><Input defaultValue="Ovoid" /></FormRow>
-                    <FormRow label="Facial Profile"><Input defaultValue="Slightly Convex" /></FormRow>
-                    <FormRow label="Facial Symmetry"><Input defaultValue="Symmetrical" /></FormRow>
-                    <FormRow label="Interlabial Gap"><Input defaultValue="2mm" /></FormRow>
-                    <FormRow label="Lip Posture & Tonicity"><Input defaultValue="Competent" /></FormRow>
-                    <FormRow label="Naso Labial Angle"><Input defaultValue="Normal" /></FormRow>
-                    <FormRow label="Mento Labial Sulcus"><Input defaultValue="Normal" /></FormRow>
-                    <FormRow label="Smile Arc"><Input defaultValue="Consonant" /></FormRow>
+                    <FormRow label="Shape of Head"><Input defaultValue="Mesocephalic" disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Facial Form"><Input defaultValue="Ovoid" disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Facial Profile"><Input defaultValue="Slightly Convex" disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Facial Symmetry"><Input defaultValue="Symmetrical" disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Interlabial Gap"><Input defaultValue="2mm" disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Lip Posture & Tonicity"><Input defaultValue="Competent" disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Naso Labial Angle"><Input defaultValue="Normal" disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Mento Labial Sulcus"><Input defaultValue="Normal" disabled={isReadOnly} /></FormRow>
+                    <FormRow label="Smile Arc"><Input defaultValue="Consonant" disabled={isReadOnly} /></FormRow>
                 </div>
             </div>
         </div>
 
         <div className="flex justify-end gap-4">
-          <Button variant="outline" onClick={onCancel}>Cancel</Button>
-          <Button onClick={() => onSave({})}>Save Form</Button>
+          <Button variant="outline" onClick={onCancel}>
+            {isReadOnly ? "Close" : "Cancel"}
+          </Button>
+           {!isReadOnly && (
+            <Button onClick={() => onSave({})} disabled={isSaving}>
+              {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Save Form
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
@@ -250,10 +261,10 @@ const FormRow = ({ label, children }: { label: string, children: React.ReactNode
     </div>
 );
 
-const YesNoQuestion = ({id, label, checked = "no"}: {id: string, label: string, checked?: "yes" | "no"}) => (
+const YesNoQuestion = ({id, label, checked = "no", isReadOnly}: {id: string, label: string, checked?: "yes" | "no", isReadOnly?: boolean}) => (
     <div className="flex items-center justify-between rounded-lg border p-4">
         <Label htmlFor={id}>{label}</Label>
-        <RadioGroup defaultValue={checked} className="flex gap-4" id={id}>
+        <RadioGroup defaultValue={checked} className="flex gap-4" id={id} disabled={isReadOnly}>
             <div className="flex items-center space-x-2">
                 <RadioGroupItem value="yes" id={`${id}-yes`} />
                 <Label htmlFor={`${id}-yes`}>Yes</Label>
