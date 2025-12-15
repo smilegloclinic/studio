@@ -37,7 +37,7 @@ export interface IPatient extends Document {
 }
 
 const PatientSchema: Schema<IPatient> = new Schema({
-  id: { type: String, required: true, unique: true },
+  id: { type: String, required: true },
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   phone: { type: String, required: true },
