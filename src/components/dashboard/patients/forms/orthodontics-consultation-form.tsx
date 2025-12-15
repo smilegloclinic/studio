@@ -49,7 +49,7 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
   };
   
   useEffect(() => {
-    // Set initial total cost when component mounts
+    // Set initial total cost based on initialSelectedServices prop
     const initialServices = services.filter(s => ['dental-004'].includes(s.id));
     const initialCost = initialServices.reduce((sum, s) => sum + s.price, 0);
     setTotalCost(initialCost);
@@ -127,7 +127,7 @@ export function OrthodonticsConsultationForm({ patient, onSave, onCancel }: Orth
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Treatment Needed</h3>
             <MultiSelectService
-              availableServices={services.filter(s => s.department === 'Orthodontics')}
+              category="Dental"
               initialSelectedServices={['dental-004']}
               onChange={handleServiceChange}
             />

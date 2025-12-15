@@ -20,35 +20,67 @@ import {
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import type { Service } from "@/lib/types";
+import { useToast } from "@/hooks/use-toast";
 
 interface MultiSelectServiceProps {
-  availableServices: Service[];
+  category: "Dental" | "Skin" | "Hair" | "General";
   initialSelectedServices?: string[];
   onChange?: (selected: { id: string; price: number }[]) => void;
 }
 
 export function MultiSelectService({
-  availableServices,
+  category,
   initialSelectedServices = [],
   onChange,
 }: MultiSelectServiceProps) {
+  const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
+  const [allServices, setAllServices] = React.useState<Service[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
   const [selectedServices, setSelectedServices] = React.useState<Map<string, { price: number; name: string }>>(
     new Map()
   );
+  
+  const availableServices = React.useMemo(() => {
+    return allServices.filter(s => s.category === category);
+  }, [allServices, category]);
 
   React.useEffect(() => {
-    const initialMap = new Map();
-    initialSelectedServices.forEach(id => {
-      const service = availableServices.find(s => s.id === id);
-      if (service) {
-        initialMap.set(id, { price: service.price, name: service.name });
+    const fetchServices = async () => {
+      setIsLoading(true);
+      try {
+        const response = await fetch('/api/services');
+        const result = await response.json();
+        if (result.success) {
+          setAllServices(result.data);
+        } else {
+          toast({ title: "Error", description: "Failed to fetch services.", variant: "destructive" });
+        }
+      } catch (error) {
+        toast({ title: "Error", description: "An error occurred while fetching services.", variant: "destructive" });
+      } finally {
+        setIsLoading(false);
       }
-    });
-    setSelectedServices(initialMap);
-  }, [initialSelectedServices, availableServices]);
+    };
+    fetchServices();
+  }, [toast]);
+  
+
+  React.useEffect(() => {
+    if (allServices.length > 0) {
+        const initialMap = new Map();
+        initialSelectedServices.forEach(id => {
+        const service = allServices.find(s => s.id === id);
+        if (service) {
+            initialMap.set(id, { price: service.price, name: service.name });
+        }
+        });
+        setSelectedServices(initialMap);
+    }
+  }, [initialSelectedServices, allServices]);
 
   const handleSelect = (service: Service) => {
+    setOpen(false);
     const newMap = new Map(selectedServices);
     if (newMap.has(service.id)) {
       newMap.delete(service.id);
@@ -100,12 +132,15 @@ export function MultiSelectService({
             role="combobox"
             aria-expanded={open}
             className="w-full justify-between"
+            disabled={isLoading}
           >
             <div className="flex gap-1 items-center">
               <PlusCircle className="mr-2 h-4 w-4" />
-              {selectedServices.size > 0 
+              {isLoading ? "Loading services..." : (
+                selectedServices.size > 0 
                 ? `${selectedServices.size} service(s) selected` 
-                : "Select services..."}
+                : "Select services..."
+              )}
             </div>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
@@ -120,11 +155,7 @@ export function MultiSelectService({
                   <CommandItem
                     key={service.id}
                     value={service.name}
-                    onSelect={(e) => {
-                      e.preventDefault();
-                    }}
-                    onClick={() => handleSelect(service)}
-                    className="cursor-pointer"
+                    onSelect={() => handleSelect(service)}
                   >
                     <Check
                       className={cn(

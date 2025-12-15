@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { Patient } from "@/lib/types";
 import { MultiSelectService } from "./multi-select-service";
-import { services } from "@/lib/services";
 
 interface DentalConsultationFormProps {
   patient: Patient;
@@ -70,7 +69,7 @@ export function DentalConsultationForm({ patient, onSave, onCancel }: DentalCons
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Treatment Needed</h3>
             <MultiSelectService
-              availableServices={services.filter(s => s.category === 'Dental')}
+              category="Dental"
               initialSelectedServices={['dental-002', 'dental-001']}
             />
         </div>
