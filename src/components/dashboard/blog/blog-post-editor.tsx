@@ -137,11 +137,9 @@ export function BlogPostEditor({ post, onSave, isSaving }: BlogPostEditorProps) 
                             />
                         </CardContent>
                     </Card>
+                    <ContentClient />
                 </form>
             </Form>
-            <div className="mt-8">
-              <ContentClient />
-            </div>
         </div>
 
         <div className="lg:col-span-1 space-y-8">
