@@ -45,7 +45,7 @@ export interface IPatient extends Document {
 }
 
 const PatientSchema: Schema<IPatient> = new Schema({
-  id: { type: String, required: true },
+  id: { type: String, required: true, unique: true },
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   phone: { type: String, required: true },
@@ -63,7 +63,7 @@ const PatientSchema: Schema<IPatient> = new Schema({
   status: { type: String, enum: ['active', 'inactive'] },
   consultationForms: [SavedFormSchema],
 }, {
-  collection: 'patients_v2'
+  collection: 'patients'
 });
 
 const Patient: Model<IPatient> = models.Patient || mongoose.model<IPatient>('Patient', PatientSchema);

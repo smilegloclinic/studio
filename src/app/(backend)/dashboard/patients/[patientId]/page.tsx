@@ -68,6 +68,13 @@ export default function PatientDetailPage() {
   useEffect(() => {
     fetchPatient();
   }, [patientId]);
+  
+  useEffect(() => {
+    if (patient) {
+        setSavedForms(patient.consultationForms || []);
+    }
+  }, [patient]);
+
 
   const patientInvoices = useMemo(() => {
     if (!patientId) return [];
