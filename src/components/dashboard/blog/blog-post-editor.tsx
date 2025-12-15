@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -35,16 +35,18 @@ import {
 } from "@/components/ui/select";
 import { IBlogPost } from "@/models/BlogPost";
 import { ContentClient } from "../content/content-client";
-import { Save, Trash2, Upload } from "lucide-react";
+import { Save, Trash2, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { getPlaceholderImage } from "@/lib/placeholder-images";
 import { users } from "@/lib/data";
+import { ICategory } from "@/models/Category";
+import { useToast } from "@/hooks/use-toast";
 
 const blogPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
   content: z.string().min(1, "Content is required"),
   author: z.string().min(1, "Author is required"),
-  category: z.string().optional(),
+  category: z.string().min(1, "Category is required"),
   tags: z.string().optional(),
 });
 
@@ -58,8 +60,31 @@ interface BlogPostEditorProps {
 
 export function BlogPostEditor({ post, onSave, isSaving }: BlogPostEditorProps) {
   const router = useRouter();
+  const { toast } = useToast();
   const isEditMode = !!post;
   const authors = users.filter(u => u.role === 'Author' || u.role === 'Admin');
+
+  const [categories, setCategories] = useState<ICategory[]>([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch("/api/blog/categories");
+        const result = await response.json();
+        if (result.success) {
+          setCategories(result.data);
+        } else {
+          toast({ title: "Error", description: "Failed to load categories.", variant: "destructive" });
+        }
+      } catch (error) {
+        toast({ title: "Error", description: "An error occurred while fetching categories.", variant: "destructive" });
+      } finally {
+        setIsLoadingCategories(false);
+      }
+    };
+    fetchCategories();
+  }, [toast]);
 
   const form = useForm<BlogPostFormValues>({
     resolver: zodResolver(blogPostSchema),
@@ -76,8 +101,7 @@ export function BlogPostEditor({ post, onSave, isSaving }: BlogPostEditorProps) 
     onSave({
       ...data,
       tags: data.tags ? data.tags.split(",").map(tag => tag.trim()) : [],
-      date: new Date().toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' }),
-      // This is a placeholder. In a real app, you'd get this from the file upload.
+      date: post?.date || new Date().toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' }),
       image: post?.image || getPlaceholderImage('blog-post-1'), 
     });
   };
@@ -96,6 +120,7 @@ export function BlogPostEditor({ post, onSave, isSaving }: BlogPostEditorProps) 
             <div className="flex gap-2">
                  <Button variant="outline" onClick={() => router.back()}>Cancel</Button>
                 <Button onClick={form.handleSubmit(onSubmit)} disabled={isSaving}>
+                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     <Save className="mr-2 h-4 w-4" />
                     {isSaving ? "Saving..." : (isEditMode ? "Update Post" : "Publish Post")}
                 </Button>
@@ -186,9 +211,18 @@ export function BlogPostEditor({ post, onSave, isSaving }: BlogPostEditorProps) 
                         render={({ field }) => (
                         <FormItem>
                             <FormLabel>Category</FormLabel>
-                            <FormControl>
-                                <Input placeholder="e.g., Dental Health" {...field} />
-                            </FormControl>
+                            <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoadingCategories}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder={isLoadingCategories ? "Loading categories..." : "Select a category"} />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {categories.map(category => (
+                                        <SelectItem key={category._id} value={category.name}>{category.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <FormMessage />
                         </FormItem>
                         )}
