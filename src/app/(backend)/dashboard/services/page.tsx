@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -46,15 +46,40 @@ import {
   Edit,
   Trash2,
   Users,
+  Loader2,
 } from "lucide-react";
 import type { Service } from "@/lib/types";
-import { services as allServices } from "@/lib/services";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function ServicesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedDepartment, setSelectedDepartment] = useState("all");
-  const [services, setServices] = useState<Service[]>(allServices);
+  const [services, setServices] = useState<Service[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
+
+  const fetchServices = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/services');
+      const result = await response.json();
+      if (result.success) {
+        setServices(result.data);
+      } else {
+        toast({ title: "Error", description: "Failed to fetch services.", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "An error occurred while fetching services.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchServices();
+  }, []);
   
   const filteredServices = useMemo(() => {
     return services.filter(service => {
@@ -63,14 +88,14 @@ export default function ServicesPage() {
         const departmentMatch = selectedDepartment === 'all' || service.department === selectedDepartment;
         const searchMatch = 
             service.name.toLowerCase().includes(term) ||
-            service.description.toLowerCase().includes(term) ||
+            (service.description && service.description.toLowerCase().includes(term)) ||
             service.department.toLowerCase().includes(term);
         return categoryMatch && departmentMatch && searchMatch;
     });
   }, [searchTerm, selectedCategory, selectedDepartment, services]);
 
-  const categories = ["all", ...Array.from(new Set(allServices.map(s => s.category)))];
-  const departments = ["all", ...Array.from(new Set(allServices.map(s => s.department)))];
+  const categories = useMemo(() => ["all", ...Array.from(new Set(services.map(s => s.category)))], [services]);
+  const departments = useMemo(() => ["all", ...Array.from(new Set(services.map(s => s.department)))], [services]);
 
   const totalServices = filteredServices.length;
   const activeServices = filteredServices.filter(s => s.isActive).length;
@@ -108,8 +133,8 @@ export default function ServicesPage() {
           </p>
         </div>
         <div className="flex-shrink-0 flex items-center space-x-2">
-          <Button variant="outline" size="sm">
-            <RefreshCw className="h-4 w-4 mr-2" />
+          <Button variant="outline" size="sm" onClick={fetchServices} disabled={isLoading}>
+            <RefreshCw className={cn("h-4 w-4 mr-2", isLoading && "animate-spin")} />
             Refresh
           </Button>
           <Button size="sm">
@@ -222,6 +247,11 @@ export default function ServicesPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+             {isLoading ? (
+                <div className="flex justify-center items-center h-64">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+             ) : (
              <div className="hidden md:block">
                 <Table>
                     <TableHeader>
@@ -281,7 +311,8 @@ export default function ServicesPage() {
                     </TableBody>
                 </Table>
              </div>
-              {filteredServices.length === 0 && (
+             )}
+              {filteredServices.length === 0 && !isLoading && (
                 <div className="text-center py-12">
                     <Stethoscope className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-gray-900 mb-2">No services found</h3>
