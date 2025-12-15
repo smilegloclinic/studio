@@ -38,14 +38,12 @@ export type ClinicDetails = {
   }[];
 };
 
-export type User = {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  avatarUrl: string;
-  accessibleClinics: string[]; // array of clinic IDs
+export type SavedForm = {
+  formType: 'skin' | 'dental' | 'orthodontics' | 'hair';
+  date: string;
+  data: any; // Can be more specific if you have typed form data
 };
+
 
 export type Patient = {
   id: string;
@@ -68,6 +66,7 @@ export type Patient = {
   weight?: string;
   allergies?: string[];
   status?: 'active' | 'inactive';
+  consultationForms?: SavedForm[];
 };
 
 export type Appointment = {

@@ -3,7 +3,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { patients as initialPatients, invoices as allInvoices, payments as allPayments } from "@/lib/data";
+import { invoices as allInvoices, payments as allPayments } from "@/lib/data";
 import {
   Card,
   CardContent,
@@ -24,15 +24,9 @@ import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AddPatientForm } from "@/components/dashboard/patients/add-patient-form";
-import type { Patient } from "@/lib/types";
+import type { Patient, SavedForm } from "@/lib/types";
 
 type FormType = "skin" | "dental" | "orthodontics" | "hair";
-
-interface SavedForm {
-  formType: FormType;
-  date: Date;
-  data: any; // Store form data
-}
 
 export default function PatientDetailPage() {
   const params = useParams();
@@ -48,6 +42,8 @@ export default function PatientDetailPage() {
   const [savedForms, setSavedForms] = useState<SavedForm[]>([]);
   const [editingForm, setEditingForm] = useState<{form: SavedForm, index: number} | null>(null);
   const [isEditPatientModalOpen, setIsEditPatientModalOpen] = useState(false);
+  const [isSavingForm, setIsSavingForm] = useState(false);
+
 
   const fetchPatient = async () => {
     if (!patientId) return;
@@ -57,6 +53,7 @@ export default function PatientDetailPage() {
       const result = await response.json();
       if (result.success) {
         setPatient(result.data);
+        setSavedForms(result.data.consultationForms || []);
       } else {
         toast({ title: "Error", description: "Failed to fetch patient data.", variant: "destructive" });
         setPatient(null);
@@ -73,6 +70,7 @@ export default function PatientDetailPage() {
   }, [patientId]);
 
   const patientInvoices = useMemo(() => {
+    if (!patientId) return [];
     return allInvoices.filter(i => i.patientId === patientId);
   }, [patientId]);
   
@@ -93,6 +91,7 @@ export default function PatientDetailPage() {
   }, [patientInvoices, patientId]);
 
   const patientPayments = useMemo(() => {
+    if (!patientId) return [];
     return allPayments.filter(p => p.patientId === patientId);
   }, [patientId]);
 
@@ -118,7 +117,7 @@ export default function PatientDetailPage() {
     return differenceInYears(new Date(), new Date(dob));
   }
 
-  const lastVisit = patient.treatmentNotes.length > 0 
+  const lastVisit = patient.treatmentNotes && patient.treatmentNotes.length > 0 
     ? format(new Date(patient.treatmentNotes[patient.treatmentNotes.length - 1].date), "MMMM d, yyyy")
     : 'Never';
 
@@ -148,27 +147,44 @@ export default function PatientDetailPage() {
     }
   };
 
-  const handleSaveForm = (formType: FormType, data: any) => {
+  const handleSaveForm = async (formType: FormType, data: any) => {
+    if (!patient) return;
+    setIsSavingForm(true);
+
+    let updatedForms: SavedForm[];
     if (editingForm !== null && editingForm.index !== -1) {
       // We are editing an existing form
-      const updatedForms = [...savedForms];
-      updatedForms[editingForm.index] = { formType, date: new Date(), data };
-      setSavedForms(updatedForms);
-      toast({
-        title: "Form Updated",
-        description: "The consultation form has been updated successfully.",
-      });
+      updatedForms = [...savedForms];
+      updatedForms[editingForm.index] = { formType, date: new Date().toISOString(), data };
     } else {
       // We are saving a new form
-      setSavedForms(prev => [...prev, { formType, date: new Date(), data }]);
-      toast({
-        title: "Form Saved",
-        description: "The consultation form has been saved successfully.",
-      });
+      const newForm = { formType, date: new Date().toISOString(), data };
+      updatedForms = [...savedForms, newForm];
     }
-
-    setActiveForm(null);
-    setEditingForm(null);
+    
+    try {
+        const response = await fetch(`/api/patients/${patient.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...patient, consultationForms: updatedForms }),
+        });
+        const result = await response.json();
+        if (result.success) {
+            toast({
+                title: editingForm ? "Form Updated" : "Form Saved",
+                description: "The consultation form has been saved to the patient's record.",
+            });
+            fetchPatient(); // Reload patient data
+            setActiveForm(null);
+            setEditingForm(null);
+        } else {
+            toast({ title: "Error", description: `Failed to save form: ${result.error}`, variant: "destructive" });
+        }
+    } catch (error) {
+        toast({ title: "Error", description: "An error occurred while saving the form.", variant: "destructive" });
+    } finally {
+        setIsSavingForm(false);
+    }
   };
   
   const handleViewForm = (form: SavedForm) => {
@@ -202,15 +218,23 @@ export default function PatientDetailPage() {
     const isReadOnly = editingForm?.index === -1;
     const formData = editingForm ? editingForm.form.data : patient;
     
+    const commonProps = {
+        patient: formData,
+        onSave: (data: any) => handleSaveForm(activeForm, data),
+        onCancel: handleCancel,
+        isSaving: isSavingForm,
+        isReadOnly: isReadOnly,
+    };
+    
     switch (activeForm) {
       case 'skin':
-        return <SkinConsultationForm patient={formData} onSave={(data) => handleSaveForm('skin', data)} onCancel={handleCancel} />;
+        return <SkinConsultationForm {...commonProps} />;
       case 'dental':
-        return <DentalConsultationForm patient={formData} onSave={(data) => handleSaveForm('dental', data)} onCancel={handleCancel} />;
+        return <DentalConsultationForm {...commonProps} />;
       case 'orthodontics':
-        return <OrthodonticsConsultationForm patient={formData} onSave={(data) => handleSaveForm('orthodontics', data)} onCancel={handleCancel} />;
+        return <OrthodonticsConsultationForm {...commonProps} />;
       case 'hair':
-        return <HairConsultationForm patient={formData} onSave={(data) => handleSaveForm('hair', data)} onCancel={handleCancel} />;
+        return <HairConsultationForm {...commonProps} />;
       default:
         return null;
     }
@@ -288,7 +312,7 @@ export default function PatientDetailPage() {
              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 items-stretch">
                 <Card>
                     <CardHeader><CardTitle className="text-sm">Total Visits</CardTitle></CardHeader>
-                    <CardContent><p className="text-2xl font-bold">{patient.treatmentNotes.length}</p></CardContent>
+                    <CardContent><p className="text-2xl font-bold">{patient.treatmentNotes?.length || 0}</p></CardContent>
                 </Card>
                  <Card>
                     <CardHeader><CardTitle className="text-sm">Last Visit</CardTitle></CardHeader>
@@ -374,7 +398,7 @@ export default function PatientDetailPage() {
                             <FileText className="h-5 w-5 text-primary"/>
                             <div>
                                 <p className="font-semibold">{getFormDisplayName(form.formType)}</p>
-                                <p className="text-sm text-muted-foreground">Saved on {format(form.date, 'PPP p')}</p>
+                                <p className="text-sm text-muted-foreground">Saved on {format(new Date(form.date), 'PPP p')}</p>
                             </div>
                         </div>
                         <div className="flex gap-2">
@@ -445,12 +469,13 @@ export default function PatientDetailPage() {
         setIsOpen={setIsSelectFormOpen}
         onFormSelect={handleFormSelect}
     />
-    <AddPatientForm 
+    {patient && <AddPatientForm 
         isOpen={isEditPatientModalOpen} 
         setIsOpen={setIsEditPatientModalOpen}
         onSave={handleSavePatient}
         patient={patient}
       />
+    }
     </>
   );
 }

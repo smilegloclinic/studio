@@ -13,6 +13,13 @@ const TreatmentNoteSchema = new Schema({
   doctor: { type: String, required: true },
 }, { _id: false });
 
+const SavedFormSchema = new Schema({
+    formType: { type: String, required: true },
+    date: { type: String, required: true },
+    data: { type: Schema.Types.Mixed, required: true },
+}, { _id: false });
+
+
 export interface IPatient extends Document {
   id: string;
   name: string;
@@ -22,7 +29,7 @@ export interface IPatient extends Document {
   gender: "Male" | "Female" | "Other";
   insurance: string;
   medicalHistory: string[];
-  treatmentNotes: mongoose.Types.DocumentArray<mongoose.Document & { date: string; note: string; doctor: string }>;
+  treatmentNotes?: mongoose.Types.DocumentArray<mongoose.Document & { date: string; note: string; doctor: string }>;
   address?: string;
   emergencyContact?: mongoose.Document & {
     name: string;
@@ -34,6 +41,7 @@ export interface IPatient extends Document {
   weight?: string;
   allergies?: string[];
   status?: 'active' | 'inactive';
+  consultationForms?: mongoose.Types.DocumentArray<mongoose.Document & { formType: string; date: string; data: any; }>;
 }
 
 const PatientSchema: Schema<IPatient> = new Schema({
@@ -53,8 +61,9 @@ const PatientSchema: Schema<IPatient> = new Schema({
   weight: { type: String },
   allergies: { type: [String] },
   status: { type: String, enum: ['active', 'inactive'] },
+  consultationForms: [SavedFormSchema],
 }, {
-  collection: 'patients_v2' // Changed collection name to bypass stale index
+  collection: 'patients_v2'
 });
 
 const Patient: Model<IPatient> = models.Patient || mongoose.model<IPatient>('Patient', PatientSchema);
