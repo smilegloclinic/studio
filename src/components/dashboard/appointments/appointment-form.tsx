@@ -116,7 +116,7 @@ export function AppointmentForm({ isOpen, setIsOpen, appointment }: AppointmentF
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Patient</FormLabel>
-                   <Popover>
+                   <Popover modal={true}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -200,7 +200,7 @@ export function AppointmentForm({ isOpen, setIsOpen, appointment }: AppointmentF
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel>Date</FormLabel>
-                    <Popover>
+                    <Popover modal={true}>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <Button

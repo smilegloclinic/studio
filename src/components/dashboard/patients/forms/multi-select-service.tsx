@@ -98,7 +98,6 @@ export function MultiSelectService({
       const output = Array.from(newMap.entries()).map(([id, { price }]) => ({ id, price }));
       onChange(output);
     }
-    // Do not close popover on select to allow multiple selections
     setSearch(""); // Reset search after selection
   };
   
@@ -132,7 +131,7 @@ export function MultiSelectService({
 
   return (
     <div className="space-y-4">
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={setOpen} modal={true}>
         <PopoverTrigger asChild>
           <Button
             variant="outline"
@@ -165,7 +164,7 @@ export function MultiSelectService({
                 {availableServices.map((service) => (
                   <CommandItem
                     key={service.id}
-                    value={service.id} // Use unique ID for value
+                    value={service.id} 
                     onSelect={() => handleSelect(service.id)}
                   >
                     <Check
