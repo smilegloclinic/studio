@@ -79,7 +79,10 @@ export function MultiSelectService({
     }
   }, [initialSelectedServices, allServices]);
 
-  const handleSelect = (service: Service) => {
+  const handleSelect = (currentValue: string) => {
+    const service = allServices.find(s => s.id === currentValue);
+    if (!service) return;
+
     setOpen(false);
     const newMap = new Map(selectedServices);
     if (newMap.has(service.id)) {
@@ -154,8 +157,8 @@ export function MultiSelectService({
                 {availableServices.map((service) => (
                   <CommandItem
                     key={service.id}
-                    value={service.name}
-                    onSelect={() => handleSelect(service)}
+                    value={service.id}
+                    onSelect={handleSelect}
                   >
                     <Check
                       className={cn(
